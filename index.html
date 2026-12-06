@@ -1,1 +1,1836 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thompson's Repair Clinic — Charles City, IA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    /* High-visibility keyboard focus ring */
+    *:focus-visible {
+      outline: 2px solid #f59e0b;
+      outline-offset: 2px;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .gear-spin:hover {
+      animation: spinSlow 6s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
 
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER & WORKSPACE SWITCHER                                       -->
+  <!-- ===================================================================== -->
+  <header class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Brand Identity + Custom SVG Clinic Badge Mark -->
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Custom SVG Emblem: Clinic Shield + Gear + Wrench/Piston Motif -->
+        <div class="w-11 h-11 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-inner gear-spin" aria-hidden="true">
+          <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 3L29 7.5V16.8C29 24.4 24.3 30.8 18 33C11.7 30.8 7 24.4 7 16.8V7.5L18 3Z" fill="#0f172a" />
+            <circle cx="18" cy="17.5" r="6.2" stroke="#f59e0b" stroke-width="2.2" />
+            <path d="M18 9.5V11.8M18 23.2V25.5M10 17.5H12.3M23.7 17.5H26M12.3 11.8L14 13.5M22 21.5L23.7 23.2M23.7 11.8L22 13.5M14 21.5L12.3 23.2" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" />
+            <circle cx="18" cy="17.5" r="2.2" fill="#fbbf24" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight truncate">Thompson's Repair Clinic</h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              GitHub Pages Ready
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">Charles City, IA &bull; Flat-Rate Garage &amp; Auto-Scheduling</p>
+        </div>
+      </div>
+
+      <!-- Workspace Mode Switcher -->
+      <nav aria-label="Application Views" class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700 w-full sm:w-auto shrink-0">
+        <button
+          type="button"
+          id="nav-customer"
+          onclick="switchMainView('customer')"
+          aria-pressed="true"
+          class="flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-amber-500 text-slate-950 shadow"
+        >
+          <!-- Wrench SVG Icon -->
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+          </svg>
+          <span>Customer Portal</span>
+        </button>
+        <button
+          type="button"
+          id="nav-admin"
+          onclick="switchMainView('admin')"
+          aria-pressed="false"
+          class="flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white"
+        >
+          <!-- Piston/Gauge SVG Icon -->
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <rect x="6" y="4" width="12" height="6" rx="1.5" />
+            <path d="M12 10v10M8 20h8" stroke-linecap="round" />
+          </svg>
+          <span>Shop Console</span>
+          <span id="admin-ro-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-700 text-amber-400 font-bold">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Live Toast Notification Stack -->
+  <div id="toast-stack" aria-live="polite" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION AREA                                                 -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- CUSTOMER VIEW                                                       -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="customer-section" aria-label="Customer Intake and Repair Order Lookup">
+
+      <!-- Customer Sub-Navigation -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 mb-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="subtab-intake"
+            onclick="switchCustomerSubtab('intake')"
+            aria-pressed="true"
+            class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white transition"
+          >
+            Book &amp; Estimate
+          </button>
+          <button
+            type="button"
+            id="subtab-lookup"
+            onclick="switchCustomerSubtab('lookup')"
+            aria-pressed="false"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-2"
+          >
+            <span>Track RO &amp; Messages</span>
+            <span id="latest-ro-badge" class="px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-900 font-bold">RO-1042</span>
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">
+          Plain-English flat-rate labor &bull; Instant drop-off slot selection
+        </p>
+      </div>
+
+      <!-- SUB-VIEW 1A: AUTOMATED INTAKE, ESTIMATE & SLOT BOOKING -->
+      <div id="customer-intake-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left 8 Columns: Steps 1, 2, 3 -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- STEP 1: VEHICLE & LIVE NHTSA VIN LOOKUP -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+                <h2 class="text-lg font-bold text-slate-900">Vehicle &amp; Equipment Details</h2>
+              </div>
+              <span id="job-mode-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Automotive</span>
+            </div>
+
+            <!-- Job Mode Selector: Automotive / Small Engine / Mixed -->
+            <fieldset class="mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <legend class="text-xs font-bold uppercase tracking-wider text-slate-600 px-1">Job Type (Auto-Adapts to Selected Services)</legend>
+              <div class="grid grid-cols-3 gap-2 mt-1">
+                <button
+                  type="button"
+                  id="mode-btn-auto"
+                  onclick="setJobMode('auto')"
+                  aria-pressed="true"
+                  class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition"
+                >
+                  Automotive
+                </button>
+                <button
+                  type="button"
+                  id="mode-btn-small_engine"
+                  onclick="setJobMode('small_engine')"
+                  aria-pressed="false"
+                  class="px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition"
+                >
+                  Small Engine
+                </button>
+                <button
+                  type="button"
+                  id="mode-btn-mixed"
+                  onclick="setJobMode('mixed')"
+                  aria-pressed="false"
+                  class="px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition"
+                >
+                  Mixed / Both
+                </button>
+              </div>
+            </fieldset>
+
+            <!-- AUTOMOTIVE BLOCK (Shown for Automotive or Mixed) -->
+            <div id="auto-fields-block" class="space-y-4">
+              <div>
+                <label for="vin-input" class="block text-sm font-semibold text-slate-700 mb-1">
+                  17-Character VIN <span class="text-slate-400 font-normal">(optional if entering year/make/model manually)</span>
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    id="vin-input"
+                    maxlength="17"
+                    autocomplete="off"
+                    placeholder="e.g. 2G1WB5EK9A1123456"
+                    class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono uppercase tracking-wider bg-slate-50 focus:bg-white focus:border-amber-500"
+                  />
+                  <button
+                    type="button"
+                    id="decode-vin-btn"
+                    onclick="handleVinDecode()"
+                    class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-semibold transition shrink-0"
+                  >
+                    Decode VIN
+                  </button>
+                </div>
+
+                <!-- Sample VIN Quick-Fill Buttons -->
+                <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                  <span class="text-xs text-slate-500">Sample VINs:</span>
+                  <button
+                    type="button"
+                    onclick="useSampleVin('2G1WB5EK9A1123456')"
+                    class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-950 font-medium border border-slate-200 transition"
+                  >
+                    2010 Chevy Impala
+                  </button>
+                  <button
+                    type="button"
+                    onclick="useSampleVin('1GTGG25C581123456')"
+                    class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-950 font-medium border border-slate-200 transition"
+                  >
+                    2008 GMC Savana 2500
+                  </button>
+                </div>
+              </div>
+
+              <!-- VIN Loading / Success / Error Feedback -->
+              <div id="vin-feedback" role="status" aria-live="polite" class="hidden rounded-xl p-3.5 text-sm"></div>
+
+              <!-- Year / Make / Model / Trim -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label for="vehicle-year" class="block text-xs font-semibold text-slate-700 mb-1">Year *</label>
+                  <input type="text" id="vehicle-year" inputmode="numeric" maxlength="4" placeholder="2010" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="vehicle-make" class="block text-xs font-semibold text-slate-700 mb-1">Make *</label>
+                  <input type="text" id="vehicle-make" placeholder="Chevrolet" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="vehicle-model" class="block text-xs font-semibold text-slate-700 mb-1">Model &amp; Engine *</label>
+                  <input type="text" id="vehicle-model" placeholder="Impala 3.5L V6" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="vehicle-trim" class="block text-xs font-semibold text-slate-700 mb-1">Trim / Drivetrain</label>
+                  <input type="text" id="vehicle-trim" placeholder="LT / FWD" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <!-- SMALL ENGINE EQUIPMENT BLOCK (Shown for Small Engine or Mixed) -->
+            <div id="equipment-fields-block" class="hidden space-y-4 mt-4 pt-4 border-t border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900">Small Engine Equipment Specs</h3>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs text-slate-500">Sample Equipment:</span>
+                  <button
+                    type="button"
+                    onclick="useSampleEquipment('Lawn Mower', 'John Deere', 'X300 Lawn Tractor', 'Kawasaki FR651V • 21.5HP • Spec 0010')"
+                    class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-950 font-medium border border-slate-200 transition"
+                  >
+                    Deere X300 Mower
+                  </button>
+                  <button
+                    type="button"
+                    onclick="useSampleEquipment('Snowblower', 'Ariens', 'Deluxe 24 Two-Stage', 'Ariens AX 254cc • SN 048291')"
+                    class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-950 font-medium border border-slate-200 transition"
+                  >
+                    Ariens Snowblower
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="equipment-type" class="block text-xs font-semibold text-slate-700 mb-1">Equipment Type *</label>
+                  <select id="equipment-type" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                    <option value="">Select equipment type...</option>
+                    <option value="Lawn Mower">Lawn Mower</option>
+                    <option value="Snowblower">Snowblower</option>
+                    <option value="Garden Tractor">Garden Tractor</option>
+                    <option value="Pressure Washer">Pressure Washer</option>
+                    <option value="Generator">Generator</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="equipment-make-model" class="block text-xs font-semibold text-slate-700 mb-1">Equipment Make / Model *</label>
+                  <input type="text" id="equipment-make-model" placeholder="e.g. Toro TimeCutter / Ariens Deluxe 24" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="engine-spec-tag" class="block text-xs font-semibold text-slate-700 mb-1">Engine Make / Model / Spec / Serial Tag *</label>
+                  <input type="text" id="engine-spec-tag" placeholder="e.g. Briggs & Stratton 126T02-0123-F1 • Spec/Code/Serial on blower housing" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: SERVICE CATALOG, DIFFICULTY TIERS & PARTS OPTION -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+                <h2 class="text-lg font-bold text-slate-900">Select Services &amp; Parts Option</h2>
+              </div>
+              <span class="text-xs text-slate-500">Tier 1 Routine &bull; Tier 2 Moderate &bull; Tier 3 Complex</span>
+            </div>
+
+            <!-- Customer-Supplied Parts vs. Parts List Toggle -->
+            <fieldset class="mb-5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <legend class="text-xs font-bold uppercase tracking-wider text-slate-600 px-1">Parts Supply Preference</legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-1">
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-amber-500 transition">
+                  <input type="radio" name="partsOption" value="customer_supplied" checked onchange="handleDraftChange()" class="mt-1 accent-amber-500" />
+                  <div>
+                    <span class="block text-sm font-semibold text-slate-900">Customer-Supplied Parts</span>
+                    <span class="block text-xs text-slate-500">You bring the parts; pay flat-rate installation labor.</span>
+                  </div>
+                </label>
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-amber-500 transition">
+                  <input type="radio" name="partsOption" value="parts_list" onchange="handleDraftChange()" class="mt-1 accent-amber-500" />
+                  <div>
+                    <span class="block text-sm font-semibold text-slate-900">Request Parts List</span>
+                    <span class="block text-xs text-slate-500">We send exact part numbers/links so you can order direct.</span>
+                  </div>
+                </label>
+              </div>
+              <p id="parts-policy-note" class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2.5"></p>
+            </fieldset>
+
+            <!-- Category Filter Buttons -->
+            <div id="category-filter-bar" role="group" aria-label="Filter Services by Category" class="flex flex-wrap gap-2 mb-4"></div>
+
+            <!-- Service Grid -->
+            <div id="service-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- STEP 3: OPEN SHOP SLOT PICKER & CUSTOMER CONTACT -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+                <h2 class="text-lg font-bold text-slate-900">Drop-Off Slot &amp; Contact Info</h2>
+              </div>
+              <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                Auto-Booking Enabled
+              </span>
+            </div>
+
+            <!-- Triage Banner: Auto-Confirm vs Quick Review -->
+            <div id="triage-banner" class="mb-4 p-3.5 rounded-xl text-sm border"></div>
+
+            <!-- Open Shop Windows -->
+            <div id="shop-slot-grid" role="radiogroup" aria-label="Open Shop Drop-Off Windows" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5"></div>
+
+            <!-- Customer Contact Fields (Not stored in URLs; kept in memory/session only) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-slate-100">
+              <div>
+                <label for="customer-name" class="block text-xs font-semibold text-slate-700 mb-1">Your Name *</label>
+                <input type="text" id="customer-name" autocomplete="name" placeholder="Jordan Miller" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="customer-contact" class="block text-xs font-semibold text-slate-700 mb-1">Phone or Email (for Status Updates) *</label>
+                <input type="text" id="customer-contact" autocomplete="email" placeholder="(641) 555-0194 or jordan@example.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="customer-notes" class="block text-xs font-semibold text-slate-700 mb-1">Symptoms or Drop-Off Notes (Optional)</label>
+                <textarea id="customer-notes" rows="2" placeholder="e.g. Front brake squeal, parts in trunk, or best time to text." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"></textarea>
+              </div>
+            </div>
+
+            <!-- Validation Errors -->
+            <div id="intake-errors" role="alert" class="hidden mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium"></div>
+          </div>
+        </div>
+
+        <!-- Right 4 Columns: Sticky Live Estimate Card -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-20 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="text-base font-bold text-slate-900">Live Estimate</h3>
+            <span id="estimate-item-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0 selected</span>
+          </div>
+
+          <div id="estimate-line-items" class="py-4 space-y-2.5 min-h-[96px]"></div>
+
+          <div class="py-3 border-t border-slate-100 text-xs space-y-1.5">
+            <div class="flex justify-between text-slate-600">
+              <span>Job Mode:</span>
+              <span id="estimate-mode-summary" class="font-semibold text-slate-900">Automotive</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Parts Option:</span>
+              <span id="estimate-parts-summary" class="font-semibold text-slate-900">Customer-Supplied</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Drop-Off Slot:</span>
+              <span id="estimate-slot-summary" class="font-semibold text-amber-700">Select a slot</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Triage Mode:</span>
+              <span id="estimate-triage-summary" class="font-semibold text-emerald-700">Auto-Confirm</span>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 flex items-baseline justify-between mb-4">
+            <div>
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Est. Flat-Rate Labor</span>
+              <span class="text-[11px] text-slate-400">Parts separate if applicable</span>
+            </div>
+            <span id="estimate-total-amount" class="text-2xl font-extrabold text-slate-900">$0</span>
+          </div>
+
+          <button
+            type="button"
+            id="create-ro-btn"
+            onclick="handleCreateRepairOrder()"
+            class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 disabled:opacity-60 text-slate-950 font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <span>Create Repair Order &amp; Hold Slot</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="resetIntakeDraft()"
+            class="w-full mt-2 py-2 px-3 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
+          >
+            Clear Draft Selections
+          </button>
+        </aside>
+      </div>
+
+      <!-- SUB-VIEW 1B: CUSTOMER RO & MESSAGE THREAD LOOKUP -->
+      <div id="customer-lookup-view" class="hidden max-w-4xl mx-auto space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-3">Look Up Repair Order &amp; Message Thread</h2>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <label for="ro-lookup-input" class="sr-only">RO Number or Access Code</label>
+            <input
+              type="text"
+              id="ro-lookup-input"
+              placeholder="Enter RO # (e.g. RO-1042) or Access Code (e.g. TRC-4281)"
+              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase font-mono"
+            />
+            <button
+              type="button"
+              onclick="handleCustomerLookup()"
+              class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition"
+            >
+              Find Order
+            </button>
+          </div>
+          <div id="ro-lookup-error" role="status" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium"></div>
+        </div>
+
+        <div id="customer-ro-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SHOP CONSOLE VIEW                                                   -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="admin-section" aria-label="One-Tap Shop Console" class="hidden space-y-6">
+
+      <!-- Shop Console Banner & Backup/Export Tools -->
+      <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+            <h2 class="text-base sm:text-lg font-bold">One-Tap Shop Console</h2>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            Update repair statuses, send preset replies, flag add-ons for customer approval, or export/restore backups.
+          </p>
+        </div>
+
+        <!-- JSON Backup / Restore & CSV Export -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="exportOrdersCsv()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+          >
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onclick="exportOrdersJson()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+          >
+            JSON Backup
+          </button>
+          <label class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer transition">
+            <span>Restore JSON</span>
+            <input type="file" id="json-restore-input" accept="application/json,.json" onchange="handleJsonRestore(event)" class="sr-only" />
+          </label>
+        </div>
+      </div>
+
+      <!-- JSON Restore Status Feedback -->
+      <div id="admin-tool-status" role="status" aria-live="polite" class="hidden rounded-xl p-3.5 text-sm"></div>
+
+      <!-- KPI Summary Cards -->
+      <div id="admin-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+      <!-- Repair Orders Queue -->
+      <div id="admin-orders-list" class="space-y-4"></div>
+
+      <!-- Architecture Note: Moving from GitHub Pages + Local State to Backend/Auth -->
+      <aside class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+        <h3 class="text-sm font-bold text-slate-900">Production Architecture Note (Backend &amp; Auth)</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          GitHub Pages serves static files only. For live multi-device customer tracking, real SMS/email dispatch, and true server-side admin authentication (replacing any client-side passcode), connect this frontend to a lightweight API &amp; database (such as <strong>Supabase</strong>, <strong>Cloudflare Workers + D1</strong>, or a small Node/Python service) over HTTPS, and keep customer PII encrypted or server-side rather than in browser local storage or URLs.
+        </p>
+      </aside>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>Thompson's Repair Clinic &bull; Charles City, IA</p>
+      <p>No sensitive customer fields are placed in page URLs.</p>
+    </div>
+  </footer>
+
+  <script>
+    // =======================================================================
+    // 1. CATALOG, SHOP SLOTS & INITIAL SAMPLE DATA
+    // =======================================================================
+    const SERVICES = [
+      {
+        id: 'brakes-axle',
+        category: 'Brakes',
+        kind: 'auto',
+        name: 'Brake Pads & Rotors (One Axle)',
+        description: 'Plain-English brake job: stops grinding/squealing, cleans slides, torques wheels.',
+        tier: 1,
+        tierLabel: 'Tier 1 • Routine',
+        price: 110,
+        autoBookable: true
+      },
+      {
+        id: 'caliper-bleed',
+        category: 'Brakes',
+        kind: 'auto',
+        name: 'Caliper Replacement & Brake Bleed',
+        description: 'Replaces sticking/leaking caliper and bleeds line for firm pedal feel.',
+        tier: 2,
+        tierLabel: 'Tier 2 • Moderate',
+        price: 145,
+        autoBookable: true
+      },
+      {
+        id: 'tie-rod-link',
+        category: 'Steering & Suspension',
+        kind: 'auto',
+        name: 'Tie Rod End or Sway Bar Link',
+        description: 'Fixes front-end clunking over bumps or loose steering play (per side).',
+        tier: 1,
+        tierLabel: 'Tier 1 • Routine',
+        price: 85,
+        autoBookable: true
+      },
+      {
+        id: 'wheel-bearing',
+        category: 'Steering & Suspension',
+        kind: 'auto',
+        name: 'Wheel Bearing / Hub Assembly',
+        description: 'Fixes roaring/humming wheel noise at speed and restores smooth rolling.',
+        tier: 2,
+        tierLabel: 'Tier 2 • Moderate',
+        price: 150,
+        autoBookable: true
+      },
+      {
+        id: 'alt-starter',
+        category: 'Starting & Charging',
+        kind: 'auto',
+        name: 'Alternator or Starter Swap',
+        description: 'Replaces failed charging alternator or no-crank starter + basic battery check.',
+        tier: 2,
+        tierLabel: 'Tier 2 • Moderate',
+        price: 135,
+        autoBookable: true
+      },
+      {
+        id: 'serp-belt',
+        category: 'Starting & Charging',
+        kind: 'auto',
+        name: 'Serpentine Belt & Tensioner',
+        description: 'Stops belt squeal and prevents loss of power steering/charging.',
+        tier: 1,
+        tierLabel: 'Tier 1 • Routine',
+        price: 75,
+        autoBookable: true
+      },
+      {
+        id: 'obd-scan',
+        category: 'Diagnostics',
+        kind: 'auto',
+        name: 'Check Engine Light Pinpoint Scan',
+        description: 'Reads codes + live sensor data to narrow down why the check-engine light is on.',
+        tier: 1,
+        tierLabel: 'Tier 1 • Routine',
+        price: 50,
+        autoBookable: true
+      },
+      {
+        id: 'electrical-drain',
+        category: 'Diagnostics',
+        kind: 'auto',
+        name: 'Battery Drain / Wiring Fault Trace',
+        description: 'Tracks down dead-overnight battery draws or tricky intermittent electrical faults.',
+        tier: 3,
+        tierLabel: 'Tier 3 • Complex',
+        price: 180,
+        autoBookable: false
+      },
+      {
+        id: 'se-carb-tune',
+        category: 'Small Engines',
+        kind: 'small_engine',
+        name: 'Carburetor Clean / Rebuild & Tune-Up',
+        description: 'Cleans/rebuilds gummed carb, checks spark/fuel delivery, and changes engine oil.',
+        tier: 1,
+        tierLabel: 'Tier 1 • Routine',
+        price: 85,
+        autoBookable: true
+      },
+      {
+        id: 'se-seasonal-service',
+        category: 'Small Engines',
+        kind: 'small_engine',
+        name: 'Seasonal Oil, Plug, Filter & Blade/Auger Check',
+        description: 'Fresh oil, spark plug, air filter inspection, and blade sharpen or auger/skid check.',
+        tier: 1,
+        tierLabel: 'Tier 1 • Routine',
+        price: 70,
+        autoBookable: true
+      },
+      {
+        id: 'se-belt-drive',
+        category: 'Small Engines',
+        kind: 'small_engine',
+        name: 'Deck / Drive / Auger Belt or Cable Service',
+        description: 'Replaces worn mower deck, traction drive, or snowblower auger belt and adjusts cables.',
+        tier: 2,
+        tierLabel: 'Tier 2 • Moderate',
+        price: 95,
+        autoBookable: true
+      },
+      {
+        id: 'se-no-start-diag',
+        category: 'Small Engines',
+        kind: 'small_engine',
+        name: 'No-Start / Compression & Ignition Diagnostic',
+        description: 'Tests spark, fuel flow, compression, and safety interlocks on hard/no-start equipment.',
+        tier: 2,
+        tierLabel: 'Tier 2 • Moderate',
+        price: 65,
+        autoBookable: true
+      },
+      {
+        id: 'se-engine-swap',
+        category: 'Small Engines',
+        kind: 'small_engine',
+        name: 'Small Engine Swap / Major Mechanical Overhaul',
+        description: 'Full engine replacement or heavy mechanical rebuild requiring scope & alignment review.',
+        tier: 3,
+        tierLabel: 'Tier 3 • Complex',
+        price: 195,
+        autoBookable: false
+      }
+    ];
+
+    const OPEN_SLOTS = [
+      { id: 'slot-thu-1', label: 'Thu • 5:30 PM – 8:30 PM', bay: 'Evening Bay Window', available: true },
+      { id: 'slot-sun-1', label: 'Sun • 9:00 AM – 12:00 PM', bay: 'Morning Bay Window', available: true },
+      { id: 'slot-sun-2', label: 'Sun • 1:00 PM – 4:00 PM', bay: 'Afternoon Bay Window', available: true },
+      { id: 'slot-thu-2', label: 'Next Thu • 5:30 PM – 8:30 PM', bay: 'Evening Bay Window', available: true }
+    ];
+
+    const ORDER_STATUSES = [
+      'Confirmed',
+      'In Bay',
+      'Issue Found / Add-On',
+      'Ready for Pickup',
+      'Closed'
+    ];
+
+    const SEED_ORDERS = [
+      {
+        roNumber: 'RO-1042',
+        accessCode: 'TRC-4281',
+        createdAt: 'Today, 9:40 AM',
+        customerName: 'Sarah Jenkins',
+        contact: '(641) 555-0148',
+        vehicle: '2014 Ford Escape 2.0L',
+        vin: '1FMCU9GX4EUA19283',
+        partsOption: 'customer_supplied',
+        services: [{ id: 'brakes-axle', name: 'Brake Pads & Rotors (One Axle)', price: 110, tier: 1 }],
+        addOn: null,
+        total: 110,
+        slot: 'Thu • 5:30 PM – 8:30 PM',
+        triage: 'Auto-Confirm',
+        status: 'Confirmed',
+        notes: 'Front pads and rotors in trunk.',
+        messages: [
+          { sender: 'System', time: '9:40 AM', text: 'RO-1042 created & auto-confirmed for Thu • 5:30 PM – 8:30 PM. Access code: TRC-4281.' }
+        ]
+      },
+      {
+        roNumber: 'RO-1041',
+        accessCode: 'TRC-3910',
+        createdAt: 'Yesterday',
+        customerName: 'Mike Kowalski',
+        contact: 'mike@example.com',
+        vehicle: '2008 GMC Savana 2500',
+        vin: '1GTGG25C581123456',
+        partsOption: 'parts_list',
+        services: [
+          { id: 'alt-starter', name: 'Alternator or Starter Swap', price: 135, tier: 2 },
+          { id: 'serp-belt', name: 'Serpentine Belt & Tensioner', price: 75, tier: 1 }
+        ],
+        addOn: null,
+        total: 210,
+        slot: 'Sun • 9:00 AM – 12:00 PM',
+        triage: 'Auto-Confirm',
+        status: 'In Bay',
+        notes: 'Requested parts list prior to Sunday drop-off.',
+        messages: [
+          { sender: 'System', time: 'Yesterday', text: 'RO-1041 created ($210 est.). Parts list requested.' },
+          { sender: 'Shop', time: 'Yesterday', text: 'Parts list sent to your email. Ready for Sunday morning.' }
+        ]
+      }
+    ];
+
+    // =======================================================================
+    // 2. APPLICATION STATE (NON-PII DRAFT PREFS SAFE IN LOCALSTORAGE)
+    // =======================================================================
+    const DRAFT_PREFS_KEY = 'trc_draft_prefs_v1';
+
+    let orders = cloneSeedOrders();
+    let activeCategory = 'All';
+    let jobMode = 'auto'; // 'auto' | 'small_engine' | 'mixed'
+    let manualJobModeOverride = false;
+    let selectedServiceIds = new Set(['brakes-axle']);
+    let selectedSlotId = 'slot-thu-1';
+    let selectedLookupRo = 'RO-1042';
+    let isSubmittingOrder = false;
+    let isDecodingVin = false;
+
+    function cloneSeedOrders() {
+      return JSON.parse(JSON.stringify(SEED_ORDERS));
+    }
+
+    function computeAutoJobModeFromServices() {
+      const selected = SERVICES.filter(s => selectedServiceIds.has(s.id));
+      const hasAuto = selected.some(s => s.kind === 'auto');
+      const hasSmall = selected.some(s => s.kind === 'small_engine');
+      if (hasAuto && hasSmall) return 'mixed';
+      if (hasSmall) return 'small_engine';
+      return 'auto';
+    }
+
+    function setJobMode(mode, fromUserClick = true) {
+      if (!['auto', 'small_engine', 'mixed'].includes(mode)) return;
+      jobMode = mode;
+      if (fromUserClick) manualJobModeOverride = true;
+      renderJobModeUI();
+      updateEstimatePanel();
+    }
+
+    function useSampleEquipment(type, makeModel, specTag) {
+      document.getElementById('equipment-type').value = type;
+      document.getElementById('equipment-make-model').value = makeModel;
+      document.getElementById('engine-spec-tag').value = specTag;
+      if (jobMode === 'auto') {
+        setJobMode('small_engine', true);
+      }
+      showToast('Sample Equipment Loaded', `${type}: ${makeModel}`);
+    }
+
+    function renderJobModeUI() {
+      const showAuto = jobMode === 'auto' || jobMode === 'mixed';
+      const showEquip = jobMode === 'small_engine' || jobMode === 'mixed';
+
+      document.getElementById('auto-fields-block').classList.toggle('hidden', !showAuto);
+      document.getElementById('equipment-fields-block').classList.toggle('hidden', !showEquip);
+
+      const modeLabels = {
+        auto: 'Automotive',
+        small_engine: 'Small Engine',
+        mixed: 'Mixed / Both'
+      };
+      document.getElementById('job-mode-pill').textContent = modeLabels[jobMode];
+      document.getElementById('estimate-mode-summary').textContent = modeLabels[jobMode];
+
+      ['auto', 'small_engine', 'mixed'].forEach(m => {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        if (!btn) return;
+        const active = jobMode === m;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition'
+          : 'px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition';
+      });
+    }
+
+    function loadNonPiiDraftPrefs() {
+      try {
+        const raw = localStorage.getItem(DRAFT_PREFS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.serviceIds)) {
+          const validIds = parsed.serviceIds.filter(id => SERVICES.some(s => s.id === id));
+          selectedServiceIds = new Set(validIds);
+        }
+        if (typeof parsed.slotId === 'string' && OPEN_SLOTS.some(sl => sl.id === parsed.slotId)) {
+          selectedSlotId = parsed.slotId;
+        }
+        if (parsed.partsOption === 'customer_supplied' || parsed.partsOption === 'parts_list') {
+          const radio = document.querySelector(`input[name="partsOption"][value="${parsed.partsOption}"]`);
+          if (radio) radio.checked = true;
+        }
+        if (['auto', 'small_engine', 'mixed'].includes(parsed.jobMode)) {
+          jobMode = parsed.jobMode;
+          manualJobModeOverride = Boolean(parsed.manualJobModeOverride);
+        }
+      } catch (_) {
+        // Ignore corrupted draft prefs gracefully
+      }
+    }
+
+    function saveNonPiiDraftPrefs() {
+      try {
+        const partsRadio = document.querySelector('input[name="partsOption"]:checked');
+        const payload = {
+          serviceIds: Array.from(selectedServiceIds),
+          slotId: selectedSlotId,
+          partsOption: partsRadio ? partsRadio.value : 'customer_supplied',
+          jobMode,
+          manualJobModeOverride
+        };
+        localStorage.setItem(DRAFT_PREFS_KEY, JSON.stringify(payload));
+      } catch (_) {
+        // Ignore storage quota/privacy restrictions
+      }
+    }
+
+    function resetIntakeDraft() {
+      selectedServiceIds = new Set();
+      selectedSlotId = OPEN_SLOTS[0].id;
+      manualJobModeOverride = false;
+      jobMode = 'auto';
+      document.getElementById('vin-input').value = '';
+      document.getElementById('vehicle-year').value = '';
+      document.getElementById('vehicle-make').value = '';
+      document.getElementById('vehicle-model').value = '';
+      document.getElementById('vehicle-trim').value = '';
+      document.getElementById('equipment-type').value = '';
+      document.getElementById('equipment-make-model').value = '';
+      document.getElementById('engine-spec-tag').value = '';
+      document.getElementById('customer-name').value = '';
+      document.getElementById('customer-contact').value = '';
+      document.getElementById('customer-notes').value = '';
+      document.getElementById('vin-feedback').classList.add('hidden');
+      document.getElementById('intake-errors').classList.add('hidden');
+      const custRadio = document.querySelector('input[name="partsOption"][value="customer_supplied"]');
+      if (custRadio) custRadio.checked = true;
+      saveNonPiiDraftPrefs();
+      renderJobModeUI();
+      renderServiceCatalog();
+      renderShopSlots();
+      updateEstimatePanel();
+      showToast('Draft Cleared', 'Reset selections without touching existing repair orders.');
+    }
+
+    // =======================================================================
+    // 3. VIEW NAVIGATION
+    // =======================================================================
+    function switchMainView(view) {
+      const custSec = document.getElementById('customer-section');
+      const adminSec = document.getElementById('admin-section');
+      const btnCust = document.getElementById('nav-customer');
+      const btnAdmin = document.getElementById('nav-admin');
+
+      if (view === 'customer') {
+        custSec.classList.remove('hidden');
+        adminSec.classList.add('hidden');
+        btnCust.className = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-amber-500 text-slate-950 shadow';
+        btnAdmin.className = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white';
+        btnCust.setAttribute('aria-pressed', 'true');
+        btnAdmin.setAttribute('aria-pressed', 'false');
+        renderCustomerLookupCard();
+      } else {
+        custSec.classList.add('hidden');
+        adminSec.classList.remove('hidden');
+        btnAdmin.className = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-amber-500 text-slate-950 shadow';
+        btnCust.className = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white';
+        btnAdmin.setAttribute('aria-pressed', 'true');
+        btnCust.setAttribute('aria-pressed', 'false');
+        renderAdminConsole();
+      }
+    }
+
+    function switchCustomerSubtab(subtab) {
+      const intakeView = document.getElementById('customer-intake-view');
+      const lookupView = document.getElementById('customer-lookup-view');
+      const btnIntake = document.getElementById('subtab-intake');
+      const btnLookup = document.getElementById('subtab-lookup');
+
+      if (subtab === 'intake') {
+        intakeView.classList.remove('hidden');
+        lookupView.classList.add('hidden');
+        btnIntake.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white transition';
+        btnLookup.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-2';
+        btnIntake.setAttribute('aria-pressed', 'true');
+        btnLookup.setAttribute('aria-pressed', 'false');
+      } else {
+        intakeView.classList.add('hidden');
+        lookupView.classList.remove('hidden');
+        btnLookup.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white transition flex items-center gap-2';
+        btnIntake.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        btnLookup.setAttribute('aria-pressed', 'true');
+        btnIntake.setAttribute('aria-pressed', 'false');
+        renderCustomerLookupCard();
+      }
+    }
+
+    // =======================================================================
+    // 4. NHTSA vPIC VIN DECODER
+    // =======================================================================
+    function useSampleVin(vin) {
+      document.getElementById('vin-input').value = vin;
+      handleVinDecode();
+    }
+
+    async function handleVinDecode() {
+      if (isDecodingVin) return;
+      const input = document.getElementById('vin-input');
+      const feedback = document.getElementById('vin-feedback');
+      const btn = document.getElementById('decode-vin-btn');
+      const vin = input.value.trim().toUpperCase();
+
+      if (vin.length !== 17) {
+        feedback.className = 'rounded-xl p-3.5 text-sm bg-rose-50 border border-rose-200 text-rose-800';
+        feedback.textContent = `Enter a 17-character VIN (${vin.length}/17 entered), use a sample VIN above, or fill Year/Make/Model manually.`;
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      isDecodingVin = true;
+      btn.disabled = true;
+      btn.textContent = 'Decoding...';
+      feedback.className = 'rounded-xl p-3.5 text-sm bg-slate-100 border border-slate-200 text-slate-700';
+      feedback.textContent = 'Looking up vehicle specs via NHTSA vPIC...';
+      feedback.classList.remove('hidden');
+
+      try {
+        const res = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${encodeURIComponent(vin)}?format=json`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const item = data && Array.isArray(data.Results) ? data.Results[0] : null;
+
+        if (!item || (!item.Make && !item.ModelYear)) {
+          throw new Error('No vehicle match returned');
+        }
+
+        const year = (item.ModelYear || '').trim();
+        const make = (item.Make || '').trim();
+        const model = (item.Model || '').trim();
+        const liters = item.DisplacementL && !Number.isNaN(parseFloat(item.DisplacementL))
+          ? `${parseFloat(item.DisplacementL).toFixed(1)}L`
+          : '';
+        const cyl = item.EngineCylinders ? `${item.EngineCylinders}-Cyl` : '';
+        const engine = [liters, cyl].filter(Boolean).join(' ');
+
+        if (year) document.getElementById('vehicle-year').value = year;
+        if (make) document.getElementById('vehicle-make').value = make;
+        document.getElementById('vehicle-model').value = [model, engine].filter(Boolean).join(' ');
+
+        feedback.className = 'rounded-xl p-3.5 text-sm bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium';
+        feedback.textContent = `Decoded: ${year} ${make} ${model}${engine ? ' (' + engine + ')' : ''}.`;
+      } catch (_) {
+        feedback.className = 'rounded-xl p-3.5 text-sm bg-amber-50 border border-amber-200 text-amber-900';
+        feedback.textContent = 'VIN lookup was unavailable or returned no match. You can enter Year, Make, and Model manually below.';
+      } finally {
+        isDecodingVin = false;
+        btn.disabled = false;
+        btn.textContent = 'Decode VIN';
+      }
+    }
+
+    // =======================================================================
+    // 5. SERVICE CATALOG, SLOTS & LIVE ESTIMATE
+    // =======================================================================
+    function renderCategoryFilters() {
+      const categories = ['All', ...new Set(SERVICES.map(s => s.category))];
+      const bar = document.getElementById('category-filter-bar');
+      bar.innerHTML = '';
+
+      categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = activeCategory === cat;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          activeCategory = cat;
+          renderCategoryFilters();
+          renderServiceCatalog();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderServiceCatalog() {
+      const grid = document.getElementById('service-catalog-grid');
+      grid.innerHTML = '';
+
+      const items = activeCategory === 'All'
+        ? SERVICES
+        : SERVICES.filter(s => s.category === activeCategory);
+
+      items.forEach(svc => {
+        const checked = selectedServiceIds.has(svc.id);
+        const label = document.createElement('label');
+        label.className = `block p-3.5 rounded-xl border cursor-pointer transition ${
+          checked
+            ? 'border-amber-500 bg-amber-50/70 ring-1 ring-amber-500'
+            : 'border-slate-200 bg-white hover:border-slate-300'
+        }`;
+
+        const tierBadge = svc.tier === 1
+          ? 'bg-emerald-100 text-emerald-800'
+          : svc.tier === 2
+            ? 'bg-amber-100 text-amber-900'
+            : 'bg-purple-100 text-purple-800';
+
+        const triageText = svc.autoBookable
+          ? '<span class="text-[11px] font-semibold text-emerald-700">Auto-Bookable</span>'
+          : '<span class="text-[11px] font-semibold text-purple-700">Quick Review</span>';
+
+        label.innerHTML = `
+          <div class="flex items-start gap-3">
+            <input
+              type="checkbox"
+              ${checked ? 'checked' : ''}
+              class="mt-1 w-4 h-4 accent-amber-500 shrink-0"
+              aria-label="${escapeHtml(svc.name)} — $${svc.price}"
+            />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(svc.name)}</span>
+                <span class="text-sm font-extrabold text-slate-900 shrink-0">$${svc.price}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(svc.description)}</p>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 mt-2.5 pt-2 border-t border-slate-100">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${tierBadge}">${escapeHtml(svc.tierLabel)}</span>
+                ${triageText}
+              </div>
+            </div>
+          </div>
+        `;
+
+        const checkbox = label.querySelector('input[type="checkbox"]');
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) {
+            selectedServiceIds.add(svc.id);
+          } else {
+            selectedServiceIds.delete(svc.id);
+          }
+          if (!manualJobModeOverride) {
+            jobMode = computeAutoJobModeFromServices();
+            renderJobModeUI();
+          }
+          saveNonPiiDraftPrefs();
+          renderServiceCatalog();
+          updateEstimatePanel();
+        });
+
+        grid.appendChild(label);
+      });
+    }
+
+    function renderShopSlots() {
+      const grid = document.getElementById('shop-slot-grid');
+      grid.innerHTML = '';
+
+      OPEN_SLOTS.forEach(slot => {
+        const isSelected = selectedSlotId === slot.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+        btn.className = `p-3.5 rounded-xl border text-left transition ${
+          isSelected
+            ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-500'
+            : 'border-slate-200 bg-slate-50 hover:bg-white hover:border-slate-300'
+        }`;
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-slate-900">${escapeHtml(slot.label)}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+              isSelected ? 'bg-amber-500 text-slate-950' : 'bg-emerald-100 text-emerald-800'
+            }">${isSelected ? 'Selected' : 'Open'}</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">${escapeHtml(slot.bay)}</p>
+        `;
+
+        btn.addEventListener('click', () => {
+          selectedSlotId = slot.id;
+          saveNonPiiDraftPrefs();
+          renderShopSlots();
+          updateEstimatePanel();
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleDraftChange() {
+      saveNonPiiDraftPrefs();
+      updateEstimatePanel();
+    }
+
+    function updateEstimatePanel() {
+      const selected = SERVICES.filter(s => selectedServiceIds.has(s.id));
+      const partsRadio = document.querySelector('input[name="partsOption"]:checked');
+      const partsOption = partsRadio ? partsRadio.value : 'customer_supplied';
+      const slot = OPEN_SLOTS.find(sl => sl.id === selectedSlotId);
+      const needsReview = selected.some(s => !s.autoBookable);
+
+      const policyNote = document.getElementById('parts-policy-note');
+      if (partsOption === 'customer_supplied') {
+        policyNote.textContent = 'Customer-Supplied Parts: Labor is covered by clinic worksmanship; part warranty stays with your purchase receipt.';
+      } else {
+        policyNote.textContent = 'Parts List Requested: We will send exact part specs/links in your RO thread so you can order directly.';
+      }
+
+      document.getElementById('estimate-item-count').textContent = `${selected.length} selected`;
+      document.getElementById('estimate-parts-summary').textContent =
+        partsOption === 'customer_supplied' ? 'Customer-Supplied' : 'Send Parts List';
+      document.getElementById('estimate-slot-summary').textContent = slot ? slot.label : 'Select a slot';
+
+      const triageBanner = document.getElementById('triage-banner');
+      const triageSummary = document.getElementById('estimate-triage-summary');
+
+      if (needsReview) {
+        triageSummary.textContent = 'Quick Review Hold';
+        triageSummary.className = 'font-semibold text-purple-700';
+        triageBanner.className = 'mb-4 p-3.5 rounded-xl text-sm border bg-purple-50 border-purple-200 text-purple-950';
+        triageBanner.textContent = 'Quick Review Triage: A Tier 3 electrical/complex item is selected. Your slot will be held and confirmed once scope is checked.';
+      } else {
+        triageSummary.textContent = 'Auto-Confirm';
+        triageSummary.className = 'font-semibold text-emerald-700';
+        triageBanner.className = 'mb-4 p-3.5 rounded-xl text-sm border bg-emerald-50 border-emerald-200 text-emerald-950';
+        triageBanner.textContent = 'Auto-Confirm Triage: Routine/moderate services qualify for immediate drop-off slot confirmation.';
+      }
+
+      const listEl = document.getElementById('estimate-line-items');
+      const totalEl = document.getElementById('estimate-total-amount');
+
+      if (selected.length === 0) {
+        listEl.innerHTML = '<p class="text-sm text-slate-400 italic">No services selected yet. Choose one or more items on the left.</p>';
+        totalEl.textContent = '$0';
+        return;
+      }
+
+      const total = selected.reduce((sum, item) => sum + item.price, 0);
+      listEl.innerHTML = selected.map(item => `
+        <div class="flex items-start justify-between gap-2 text-sm">
+          <span class="text-slate-700 leading-snug">${escapeHtml(item.name)}</span>
+          <span class="font-bold text-slate-900 shrink-0">$${item.price}</span>
+        </div>
+      `).join('');
+      totalEl.textContent = `$${total}`;
+    }
+
+    // =======================================================================
+    // 6. REPAIR ORDER CREATION (DUPLICATE PROTECTION + SAFE VALIDATION)
+    // =======================================================================
+    function handleCreateRepairOrder() {
+      if (isSubmittingOrder) return;
+      const btn = document.getElementById('create-ro-btn');
+      const errorBox = document.getElementById('intake-errors');
+      errorBox.classList.add('hidden');
+
+      const year = document.getElementById('vehicle-year').value.trim();
+      const make = document.getElementById('vehicle-make').value.trim();
+      const model = document.getElementById('vehicle-model').value.trim();
+      const trim = document.getElementById('vehicle-trim').value.trim();
+      const vin = document.getElementById('vin-input').value.trim().toUpperCase() || 'N/A';
+
+      const eqType = document.getElementById('equipment-type').value.trim();
+      const eqMakeModel = document.getElementById('equipment-make-model').value.trim();
+      const engineSpec = document.getElementById('engine-spec-tag').value.trim();
+
+      const name = document.getElementById('customer-name').value.trim();
+      const contact = document.getElementById('customer-contact').value.trim();
+      const notes = document.getElementById('customer-notes').value.trim();
+      const partsRadio = document.querySelector('input[name="partsOption"]:checked');
+      const partsOption = partsRadio ? partsRadio.value : 'customer_supplied';
+      const selectedServices = SERVICES.filter(s => selectedServiceIds.has(s.id));
+      const slot = OPEN_SLOTS.find(sl => sl.id === selectedSlotId);
+
+      const needAuto = jobMode === 'auto' || jobMode === 'mixed';
+      const needEquip = jobMode === 'small_engine' || jobMode === 'mixed';
+
+      const problems = [];
+      if (needAuto && (!year || !make || !model)) {
+        problems.push('Enter or decode your Vehicle Year, Make, and Model.');
+      }
+      if (needEquip && (!eqType || !eqMakeModel || !engineSpec)) {
+        problems.push('Select Equipment Type and enter Equipment Make/Model plus Engine/Spec/Serial info.');
+      }
+      if (selectedServices.length === 0) problems.push('Select at least one repair service.');
+      if (!slot) problems.push('Choose a drop-off time window.');
+      if (!name) problems.push('Enter your name.');
+      if (!contact) problems.push('Enter a phone number or email for updates.');
+
+      if (problems.length > 0) {
+        errorBox.innerHTML = problems.map(p => `<p>&bull; ${escapeHtml(p)}</p>`).join('');
+        errorBox.classList.remove('hidden');
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+
+      isSubmittingOrder = true;
+      btn.disabled = true;
+      btn.textContent = 'Creating Repair Order...';
+
+      try {
+        const nextNum = 1043 + Math.max(0, orders.length - SEED_ORDERS.length);
+        const roNumber = `RO-${nextNum}`;
+        const accessCode = `TRC-${Math.floor(1000 + Math.random() * 9000)}`;
+        const needsReview = selectedServices.some(s => !s.autoBookable);
+        const total = selectedServices.reduce((sum, s) => sum + s.price, 0);
+        const status = 'Confirmed';
+        const triage = needsReview ? 'Quick Review Hold' : 'Auto-Confirm';
+
+        const autoSummary = [year, make, model, trim].filter(Boolean).join(' ');
+        const equipSummary = needEquip ? `${eqType}: ${eqMakeModel} (${engineSpec})` : '';
+        const combinedAssetSummary = [autoSummary, equipSummary].filter(Boolean).join(' | ');
+
+        const newOrder = {
+          roNumber,
+          accessCode,
+          createdAt: 'Just now',
+          jobMode,
+          customerName: name,
+          contact,
+          vehicle: combinedAssetSummary,
+          vin: needAuto ? vin : 'SMALL-ENGINE',
+          equipmentSpec: needEquip ? equipSummary : '',
+          partsOption,
+          services: selectedServices.map(s => ({ id: s.id, name: s.name, price: s.price, tier: s.tier })),
+          addOn: null,
+          total,
+          slot: slot.label,
+          triage,
+          status,
+          notes: notes || 'None provided.',
+          messages: [
+            {
+              sender: 'System',
+              time: 'Just now',
+              text: `${roNumber} created (Code: ${accessCode}) for ${combinedAssetSummary} • ${slot.label}. Est. labor: $${total}. Mode: ${triage}.`
+            }
+          ]
+        };
+
+        orders.unshift(newOrder);
+        selectedLookupRo = roNumber;
+        document.getElementById('latest-ro-badge').textContent = roNumber;
+        updateAdminCounter();
+
+        showToast(`${roNumber} Created`, `Slot "${slot.label}" held. Access code: ${accessCode}.`);
+        switchCustomerSubtab('lookup');
+      } finally {
+        isSubmittingOrder = false;
+        btn.disabled = false;
+        btn.innerHTML = '<span>Create Repair Order &amp; Hold Slot</span><span aria-hidden="true">&rarr;</span>';
+      }
+    }
+
+    // =======================================================================
+    // 7. CUSTOMER RO LOOKUP, ADD-ON APPROVAL & MESSAGE THREAD
+    // =======================================================================
+    function handleCustomerLookup() {
+      const query = document.getElementById('ro-lookup-input').value.trim().toUpperCase();
+      const errBox = document.getElementById('ro-lookup-error');
+      errBox.classList.add('hidden');
+
+      if (!query) {
+        errBox.textContent = 'Enter an RO number (like RO-1042) or access code (like TRC-4281).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const match = orders.find(
+        o => o.roNumber.toUpperCase() === query || o.accessCode.toUpperCase() === query
+      );
+
+      if (!match) {
+        errBox.textContent = `No repair order matched "${query}". Check the RO number or access code and try again.`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      selectedLookupRo = match.roNumber;
+      renderCustomerLookupCard();
+    }
+
+    function renderCustomerLookupCard() {
+      const card = document.getElementById('customer-ro-card');
+      const ro = orders.find(o => o.roNumber === selectedLookupRo) || orders[0];
+
+      if (!ro) {
+        card.innerHTML = '<div class="p-8 text-center text-sm text-slate-500">No repair orders found yet.</div>';
+        return;
+      }
+
+      selectedLookupRo = ro.roNumber;
+      document.getElementById('latest-ro-badge').textContent = ro.roNumber;
+
+      const addOnBlock = ro.addOn ? `
+        <div class="p-4 rounded-xl border ${
+          ro.addOn.decision === 'Approved'
+            ? 'bg-emerald-50 border-emerald-200'
+            : ro.addOn.decision === 'Declined'
+              ? 'bg-slate-100 border-slate-300'
+              : 'bg-amber-50 border-amber-300'
+        }">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Shop Add-On / Finding</span>
+              <p class="text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(ro.addOn.title)} (+$${ro.addOn.amount})</p>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(ro.addOn.detail)}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-800 shrink-0">
+              ${escapeHtml(ro.addOn.decision)}
+            </span>
+          </div>
+          ${ro.addOn.decision === 'Pending' ? `
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button
+                type="button"
+                onclick="decideAddOn('${ro.roNumber}', 'Approved')"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition"
+              >
+                Approve Add-On (+$${ro.addOn.amount})
+              </button>
+              <button
+                type="button"
+                onclick="decideAddOn('${ro.roNumber}', 'Declined')"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition"
+              >
+                Decline Add-On
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      ` : '';
+
+      card.innerHTML = `
+        <div class="bg-slate-900 text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xl font-extrabold">${escapeHtml(ro.roNumber)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950">${escapeHtml(ro.status)}</span>
+              <span class="text-xs font-mono text-slate-400">Code: ${escapeHtml(ro.accessCode)}</span>
+            </div>
+            <p class="text-sm text-slate-300 mt-1">${escapeHtml(ro.vehicle)} &bull; <strong>${escapeHtml(ro.slot)}</strong></p>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="text-xs text-slate-400 block">Current Labor Total</span>
+            <span class="text-2xl font-extrabold text-emerald-400">$${ro.total}</span>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div class="md:col-span-5 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Work Items</h3>
+            <ul class="space-y-2 text-sm">
+              ${ro.services.map(s => `
+                <li class="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="text-slate-800 font-medium">${escapeHtml(s.name)}</span>
+                  <span class="font-bold text-slate-900">$${s.price}</span>
+                </li>
+              `).join('')}
+            </ul>
+            ${addOnBlock}
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+              <p><strong>Customer:</strong> ${escapeHtml(ro.customerName)}</p>
+              <p><strong>VIN:</strong> <span class="font-mono">${escapeHtml(ro.vin)}</span></p>
+              <p><strong>Parts:</strong> ${ro.partsOption === 'customer_supplied' ? 'Customer-Supplied' : 'Parts List Requested'}</p>
+              <p><strong>Notes:</strong> ${escapeHtml(ro.notes)}</p>
+            </div>
+          </div>
+
+          <div class="md:col-span-7 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Message Thread</h3>
+              <div class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                ${ro.messages.map(m => `
+                  <div class="p-3 rounded-xl text-sm border ${
+                    m.sender === 'Shop'
+                      ? 'bg-amber-50 border-amber-200 text-slate-900'
+                      : m.sender === 'System'
+                        ? 'bg-slate-100 border-slate-200 text-slate-700'
+                        : 'bg-white border-slate-200 text-slate-900 ml-4'
+                  }">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="font-bold">${escapeHtml(m.sender)}</span>
+                      <span class="text-slate-400">${escapeHtml(m.time)}</span>
+                    </div>
+                    <p>${escapeHtml(m.text)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-2 border-t border-slate-100">
+              <label for="customer-thread-msg" class="sr-only">Send a message on this repair order</label>
+              <input
+                type="text"
+                id="customer-thread-msg"
+                placeholder="Write a message to the shop..."
+                class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onclick="postCustomerMessage('${ro.roNumber}')"
+                class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition"
+              >
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function postCustomerMessage(roNumber) {
+      const input = document.getElementById('customer-thread-msg');
+      const text = input.value.trim();
+      if (!text) return;
+      const ro = orders.find(o => o.roNumber === roNumber);
+      if (!ro) return;
+
+      ro.messages.push({
+        sender: ro.customerName,
+        time: 'Just now',
+        text
+      });
+      renderCustomerLookupCard();
+      showToast('Message Posted', `Sent to ${ro.roNumber} thread.`);
+    }
+
+    function decideAddOn(roNumber, decision) {
+      const ro = orders.find(o => o.roNumber === roNumber);
+      if (!ro || !ro.addOn || ro.addOn.decision !== 'Pending') return;
+
+      ro.addOn.decision = decision;
+      if (decision === 'Approved') {
+        ro.total += ro.addOn.amount;
+        ro.services.push({
+          id: 'addon-' + Date.now(),
+          name: `Add-On: ${ro.addOn.title}`,
+          price: ro.addOn.amount,
+          tier: 2
+        });
+        ro.status = 'In Bay';
+        ro.messages.push({
+          sender: ro.customerName,
+          time: 'Just now',
+          text: `Approved add-on "${ro.addOn.title}" (+$${ro.addOn.amount}). New labor total: $${ro.total}.`
+        });
+      } else {
+        ro.status = 'In Bay';
+        ro.messages.push({
+          sender: ro.customerName,
+          time: 'Just now',
+          text: `Declined add-on "${ro.addOn.title}". Proceed with original approved scope.`
+        });
+      }
+
+      renderCustomerLookupCard();
+      showToast(`Add-On ${decision}`, `${ro.roNumber} updated.`);
+    }
+
+    // =======================================================================
+    // 8. ONE-TAP SHOP CONSOLE, ADD-ON FLOW, CSV & JSON BACKUP/RESTORE
+    // =======================================================================
+    function updateAdminCounter() {
+      document.getElementById('admin-ro-count').textContent = String(orders.length);
+    }
+
+    function renderAdminConsole() {
+      updateAdminCounter();
+
+      const openCount = orders.filter(o => o.status !== 'Closed').length;
+      const inBayCount = orders.filter(o => o.status === 'In Bay').length;
+      const readyCount = orders.filter(o => o.status === 'Ready for Pickup').length;
+      const grossLabor = orders.filter(o => o.status !== 'Closed').reduce((sum, o) => sum + o.total, 0);
+
+      document.getElementById('admin-kpis').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Open ROs</span>
+          <p class="text-2xl font-extrabold text-slate-900 mt-1">${openCount}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">In Bay</span>
+          <p class="text-2xl font-extrabold text-amber-600 mt-1">${inBayCount}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Ready for Pickup</span>
+          <p class="text-2xl font-extrabold text-emerald-600 mt-1">${readyCount}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Active Labor</span>
+          <p class="text-2xl font-extrabold text-slate-900 mt-1">$${grossLabor}</p>
+        </div>
+      `;
+
+      const listEl = document.getElementById('admin-orders-list');
+      if (orders.length === 0) {
+        listEl.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No repair orders in queue. Restore a JSON backup or create an order in Customer Portal.</div>';
+        return;
+      }
+
+      listEl.innerHTML = orders.map(ro => {
+        const latestMsg = ro.messages[ro.messages.length - 1] || { sender: 'System', text: 'No messages.' };
+        const badgeStyle =
+          ro.status === 'Ready for Pickup' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' :
+          ro.status === 'Issue Found / Add-On' ? 'bg-rose-100 text-rose-800 border-rose-200' :
+          ro.status === 'In Bay' ? 'bg-amber-100 text-amber-900 border-amber-200' :
+          ro.status === 'Closed' ? 'bg-slate-200 text-slate-700 border-slate-300' :
+          'bg-sky-100 text-sky-800 border-sky-200';
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-base font-extrabold text-slate-900">${escapeHtml(ro.roNumber)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeStyle}">${escapeHtml(ro.status)}</span>
+                  <span class="text-xs text-slate-500">&bull; ${escapeHtml(ro.slot)}</span>
+                  <span class="text-xs font-mono text-slate-400">&bull; ${escapeHtml(ro.accessCode)}</span>
+                </div>
+                <p class="text-sm font-semibold text-slate-800 mt-1">
+                  ${escapeHtml(ro.customerName)} (${escapeHtml(ro.contact)}) &mdash; <span class="text-slate-950">${escapeHtml(ro.vehicle)}</span>
+                </p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
+                  ${ro.partsOption === 'customer_supplied' ? 'Customer Parts' : 'Parts List'}
+                </span>
+                <span class="text-xl font-extrabold text-slate-900">$${ro.total}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-slate-700 block mb-1">Approved Items:</span>
+                <ul class="space-y-1 text-slate-600">
+                  ${ro.services.map(s => `<li>&bull; ${escapeHtml(s.name)} ($${s.price})</li>`).join('')}
+                </ul>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-slate-700 block mb-1">Latest Thread Note:</span>
+                <p class="text-slate-600"><strong>${escapeHtml(latestMsg.sender)}:</strong> ${escapeHtml(latestMsg.text)}</p>
+              </div>
+            </div>
+
+            <!-- One-Tap Status Buttons -->
+            <div>
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">One-Tap Status Update</span>
+              <div class="flex flex-wrap gap-2">
+                ${ORDER_STATUSES.map(st => `
+                  <button
+                    type="button"
+                    onclick="setOrderStatus('${ro.roNumber}', '${st}')"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                      ro.status === st
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+                    }"
+                  >
+                    ${escapeHtml(st)}
+                  </button>
+                `).join('')}
+                <button
+                  type="button"
+                  onclick="proposeSampleAddOn('${ro.roNumber}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition"
+                >
+                  + Send Add-On Approval ($45)
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Preset Replies -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+              <span class="text-xs text-slate-400">Quick Replies:</span>
+              <button
+                type="button"
+                onclick="sendShopPreset('${ro.roNumber}', 'Parts list sent to your thread/contact. Let us know when you have them in hand.')"
+                class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition"
+              >
+                Parts List Sent
+              </button>
+              <button
+                type="button"
+                onclick="sendShopPreset('${ro.roNumber}', 'Work complete, torqued to spec, and test-driven. Ready for pickup!')"
+                class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition"
+              >
+                Finished &amp; Test-Driven
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setOrderStatus(roNumber, newStatus) {
+      const ro = orders.find(o => o.roNumber === roNumber);
+      if (!ro) return;
+      ro.status = newStatus;
+      selectedLookupRo = roNumber;
+      ro.messages.push({
+        sender: 'Shop',
+        time: 'Just now',
+        text: `Status updated to "${newStatus}" for ${ro.vehicle} (${ro.roNumber}).`
+      });
+      renderAdminConsole();
+      showToast(`${roNumber} → ${newStatus}`, `Updated thread for ${ro.customerName}.`);
+    }
+
+    function proposeSampleAddOn(roNumber) {
+      const ro = orders.find(o => o.roNumber === roNumber);
+      if (!ro) return;
+      ro.status = 'Issue Found / Add-On';
+      ro.addOn = {
+        title: 'Seized Slide Pin / Hardware Service',
+        amount: 45,
+        detail: 'Slide hardware was rusted/seized during teardown. Approve +$45 to replace hardware and grease bores.',
+        decision: 'Pending'
+      };
+      ro.messages.push({
+        sender: 'Shop',
+        time: 'Just now',
+        text: 'Added a +$45 add-on item for customer approval in the RO tracker.'
+      });
+      renderAdminConsole();
+      showToast('Add-On Sent', `Customer can approve or decline on ${roNumber}.`);
+    }
+
+    function sendShopPreset(roNumber, text) {
+      const ro = orders.find(o => o.roNumber === roNumber);
+      if (!ro) return;
+      ro.messages.push({
+        sender: 'Shop',
+        time: 'Just now',
+        text
+      });
+      renderAdminConsole();
+      showToast('Quick Reply Sent', `Posted to ${roNumber}.`);
+    }
+
+    // CSV Export
+    function exportOrdersCsv() {
+      try {
+        const headers = ['RO Number', 'Access Code', 'Status', 'Customer', 'Contact', 'Vehicle', 'VIN', 'Slot', 'Total'];
+        const rows = orders.map(o => [
+          o.roNumber,
+          o.accessCode,
+          o.status,
+          o.customerName,
+          o.contact,
+          o.vehicle,
+          o.vin,
+          o.slot,
+          String(o.total)
+        ]);
+        const csv = [headers, ...rows]
+          .map(cols => cols.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+          .join('\n');
+
+        downloadFile('thompsons-repair-clinic-orders.csv', csv, 'text/csv;charset=utf-8;');
+        setAdminToolStatus('Exported repair orders to CSV.', 'success');
+      } catch (_) {
+        setAdminToolStatus('Could not export CSV in this browser context.', 'error');
+      }
+    }
+
+    // JSON Backup Export
+    function exportOrdersJson() {
+      try {
+        const payload = JSON.stringify({ exportedAt: new Date().toISOString(), orders }, null, 2);
+        downloadFile('thompsons-repair-clinic-backup.json', payload, 'application/json');
+        setAdminToolStatus('Downloaded JSON backup.', 'success');
+      } catch (_) {
+        setAdminToolStatus('Could not create JSON backup.', 'error');
+      }
+    }
+
+    // JSON Restore with Validation & Error Handling
+    function handleJsonRestore(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.orders) ? parsed.orders : null);
+          if (!list || list.length === 0) {
+            throw new Error('Invalid backup structure');
+          }
+          const sanitized = list.map((item, idx) => ({
+            roNumber: String(item.roNumber || `RO-${1050 + idx}`),
+            accessCode: String(item.accessCode || `TRC-${2000 + idx}`),
+            createdAt: String(item.createdAt || 'Restored'),
+            customerName: String(item.customerName || 'Customer'),
+            contact: String(item.contact || ''),
+            vehicle: String(item.vehicle || 'Vehicle'),
+            vin: String(item.vin || 'N/A'),
+            partsOption: item.partsOption === 'parts_list' ? 'parts_list' : 'customer_supplied',
+            services: Array.isArray(item.services) ? item.services : [],
+            addOn: item.addOn || null,
+            total: Number(item.total) || 0,
+            slot: String(item.slot || 'TBD'),
+            triage: String(item.triage || 'Auto-Confirm'),
+            status: ORDER_STATUSES.includes(item.status) ? item.status : 'Confirmed',
+            notes: String(item.notes || ''),
+            messages: Array.isArray(item.messages) ? item.messages : []
+          }));
+
+          orders = sanitized;
+          selectedLookupRo = orders[0].roNumber;
+          renderAdminConsole();
+          setAdminToolStatus(`Restored ${orders.length} repair order(s) from JSON backup.`, 'success');
+        } catch (_) {
+          setAdminToolStatus('Restore failed: File is not a valid Repair Order JSON backup.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.onerror = () => {
+        setAdminToolStatus('Unable to read the selected file.', 'error');
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function setAdminToolStatus(message, type) {
+      const box = document.getElementById('admin-tool-status');
+      box.className = type === 'success'
+        ? 'rounded-xl p-3.5 text-sm bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium'
+        : 'rounded-xl p-3.5 text-sm bg-rose-50 border border-rose-200 text-rose-800 font-medium';
+      box.textContent = message;
+      box.classList.remove('hidden');
+    }
+
+    // =======================================================================
+    // 9. XSS ESCAPING & TOAST HELPERS
+    // =======================================================================
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(title, message) {
+      const stack = document.getElementById('toast-stack');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-slate-900 text-white border border-slate-700 rounded-2xl p-4 shadow-xl';
+      toast.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <p class="text-xs font-extrabold uppercase tracking-wide text-amber-400">${escapeHtml(title)}</p>
+          <button type="button" onclick="this.parentElement.parentElement.remove()" aria-label="Close notification" class="text-slate-400 hover:text-white text-sm font-bold leading-none">&times;</button>
+        </div>
+        <p class="text-xs text-slate-200 mt-1 leading-relaxed">${escapeHtml(message)}</p>
+      `;
+      stack.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 5500);
+    }
+
+    // =======================================================================
+    // 10. INITIALIZATION
+    // =======================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadNonPiiDraftPrefs();
+      renderJobModeUI();
+      renderCategoryFilters();
+      renderServiceCatalog();
+      renderShopSlots();
+      updateEstimatePanel();
+      renderCustomerLookupCard();
+      updateAdminCounter();
+    });
+  </script>
+</body>
+</html>
+```
