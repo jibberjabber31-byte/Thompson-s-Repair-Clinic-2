@@ -142,25 +142,6 @@
     }
 
     /* ==========================================================================
-       PROTOTYPE NOTICE BANNER
-       ========================================================================== */
-    .demo-banner {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.12), rgba(245, 158, 11, 0.12));
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 8px 0;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .demo-banner-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    /* ==========================================================================
        HEADER & STICKY NAVIGATION
        ========================================================================== */
     .site-header {
@@ -1252,18 +1233,6 @@
 </head>
 <body>
 
-  <!-- Local Storage Prototype Notice Banner -->
-  <div class="demo-banner" role="region" aria-label="Local Storage Prototype Notice">
-    <div class="container demo-banner-inner">
-      <div>
-        <strong style="color:#7dd3fc;">Local Browser Mode:</strong> Repair orders and notes are stored locally in this browser unless an HTTPS Booking Webhook is configured in the Shop Console.
-      </div>
-      <button type="button" class="preset-btn" style="border-color:rgba(251,113,133,0.45); color:#fecdd3;" onclick="clearAllLocalData()">
-        Clear Local Browser Data
-      </button>
-    </div>
-  </div>
-
   <!-- ======================================================================
        HEADER & STICKY NAVIGATION
        ====================================================================== -->
@@ -1282,7 +1251,7 @@
           </svg>
           <div>
             <div class="brand-title">Thompson's Repair Clinic &bull; Charles City, IA</div>
-            <div class="brand-sub">Automotive &amp; Small Engine Repair &bull; Customer-Supplied Parts Welcome</div>
+            <div class="brand-sub">Automotive &amp; Small Engine Repair &bull; Mon–Fri 4–10 PM &bull; Sat After 4 PM &bull; Sun Upon Request</div>
           </div>
         </div>
         <div class="header-pills">
@@ -1325,7 +1294,7 @@
               Repair Menu Board &amp; Shop Labor Rates
             </h1>
             <p class="section-sub">
-              Browse flat-rate automotive and small-engine repairs below. Adjust unit/axle/wheel quantities or tap <strong>+ Add</strong> to build your live estimate.
+              Browse flat-rate automotive and small-engine repairs below (Mon–Fri 4–10 PM, Sat after 4 PM, Sun upon request). Adjust unit/axle/wheel quantities or tap <strong>+ Add</strong> to build your live estimate.
             </p>
           </div>
 
@@ -1362,273 +1331,287 @@
       <!-- SMART INTAKE & ESTIMATE -->
       <div id="intake-section" class="booking-grid">
         <div>
-          <!-- STEP 1: VEHICLE OR EQUIPMENT INFO -->
+          <!-- FAST MINIMAL INTAKE FORM -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="section-title"><span class="step-num">1</span> Vehicle or Equipment Information</h2>
-                <p class="section-sub">Select Automotive, Small Engine, or Mixed / Both. VIN is optional for an estimate.</p>
+                <div class="kicker">Quick 30-Second Booking &bull; Local Browser Demo</div>
+                <h2 class="section-title"><span class="step-num">1</span> Fast Repair Intake</h2>
+                <p class="section-sub">
+                  Only <strong>Vehicle/Equipment</strong>, <strong>Name</strong>, <strong>Phone</strong>, and a repair choice (or <strong>Not sure / Diagnose first</strong>) are required. Extra details are optional and collapsible.
+                </p>
               </div>
-            </div>
-
-            <div class="mode-grid" role="group" aria-label="Job Mode">
-              <button type="button" id="mode-auto" class="mode-tab active" onclick="setJobMode('auto', true)">Automotive</button>
-              <button type="button" id="mode-small" class="mode-tab" onclick="setJobMode('small', true)">Small Engine</button>
-              <button type="button" id="mode-mixed" class="mode-tab" onclick="setJobMode('mixed', true)">Mixed / Both</button>
-            </div>
-
-            <!-- Automotive Fields -->
-            <div id="auto-panel" class="sub-box">
-              <div class="sub-box-title">
-                <span style="display:inline-flex; align-items:center; gap:8px;">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" aria-hidden="true">
-                    <path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>
-                  </svg>
-                  Automotive Details (VIN Optional)
-                </span>
-                <button type="button" id="toggle-auto-btn" class="preset-btn hidden" onclick="toggleSubPanel('auto-fields-body', 'toggle-auto-btn')">Collapse</button>
-              </div>
-
-              <div id="auto-fields-body">
-                <div class="vpic-bar">
-                  <div style="font-size:0.78rem; color:var(--text-secondary);">
-                    <strong style="color:#7dd3fc;">NHTSA vPIC Database:</strong> Decode a 17-char VIN or pick Year &rarr; Make &rarr; Model &rarr; Trim &amp; Engine (in Liters).
-                  </div>
-                  <button type="button" id="vpic-manual-toggle" class="preset-btn" onclick="toggleManualVehicleEntry()">
-                    Manual Text Entry
-                  </button>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" for="vin-field">17-Character VIN (Optional — Auto-Fills Vehicle Specs)</label>
-                  <div class="inline-row">
-                    <input type="text" id="vin-field" maxlength="17" class="mono" placeholder="Optional: Enter 17-character VIN" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); decodeVin(); }" />
-                    <button type="button" id="vin-btn" class="btn-sky" onclick="decodeVin()">Decode VIN</button>
-                  </div>
-                  <div id="vin-feedback" class="form-hint"></div>
-                </div>
-
-                <div id="vpic-status-row" class="vpic-status-row"></div>
-
-                <!-- Cascading NHTSA vPIC Picker (Default) -->
-                <div id="vpic-picker-mode">
-                  <div class="grid-3">
-                    <div class="form-group">
-                      <label class="form-label" for="vpic-year-select">Model Year *</label>
-                      <select id="vpic-year-select" class="tabular" onchange="handleVpicYearChange()">
-                        <option value="">Select Year...</option>
-                      </select>
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label" for="vpic-make-select">Major US Make *</label>
-                      <select id="vpic-make-select" onchange="handleVpicMakeChange()" disabled>
-                        <option value="">Select Year first...</option>
-                      </select>
-                      <input type="text" id="vpic-custom-make" class="hidden" style="margin-top:8px;" placeholder="Enter custom make..." oninput="handleCustomMakeInput()" />
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label" for="vpic-model-select">Model *</label>
-                      <select id="vpic-model-select" onchange="handleVpicModelChange()" disabled>
-                        <option value="">Select Make first...</option>
-                      </select>
-                      <input type="text" id="vpic-custom-model" class="hidden" style="margin-top:8px;" placeholder="Enter custom model..." oninput="handleCustomModelInput()" />
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Manual Fallback Inputs (Also synced with vPIC & VIN decode) -->
-                <div id="vpic-manual-mode" class="hidden">
-                  <div class="grid-3">
-                    <div class="form-group">
-                      <label class="form-label" for="veh-year">Year *</label>
-                      <input type="text" id="veh-year" maxlength="4" class="tabular" placeholder="e.g. 2014" oninput="syncVehicleSpecState()" />
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label" for="veh-make">Make *</label>
-                      <input type="text" id="veh-make" placeholder="e.g. Chevrolet" oninput="syncVehicleSpecState()" />
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label" for="veh-model">Model *</label>
-                      <input type="text" id="veh-model" placeholder="e.g. Silverado 1500" oninput="syncVehicleSpecState()" />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="grid-2">
-                  <div class="form-group" style="margin-bottom:0;">
-                    <label class="form-label" for="vpic-trim-select">Trim / Body Style (Optional)</label>
-                    <select id="vpic-trim-select" onchange="handleVpicTrimChange()">
-                      <option value="">Select Year, Make &amp; Model first...</option>
-                      <option value="__custom__">Custom / Other Trim...</option>
-                    </select>
-                    <input type="text" id="veh-trim" class="hidden" style="margin-top:8px;" placeholder="e.g. LT Crew Cab" oninput="syncVehicleSpecState()" />
-                  </div>
-                  <div class="form-group" style="margin-bottom:0;">
-                    <label class="form-label" for="vpic-engine-select">Engine / Drivetrain (Liters) (Optional)</label>
-                    <select id="vpic-engine-select" onchange="handleVpicEngineChange()">
-                      <option value="">Select Year, Make &amp; Model first...</option>
-                      <option value="__custom__">Custom / Other Engine (e.g. 5.3L V8)...</option>
-                    </select>
-                    <input type="text" id="veh-engine" class="hidden" style="margin-top:8px;" placeholder="e.g. 5.3L V8 4WD" oninput="syncVehicleSpecState()" />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Small Engine Fields -->
-            <div id="small-panel" class="sub-box hidden">
-              <div class="sub-box-title">
-                <span style="display:inline-flex; align-items:center; gap:8px;">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                  </svg>
-                  Small Engine &amp; Equipment Details
-                </span>
-                <button type="button" id="toggle-small-btn" class="preset-btn hidden" onclick="toggleSubPanel('small-fields-body', 'toggle-small-btn')">Collapse</button>
-              </div>
-
-              <div id="small-fields-body" class="grid-3">
-                <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label" for="eq-type">Equipment Type *</label>
-                  <select id="eq-type">
-                    <option value="">Select Equipment...</option>
-                    <option value="Lawn Mower">Lawn Mower (Push / Riding / Zero-Turn)</option>
-                    <option value="Snowblower">Snowblower (Single / Two-Stage)</option>
-                    <option value="Garden Tractor">Garden Tractor</option>
-                    <option value="Generator">Portable Generator</option>
-                    <option value="Pressure Washer">Pressure Washer</option>
-                    <option value="Chainsaw / Trimmer">Chainsaw / String Trimmer</option>
-                    <option value="Other Small Engine">Other Small Engine Equipment</option>
-                  </select>
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label" for="eq-brand-model">Brand &amp; Model *</label>
-                  <input type="text" id="eq-brand-model" placeholder="e.g. Ariens Deluxe 28" />
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label" for="eq-engine">Engine / HP / Spec *</label>
-                  <input type="text" id="eq-engine" placeholder="e.g. Briggs &amp; Stratton 18HP" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- STEP 2: SELECTED SERVICES & PARTS PREFERENCE -->
-          <div id="services-step" class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="section-title"><span class="step-num">2</span> Selected Services &amp; Parts Preference</h2>
-                <p class="section-sub">Choose your parts preference and manage selected services or $80/hr custom labor.</p>
-              </div>
-              <button type="button" id="step2-checklist-toggle-btn" class="btn-secondary btn-sm hidden" onclick="toggleStep2ChecklistVisibility()">
-                Hide Services
+              <button type="button" id="extra-details-toggle-btn" class="btn-secondary btn-sm" aria-expanded="false" onclick="toggleExtraDetailsDrawer()">
+                + Extra Details (VIN, Specs, Drop-Off &amp; Notes)
               </button>
             </div>
 
-            <div class="grid-2" style="margin-bottom:16px;" role="radiogroup" aria-label="Parts Preference">
-              <div id="parts-opt-customer" class="choice-card selected" role="radio" aria-checked="true" tabindex="0" onclick="setPartsPreference('customer_supplied')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setPartsPreference('customer_supplied');}">
-                <input type="radio" name="partsPref" value="customer_supplied" checked tabindex="-1" style="pointer-events:none;" />
-                <div>
-                  <div style="font-weight:800; font-size:0.9rem;">Customer-Supplied Parts (Welcome)</div>
-                  <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">Bring your own parts at drop-off and pay flat-rate labor only.</div>
-                </div>
-              </div>
-              <div id="parts-opt-sourcing" class="choice-card" role="radio" aria-checked="false" tabindex="0" onclick="setPartsPreference('sourcing_help')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setPartsPreference('sourcing_help');}">
-                <input type="radio" name="partsPref" value="sourcing_help" tabindex="-1" style="pointer-events:none;" />
-                <div>
-                  <div style="font-weight:800; font-size:0.9rem;">Need Parts Sourcing Assistance</div>
-                  <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">We will look up exact part numbers and message a parts quote in your RO.</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Hidden until services are selected or user clicks to browse/select -->
-            <div id="step2-empty-prompt" class="sub-box" style="margin-bottom:0; text-align:center;">
-              <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">Service Checklist Hidden Until Selected</div>
-              <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
-                Add repairs from the Menu Board above or click below to browse and select services.
-              </p>
-              <div class="pill-group" style="justify-content:center;">
-                <button type="button" class="btn-primary btn-sm" onclick="openStep2Checklist()">
-                  Browse &amp; Select Services
-                </button>
-                <button type="button" class="btn-secondary btn-sm" onclick="scrollToId('menu-board-grid')">
-                  &uarr; View Menu Board
-                </button>
-              </div>
-            </div>
-
-            <div id="step2-selected-banner" class="sub-box hidden" style="margin-bottom:12px;">
-              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-                <div>
-                  <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#fcd34d;">
-                    Selected Services Active
-                  </div>
-                  <div id="step2-selected-summary-text" style="font-size:0.86rem; font-weight:700; color:var(--text-primary); margin-top:2px;"></div>
-                </div>
-                <button type="button" class="btn-secondary btn-sm" onclick="scrollToId('menu-board-grid')">
-                  + Add More from Menu
-                </button>
-              </div>
-            </div>
-
-            <div id="service-checklist" class="checklist-grid hidden"></div>
-
-            <!-- Custom / Unlisted $80/hr Hours Stepper -->
-            <div class="custom-hours-box">
-              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
-                <div>
-                  <div style="font-weight:800; font-size:0.94rem; color:#fcd34d;">Custom / Unlisted Repair ($80/hr Labor)</div>
-                  <div style="font-size:0.78rem; color:var(--text-secondary);">Set estimated hours (0 to 10 hrs in 0.5 hr increments). Billed only with prior approval.</div>
-                </div>
-                <div class="stepper-row">
-                  <button type="button" class="stepper-btn" onclick="stepCustomHours(-0.5)" aria-label="Decrease custom hours">&minus;</button>
-                  <div id="custom-hours-display" class="stepper-val">0.0 hrs ($0)</div>
-                  <button type="button" class="stepper-btn" onclick="stepCustomHours(0.5)" aria-label="Increase custom hours">+</button>
-                </div>
-              </div>
-              <div id="custom-notes-wrap" class="hidden">
-                <label class="form-label" for="custom-work-desc">Describe Custom / Unlisted Work *</label>
-                <input type="text" id="custom-work-desc" placeholder="e.g. Seized bolt extraction, wiring repair, or custom bracket fabrication" />
-              </div>
-            </div>
-          </div>
-
-          <!-- STEP 3: DROP-OFF WINDOW & CONTACT -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="section-title"><span class="step-num">3</span> Drop-Off Window &amp; Contact Details</h2>
-                <p class="section-sub">Choose a preferred drop-off window in Charles City, IA and submit your Repair Order.</p>
-              </div>
-            </div>
-
-            <label class="form-label">Preferred Drop-Off Window *</label>
-            <div id="dropoff-grid" class="grid-3" style="margin-bottom:16px;"></div>
-
+            <!-- Essential Required Fields -->
             <div class="grid-3">
               <div class="form-group">
-                <label class="form-label" for="cust-name">Full Name *</label>
+                <label class="form-label" for="quick-asset">Vehicle or Equipment *</label>
+                <input type="text" id="quick-asset" placeholder="e.g. 2014 Silverado 5.3L or Ariens snowblower" oninput="syncQuickAssetToFields()" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cust-name">Your Name *</label>
                 <input type="text" id="cust-name" placeholder="e.g. Ryan Miller" />
               </div>
               <div class="form-group">
                 <label class="form-label" for="cust-phone">Phone Number *</label>
-                <input type="tel" id="cust-phone" class="tabular" placeholder="e.g. (641) 555-0192" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="cust-email">Email Address *</label>
-                <input type="email" id="cust-email" placeholder="e.g. ryan@example.com" />
+                <input type="tel" id="cust-phone" class="tabular" placeholder="e.g. (641) 555-0192" oninput="handleContactInputChange()" />
               </div>
             </div>
 
-            <div class="form-group" style="margin-bottom:8px;">
-              <span class="form-label">Quick Symptom Chips (Tap to Tag Notes &amp; Highlight Service)</span>
-              <div id="symptom-chips-bar" class="pill-group"></div>
+            <div class="grid-2" style="margin-bottom:6px;">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label" for="cust-email">Email Address (Optional)</label>
+                <input type="email" id="cust-email" placeholder="Optional: e.g. ryan@example.com" oninput="handleContactInputChange()" />
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label" for="cust-preferred-contact">Preferred Contact Method</label>
+                <select id="cust-preferred-contact" data-user-picked="false" onchange="this.dataset.userPicked = 'true';">
+                  <option value="Phone Call">Phone Call</option>
+                  <option value="Text / SMS">Text / SMS</option>
+                  <option value="Email">Email</option>
+                </select>
+              </div>
             </div>
 
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" for="cust-notes">Symptoms, Noises, or Notes (Optional)</label>
-              <textarea id="cust-notes" rows="3" placeholder="Describe what is happening (e.g. brake pulsation at highway speed, engine surges under load)..."></textarea>
+            <!-- Quick Repair Selection or "Not sure / Diagnose first" -->
+            <div id="services-step" class="sub-box" style="margin-bottom:14px;">
+              <div class="sub-box-title">
+                <span>Selected Repair or Diagnostic Option *</span>
+                <button type="button" id="step2-checklist-toggle-btn" class="preset-btn hidden" onclick="toggleStep2ChecklistVisibility()">
+                  Hide Checklist
+                </button>
+              </div>
+
+              <div class="pill-group" style="margin-bottom:12px;">
+                <button type="button" id="diagnose-first-btn" class="filter-tab" onclick="toggleDiagnoseFirst()">
+                  Not sure / Diagnose first
+                </button>
+                <button type="button" class="preset-btn" onclick="openStep2Checklist()">
+                  Browse Repair Checklist
+                </button>
+                <button type="button" class="preset-btn" onclick="scrollToId('menu-board-grid')">
+                  &uarr; Pick from Menu Board
+                </button>
+              </div>
+
+              <div id="step2-selected-banner" class="sub-box hidden" style="margin-bottom:10px; background-color:var(--bg-surface);">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                  <div>
+                    <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#fcd34d;">
+                      Current Repair Plan
+                    </div>
+                    <div id="step2-selected-summary-text" style="font-size:0.86rem; font-weight:700; color:var(--text-primary); margin-top:2px;"></div>
+                  </div>
+                  <button type="button" class="preset-btn" onclick="openStep2Checklist()">
+                    Edit Services
+                  </button>
+                </div>
+              </div>
+
+              <div id="service-checklist" class="checklist-grid hidden"></div>
+            </div>
+
+            <!-- Collapsible Extra Details (Optional VIN/Specs, Parts, $80/hr Custom Hours, Drop-Off, Email & Notes) -->
+            <div id="extra-details-panel" class="sub-box hidden" style="margin-bottom:0; background-color:var(--bg-input);">
+              <div class="sub-box-title">
+                <span>Optional Extra Details (VIN / Vehicle Specs in Liters, Equipment, Parts, $80/hr, Drop-Off &amp; Notes)</span>
+                <button type="button" class="preset-btn" onclick="toggleExtraDetailsDrawer()">Hide</button>
+              </div>
+
+              <div class="mode-grid" role="group" aria-label="Job Mode">
+                <button type="button" id="mode-auto" class="mode-tab active" onclick="setJobMode('auto', true)">Automotive</button>
+                <button type="button" id="mode-small" class="mode-tab" onclick="setJobMode('small', true)">Small Engine</button>
+                <button type="button" id="mode-mixed" class="mode-tab" onclick="setJobMode('mixed', true)">Mixed / Both</button>
+              </div>
+
+              <!-- Optional Automotive Fields -->
+              <div id="auto-panel" class="sub-box" style="background-color:var(--bg-card);">
+                <div class="sub-box-title">
+                  <span style="display:inline-flex; align-items:center; gap:8px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" aria-hidden="true">
+                      <path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>
+                    </svg>
+                    Optional Vehicle Specs (VIN / Year / Make / Model / Trim / Engine in Liters)
+                  </span>
+                  <button type="button" id="toggle-auto-btn" class="preset-btn hidden" onclick="toggleSubPanel('auto-fields-body', 'toggle-auto-btn')">Collapse</button>
+                </div>
+
+                <div id="auto-fields-body">
+                  <div class="vpic-bar">
+                    <div style="font-size:0.78rem; color:var(--text-secondary);">
+                      <strong style="color:#7dd3fc;">NHTSA vPIC Lookup:</strong> Decode a 17-char VIN or pick Year &rarr; Make &rarr; Model &rarr; Trim &amp; Engine (in Liters).
+                    </div>
+                    <button type="button" id="vpic-manual-toggle" class="preset-btn" onclick="toggleManualVehicleEntry()">
+                      Manual Text Entry
+                    </button>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="vin-field">17-Character VIN (Optional)</label>
+                    <div class="inline-row">
+                      <input type="text" id="vin-field" maxlength="17" class="mono" placeholder="Optional: Enter 17-character VIN" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); decodeVin(); }" />
+                      <button type="button" id="vin-btn" class="btn-sky" onclick="decodeVin()">Decode VIN</button>
+                    </div>
+                    <div id="vin-feedback" class="form-hint"></div>
+                  </div>
+
+                  <div id="vpic-status-row" class="vpic-status-row"></div>
+
+                  <div id="vpic-picker-mode">
+                    <div class="grid-3">
+                      <div class="form-group">
+                        <label class="form-label" for="vpic-year-select">Model Year (Optional)</label>
+                        <select id="vpic-year-select" class="tabular" onchange="handleVpicYearChange()">
+                          <option value="">Select Year...</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="vpic-make-select">Major US Make (Optional)</label>
+                        <select id="vpic-make-select" onchange="handleVpicMakeChange()" disabled>
+                          <option value="">Select Year first...</option>
+                        </select>
+                        <input type="text" id="vpic-custom-make" class="hidden" style="margin-top:8px;" placeholder="Enter custom make..." oninput="handleCustomMakeInput()" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="vpic-model-select">Model (Optional)</label>
+                        <select id="vpic-model-select" onchange="handleVpicModelChange()" disabled>
+                          <option value="">Select Make first...</option>
+                        </select>
+                        <input type="text" id="vpic-custom-model" class="hidden" style="margin-top:8px;" placeholder="Enter custom model..." oninput="handleCustomModelInput()" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="vpic-manual-mode" class="hidden">
+                    <div class="grid-3">
+                      <div class="form-group">
+                        <label class="form-label" for="veh-year">Year (Optional)</label>
+                        <input type="text" id="veh-year" maxlength="4" class="tabular" placeholder="e.g. 2014" oninput="syncVehicleSpecState()" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="veh-make">Make (Optional)</label>
+                        <input type="text" id="veh-make" placeholder="e.g. Chevrolet" oninput="syncVehicleSpecState()" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="veh-model">Model (Optional)</label>
+                        <input type="text" id="veh-model" placeholder="e.g. Silverado 1500" oninput="syncVehicleSpecState()" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid-2">
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label" for="vpic-trim-select">Trim / Body Style (Optional)</label>
+                      <select id="vpic-trim-select" onchange="handleVpicTrimChange()">
+                        <option value="">Select Year, Make &amp; Model first...</option>
+                        <option value="__custom__">Custom / Other Trim...</option>
+                      </select>
+                      <input type="text" id="veh-trim" class="hidden" style="margin-top:8px;" placeholder="e.g. LT Crew Cab" oninput="syncVehicleSpecState()" />
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label" for="vpic-engine-select">Engine / Drivetrain (Liters) (Optional)</label>
+                      <select id="vpic-engine-select" onchange="handleVpicEngineChange()">
+                        <option value="">Select Year, Make &amp; Model first...</option>
+                        <option value="__custom__">Custom / Other Engine (e.g. 5.3L V8)...</option>
+                      </select>
+                      <input type="text" id="veh-engine" class="hidden" style="margin-top:8px;" placeholder="e.g. 5.3L V8 4WD" oninput="syncVehicleSpecState()" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional Small Engine Fields -->
+              <div id="small-panel" class="sub-box hidden" style="background-color:var(--bg-card);">
+                <div class="sub-box-title">
+                  <span style="display:inline-flex; align-items:center; gap:8px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    Optional Small Engine &amp; Equipment Details
+                  </span>
+                  <button type="button" id="toggle-small-btn" class="preset-btn hidden" onclick="toggleSubPanel('small-fields-body', 'toggle-small-btn')">Collapse</button>
+                </div>
+
+                <div id="small-fields-body" class="grid-3">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="eq-type">Equipment Type (Optional)</label>
+                    <select id="eq-type">
+                      <option value="">Select Equipment...</option>
+                      <option value="Lawn Mower">Lawn Mower (Push / Riding / Zero-Turn)</option>
+                      <option value="Snowblower">Snowblower (Single / Two-Stage)</option>
+                      <option value="Garden Tractor">Garden Tractor</option>
+                      <option value="Generator">Portable Generator</option>
+                      <option value="Pressure Washer">Pressure Washer</option>
+                      <option value="Chainsaw / Trimmer">Chainsaw / String Trimmer</option>
+                      <option value="Other Small Engine">Other Small Engine Equipment</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="eq-brand-model">Brand &amp; Model (Optional)</label>
+                    <input type="text" id="eq-brand-model" placeholder="e.g. Ariens Deluxe 28" />
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="eq-engine">Engine / HP / Spec (Optional)</label>
+                    <input type="text" id="eq-engine" placeholder="e.g. Briggs &amp; Stratton 18HP" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional Parts Preference -->
+              <div class="grid-2" style="margin-bottom:14px;" role="radiogroup" aria-label="Parts Preference">
+                <div id="parts-opt-customer" class="choice-card selected" style="background-color:var(--bg-card);" role="radio" aria-checked="true" tabindex="0" onclick="setPartsPreference('customer_supplied')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setPartsPreference('customer_supplied');}">
+                  <input type="radio" name="partsPref" value="customer_supplied" checked tabindex="-1" style="pointer-events:none;" />
+                  <div>
+                    <div style="font-weight:800; font-size:0.88rem;">Customer-Supplied Parts (Welcome)</div>
+                    <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">Bring your own parts at drop-off and pay flat-rate labor only.</div>
+                  </div>
+                </div>
+                <div id="parts-opt-sourcing" class="choice-card" style="background-color:var(--bg-card);" role="radio" aria-checked="false" tabindex="0" onclick="setPartsPreference('sourcing_help')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setPartsPreference('sourcing_help');}">
+                  <input type="radio" name="partsPref" value="sourcing_help" tabindex="-1" style="pointer-events:none;" />
+                  <div>
+                    <div style="font-weight:800; font-size:0.88rem;">Need Parts Sourcing Assistance</div>
+                    <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">We will look up part numbers and message a parts quote in your RO.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional Custom / Unlisted $80/hr Hours Stepper -->
+              <div class="custom-hours-box" style="margin-top:0; margin-bottom:14px;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                  <div>
+                    <div style="font-weight:800; font-size:0.92rem; color:#fcd34d;">Custom / Unlisted Repair ($80/hr Labor)</div>
+                    <div style="font-size:0.76rem; color:var(--text-secondary);">Optional estimated hours (0 to 10 hrs in 0.5 hr increments). Billed only with prior approval.</div>
+                  </div>
+                  <div class="stepper-row">
+                    <button type="button" class="stepper-btn" onclick="stepCustomHours(-0.5)" aria-label="Decrease custom hours">&minus;</button>
+                    <div id="custom-hours-display" class="stepper-val">0.0 hrs ($0)</div>
+                    <button type="button" class="stepper-btn" onclick="stepCustomHours(0.5)" aria-label="Increase custom hours">+</button>
+                  </div>
+                </div>
+                <div id="custom-notes-wrap" class="hidden">
+                  <label class="form-label" for="custom-work-desc">Describe Custom / Unlisted Work (Optional)</label>
+                  <input type="text" id="custom-work-desc" placeholder="e.g. Seized bolt extraction, wiring repair, or custom bracket fabrication" />
+                </div>
+              </div>
+
+              <!-- Optional Drop-Off Window & Email -->
+              <label class="form-label">Preferred Drop-Off Window (Optional — defaults to Flexible / Coordinate)</label>
+              <div id="dropoff-grid" class="grid-3" style="margin-bottom:14px;"></div>
+
+              <!-- Optional Quick Symptom Chips & Notes -->
+              <div class="form-group" style="margin-bottom:8px;">
+                <span class="form-label">Quick Symptom Chips (Optional)</span>
+                <div id="symptom-chips-bar" class="pill-group"></div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="cust-notes">Symptoms, Noises, or Notes (Optional)</label>
+                <textarea id="cust-notes" rows="3" placeholder="Optional: Describe what is happening (e.g. brake pulsation, engine surges under load)..."></textarea>
+              </div>
             </div>
           </div>
         </div>
@@ -1645,7 +1628,7 @@
             </div>
 
             <div class="alert alert-emerald">
-              <strong>Upfront Flat-Rate Estimate:</strong> Unlisted or heavy extraction work is billed at $80/hr only with prior approval.
+              <strong>Upfront Flat-Rate Estimate:</strong> Unlisted or heavy extraction work is billed at $80/hr only with prior approval. Local browser demo storage only.
             </div>
 
             <div id="est-line-items"></div>
@@ -1661,7 +1644,7 @@
             <div id="booking-errors" class="alert alert-rose hidden" style="margin-top:14px;"></div>
 
             <button type="button" class="btn-primary" style="width:100%; margin-top:16px;" onclick="createRepairOrder()">
-              Book Drop-Off &amp; Create Repair Order &rarr;
+              Submit Quick Intake &rarr;
             </button>
 
             <button type="button" class="btn-secondary btn-sm" style="width:100%; margin-top:8px;" onclick="resetIntakeSelections()">
@@ -1918,9 +1901,9 @@
     ];
 
     const DROPOFF_WINDOWS = [
-      { id: 'thu-eve', label: 'Thursday Evening Drop-Off', detail: '5:00 PM – 8:00 PM' },
-      { id: 'sun-shop', label: 'Sunday Shop Day', detail: '8:30 AM – 5:00 PM' },
-      { id: 'flex-coord', label: 'Flexible / Coordinate', detail: 'We will confirm best drop-off window' }
+      { id: 'mon-fri-eve', label: 'Mon–Fri (4:00 PM – 10:00 PM)', detail: 'Weekday evening & night shop hours' },
+      { id: 'sat-after-4', label: 'Saturday After 4:00 PM', detail: 'Saturday late-afternoon / evening drop-off' },
+      { id: 'sun-request', label: 'Sunday Upon Request', detail: 'Scheduled by request ahead of drop-off' }
     ];
 
     const STATUS_STAGES = [
@@ -1958,10 +1941,11 @@
           customHours: 0,
           customWorkDesc: '',
           totalLabor: 180,
-          dropoffWindow: 'Thursday Evening Drop-Off (5:00 PM – 8:00 PM)',
+          dropoffWindow: 'Mon–Fri (4:00 PM – 10:00 PM) (Weekday evening & night shop hours)',
           customerName: 'Brent Collins',
           customerPhone: '(641) 555-0148',
           customerEmail: 'brent.collins@example.com',
+          preferredContact: 'Phone Call',
           notes: 'Front brake pulsation on highway stops and intermittent check engine light.',
           createdAt: 'Dec 8, 5:15 PM',
           addOn: null,
@@ -1974,7 +1958,7 @@
             attachedAt: 'Dec 8, 6:10 PM'
           },
           messages: [
-            { sender: 'System', time: 'Dec 8, 5:15 PM', text: 'Repair Order RO-1041 logged for Thursday Evening Drop-Off.' },
+            { sender: 'System', time: 'Dec 8, 5:15 PM', text: 'Repair Order RO-1041 logged for Mon–Fri (4:00 PM – 10:00 PM).' },
             { sender: 'Shop', time: 'Dec 8, 6:12 PM', text: 'Front brakes are installed and torqued. Shared your AnyScan+ diagnostic findings (P0449, C0035) above.' }
           ]
         },
@@ -1994,16 +1978,17 @@
           customHours: 0,
           customWorkDesc: '',
           totalLabor: 140,
-          dropoffWindow: 'Sunday Shop Day (8:30 AM – 5:00 PM)',
+          dropoffWindow: 'Sunday Upon Request (Scheduled by request ahead of drop-off)',
           customerName: 'Linda Schroeder',
           customerPhone: '(641) 555-0173',
           customerEmail: 'linda.schroeder@example.com',
+          preferredContact: 'Text / SMS',
           notes: 'Only runs with choke half-on and needs fresh oil and spark plug before winter.',
-          createdAt: 'Dec 9, 9:30 AM',
+          createdAt: 'Dec 9, 5:30 PM',
           addOn: null,
           diagnosticReport: null,
           messages: [
-            { sender: 'System', time: 'Dec 9, 9:30 AM', text: 'Repair Order RO-1042 received. Parts sourcing assistance noted.' }
+            { sender: 'System', time: 'Dec 9, 5:30 PM', text: 'Repair Order RO-1042 received. Sunday drop-off scheduled upon request.' }
           ]
         }
       ];
@@ -2014,129 +1999,18 @@
       menuFilter: 'all',
       jobMode: 'auto',
       manualModeOverride: false,
+      diagnoseFirst: false,
+      extraDetailsExpanded: false,
       selectedQty: new Map([['auto-brakes', 1]]),
       activeSymptoms: new Set(),
       customHours: 0,
       partsPreference: 'customer_supplied',
-      dropoffId: 'thu-eve',
+      dropoffId: 'mon-fri-eve',
+      preferredContact: 'Phone Call',
       step2ChecklistExpanded: false,
       orders: [],
-      verifiedTrackerRo: null,
-      recentReceipt: null,
-      lookupAttempts: { count: 0, lockedUntil: 0 },
-      consoleUnlocked: false,
-      consoleFilter: 'all',
-      webhookUrl: '',
-      vpic: {
-        modelsCache: new Map(),
-        manualEntry: false,
-        loadedSource: '',
-        specs: []
-      }
-    };
-
-    /* ========================================================================
-       3. NAVIGATION, HELPERS & STORAGE
-       ======================================================================== */
-    function esc(val) {
-      return String(val ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function appendMessage(ro, sender, text) {
-      if (!ro || !Array.isArray(ro.messages)) return;
-      const time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      ro.messages.push({ sender, time: `Today, ${time}`, text });
-    }
-
-    let toastTimeout = null;
-    function notify(title, message) {
-      const box = document.getElementById('toast-box');
-      document.getElementById('toast-heading').textContent = title;
-      document.getElementById('toast-text').textContent = message;
-      box.classList.add('show');
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => box.classList.remove('show'), 3800);
-    }
-
-    function scrollToId(id) {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function syncStickyHeaderOffset() {
-      const header = document.getElementById('site-header');
-      if (!header) return;
-      const h = Math.ceil(header.getBoundingClientRect().height);
-      if (h > 0) {
-        document.documentElement.style.setProperty('--header-offset', `${h + 12}px`);
-      }
-    }
-
-    function loadOrders() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          appState.orders = getInitialRepairOrders();
-          persistOrders();
-          return;
-        }
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          appState.orders = parsed;
-        } else {
-          appState.orders = getInitialRepairOrders();
-        }
-      } catch (e) {
-        appState.orders = getInitialRepairOrders();
-      }
-    }
-
-    function persistOrders() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.orders));
-      } catch (e) {
-        // Ignore storage restrictions
-      }
-      const countEl = document.getElementById('header-ro-count');
-      if (countEl) countEl.textContent = String(appState.orders.length);
-    }
-
-    function loadWebhookSetting() {
-      try {
-        const saved = localStorage.getItem(WEBHOOK_STORAGE_KEY);
-        appState.webhookUrl = saved && /^https:\/\/.+/i.test(saved) ? saved : '';
-      } catch (e) {
-        appState.webhookUrl = '';
-      }
-    }
-
-    function saveWebhookSetting() {
-      const inp = document.getElementById('console-webhook-input');
-      const val = inp ? inp.value.trim() : '';
-      if (val && !/^https:\/\/.+/i.test(val)) {
-        notify('Invalid Webhook URL', 'Enter a valid HTTPS endpoint URL (https://...) or leave blank to disable.');
-        return;
-      }
-      appState.webhookUrl = val;
-      try {
-        if (val) {
-          localStorage.setItem(WEBHOOK_STORAGE_KEY, val);
-        } else {
-          localStorage.removeItem(WEBHOOK_STORAGE_KEY);
-        }
-      } catch (e) {
-        // Ignore storage errors
-      }
-      renderShopConsole();
-      notify(val ? 'Booking Webhook Saved' : 'Booking Webhook Cleared', val ? 'New bookings will POST JSON payloads to your HTTPS endpoint.' : 'Bookings will remain in local browser storage only.');
-    }
-
-    async function dispatchBookingWebhook(order) {
+// ... existing code ... -->
+    function dispatchBookingWebhook(order) {
       if (!appState.webhookUrl || !/^https:\/\/.+/i.test(appState.webhookUrl)) {
         return { delivered: false, reason: 'local_only' };
       }
@@ -2158,6 +2032,7 @@
             customerName: order.customerName,
             customerPhone: order.customerPhone,
             customerEmail: order.customerEmail,
+            preferredContact: order.preferredContact,
             notes: order.notes,
             createdAt: order.createdAt
           })
@@ -2167,1246 +2042,104 @@
         return { delivered: false, reason: 'network_error' };
       }
     }
+// ... existing code ... -->
+    function handleContactInputChange() {
+      const phoneEl = document.getElementById('cust-phone');
+      const emailEl = document.getElementById('cust-email');
+      const contactSel = document.getElementById('cust-preferred-contact');
+      if (!phoneEl || !emailEl || !contactSel) return;
+      if (contactSel.dataset.userPicked === 'true') return;
 
-    function clearAllLocalData() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(WEBHOOK_STORAGE_KEY);
-        sessionStorage.removeItem(SESSION_HASH_KEY);
-      } catch (e) {
-        // Ignore storage errors
+      const hasPhone = phoneEl.value.trim().length > 0;
+      const hasEmail = emailEl.value.trim().length > 0;
+
+      if (hasEmail && !hasPhone) {
+        contactSel.value = 'Email';
+      } else if (hasPhone) {
+        contactSel.value = 'Phone Call';
       }
-      appState.orders = getInitialRepairOrders();
-      appState.verifiedTrackerRo = null;
-      appState.recentReceipt = null;
-      appState.consoleUnlocked = false;
-      appState.webhookUrl = '';
-      persistOrders();
-      updateConsoleGateUi();
-      renderTrackerDetail();
-      if (appState.view === 'console') renderShopConsole();
-      notify('Local Data Cleared', 'Reset local storage to default sample Repair Orders and locked the Shop Console.');
     }
 
-    function generateUniqueCustomerPin() {
-      const existingPins = new Set(appState.orders.map(o => String(o.pin)));
-      for (let attempt = 0; attempt < 50; attempt++) {
-        let candidate = '';
-        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
-          const buf = new Uint32Array(1);
-          window.crypto.getRandomValues(buf);
-          candidate = String(100000 + (buf[0] % 900000));
-        } else {
-          candidate = String(Math.floor(100000 + Math.random() * 900000));
-        }
-        if (!existingPins.has(candidate)) {
-          return candidate;
-        }
-      }
-      return String(Date.now()).slice(-6);
-    }
-
-    async function hashPasskey(raw) {
-      const text = String(raw || '');
-      if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
-        const bytes = new TextEncoder().encode(`trc-salt-v1:${text}`);
-        const digest = await window.crypto.subtle.digest('SHA-256', bytes);
-        return Array.from(new Uint8Array(digest))
-          .map(b => b.toString(16).padStart(2, '0'))
-          .join('');
-      }
-      let h = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        h ^= text.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return `fallback-${(h >>> 0).toString(16)}`;
-    }
-
-    function switchView(viewName) {
-      appState.view = viewName;
-      ['booking', 'tracker', 'console'].forEach(v => {
-        document.getElementById(`panel-${v}`).classList.toggle('active', v === viewName);
-        document.getElementById(`nav-${v}`).classList.toggle('active', v === viewName);
+    function resetIntakeSelections() {
+      appState.selectedQty.clear();
+      appState.activeSymptoms.clear();
+      appState.customHours = 0;
+      appState.diagnoseFirst = false;
+      appState.dropoffId = 'mon-fri-eve';
+      appState.preferredContact = 'Phone Call';
+      appState.step2ChecklistExpanded = false;
+      appState.manualModeOverride = false;
+      toggleExtraDetailsDrawer(false);
+      setJobMode('auto', false);
+      ['quick-asset', 'vin-field', 'veh-year', 'veh-make', 'veh-model', 'veh-trim', 'veh-engine', 'vpic-custom-make', 'vpic-custom-model', 'eq-type', 'eq-brand-model', 'eq-engine', 'custom-work-desc', 'cust-name', 'cust-phone', 'cust-email', 'cust-notes'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
       });
-
-      if (viewName === 'tracker') {
-        renderNewRoReceipt();
-        renderTrackerDetail();
-      } else if (viewName === 'console') {
-        renderShopConsole();
+      const contactSel = document.getElementById('cust-preferred-contact');
+      if (contactSel) {
+        contactSel.value = 'Phone Call';
+        contactSel.dataset.userPicked = 'false';
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setTimeout(syncStickyHeaderOffset, 40);
-    }
-
-    /* ========================================================================
-       4. MENU BOARD, QUANTITY STEPPERS & STEP 2 VISIBILITY
-       ======================================================================== */
-    function formatUnitLabel(svc, qty) {
-      if (!svc || !svc.unitSingular) return `${qty}`;
-      if (qty === 1) return `1 ${svc.unitSingular}`;
-      return `${qty} ${svc.unitPlural || svc.unitSingular + 's'}`;
-    }
-
-    function getServiceQty(serviceId) {
-      const svc = SERVICES.find(s => s.id === serviceId);
-      const maxQty = svc ? (svc.maxQty || 1) : 1;
-      const val = Number(appState.selectedQty.get(serviceId) || 0);
-      return Math.min(maxQty, Math.max(0, Math.floor(val)));
-    }
-
-    function syncJobModeFromSelection() {
-      if (appState.manualModeOverride) return;
-      let hasAuto = false;
-      let hasSmall = false;
-      appState.selectedQty.forEach((qty, id) => {
-        if (qty <= 0) return;
-        const item = SERVICES.find(s => s.id === id);
-        if (!item) return;
-        if (item.category === 'auto') hasAuto = true;
-        if (item.category === 'small') hasSmall = true;
-      });
-      if (hasAuto && hasSmall) setJobMode('mixed', false);
-      else if (hasSmall) setJobMode('small', false);
-      else setJobMode('auto', false);
-    }
-
-    function setServiceQty(serviceId, nextQty, scrollToStep2) {
-      const svc = SERVICES.find(s => s.id === serviceId);
-      if (!svc) return;
-      const maxQty = svc.maxQty || 1;
-      const clamped = Math.min(maxQty, Math.max(0, Math.floor(Number(nextQty) || 0)));
-
-      if (clamped <= 0) {
-        appState.selectedQty.delete(serviceId);
-      } else {
-        appState.selectedQty.set(serviceId, clamped);
-      }
-
-      syncJobModeFromSelection();
-      renderMenuBoard();
-      renderServiceChecklist();
-      updateEstimateBox();
-
-      if (scrollToStep2) {
-        scrollToId('services-step');
-      }
-    }
-
-    function stepServiceQty(serviceId, delta, evt) {
-      if (evt) evt.stopPropagation();
-      const current = getServiceQty(serviceId);
-      setServiceQty(serviceId, current + delta, false);
-    }
-
-    function toggleService(serviceId, scrollToStep2) {
-      const current = getServiceQty(serviceId);
-      const svc = SERVICES.find(s => s.id === serviceId);
-      const maxQty = svc ? (svc.maxQty || 1) : 1;
-      if (current <= 0) {
-        setServiceQty(serviceId, 1, scrollToStep2);
-      } else if (current < maxQty) {
-        setServiceQty(serviceId, current + 1, scrollToStep2);
-      } else {
-        setServiceQty(serviceId, 0, false);
-      }
-    }
-
-    function openStep2Checklist() {
-      appState.step2ChecklistExpanded = true;
-      renderServiceChecklist();
-    }
-
-    function toggleStep2ChecklistVisibility() {
-      appState.step2ChecklistExpanded = !appState.step2ChecklistExpanded;
-      renderServiceChecklist();
-    }
-
-    function setMenuFilter(filter) {
-      appState.menuFilter = filter;
-      ['all', 'auto', 'small'].forEach(key => {
-        document.getElementById(`tab-menu-${key}`).classList.toggle('active', key === filter);
-      });
-      renderMenuBoard();
-    }
-
-    function toggleSymptomChip(chipId) {
-      const chip = SYMPTOM_CHIPS.find(c => c.id === chipId);
-      if (!chip) return;
-
-      const notesEl = document.getElementById('cust-notes');
-      const currentNotes = notesEl ? notesEl.value.trim() : '';
-
-      if (appState.activeSymptoms.has(chipId)) {
-        appState.activeSymptoms.delete(chipId);
-      } else {
-        appState.activeSymptoms.add(chipId);
-        if (chip.serviceId && getServiceQty(chip.serviceId) <= 0) {
-          appState.selectedQty.set(chip.serviceId, 1);
-          syncJobModeFromSelection();
-        }
-        if (notesEl && !currentNotes.toLowerCase().includes(chip.label.toLowerCase())) {
-          notesEl.value = currentNotes ? `${currentNotes}; ${chip.label}` : chip.label;
-        }
-      }
-
-      renderSymptomChips();
-      renderMenuBoard();
-      renderServiceChecklist();
-      updateEstimateBox();
-    }
-
-    function renderSymptomChips() {
-      const bar = document.getElementById('symptom-chips-bar');
-      if (!bar) return;
-      bar.innerHTML = SYMPTOM_CHIPS.map(chip => {
-        const active = appState.activeSymptoms.has(chip.id);
-        return `
-          <button type="button" class="symptom-chip ${active ? 'active' : ''}" onclick="toggleSymptomChip('${chip.id}')">
-            ${active ? '&#10003; ' : '+ '}${esc(chip.label)}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function addCustomHourlyService() {
-      if (appState.customHours === 0) {
-        appState.customHours = 1.0;
-      }
-      renderServiceChecklist();
-      updateEstimateBox();
-      scrollToId('services-step');
-      const input = document.getElementById('custom-work-desc');
-      if (input) input.focus();
-    }
-
-    function stepCustomHours(delta) {
-      const raw = Number(appState.customHours) || 0;
-      const next = Math.min(10, Math.max(0, Number((raw + delta).toFixed(1))));
-      appState.customHours = Number.isFinite(next) ? next : 0;
-      renderServiceChecklist();
-      updateEstimateBox();
-    }
-
-    function renderMenuBoard() {
-      const grid = document.getElementById('menu-board-grid');
-      if (!grid) return;
-
-      const autoList = SERVICES.filter(s => s.category === 'auto');
-      const smallList = SERVICES.filter(s => s.category === 'small');
-
-      const cols = [];
-      if (appState.menuFilter === 'all' || appState.menuFilter === 'auto') {
-        cols.push({
-          title: 'Automotive Flat-Rate & Mechanical',
-          subtitle: 'Cars, Trucks & SUVs',
-          accent: '#38bdf8',
-          items: autoList
-        });
-      }
-      if (appState.menuFilter === 'all' || appState.menuFilter === 'small') {
-        cols.push({
-          title: 'Small Engine & Outdoor Equipment',
-          subtitle: 'Mowers, Snowblowers & Tractors',
-          accent: '#f59e0b',
-          items: smallList
-        });
-      }
-
-      grid.className = cols.length === 2 ? 'menu-columns two-col' : 'menu-columns';
-      grid.innerHTML = cols.map(col => `
-        <div class="menu-box">
-          <div class="menu-box-header">
-            <span class="menu-box-title" style="color:${col.accent};">${esc(col.title)}</span>
-            <span style="font-size:0.74rem; color:var(--text-muted);">${esc(col.subtitle)}</span>
-          </div>
-          <div>
-            ${col.items.map(svc => {
-              const qty = getServiceQty(svc.id);
-              const added = qty > 0;
-              const maxQty = svc.maxQty || 1;
-              const unitSuffix = svc.unitSingular ? ` / ${svc.unitSingular}` : '';
-              const priceText = svc.hourly ? '$80/hr' : `$${svc.price}${unitSuffix}`;
-
-              const stepperControl = svc.unitSingular ? `
-                <div class="qty-stepper" aria-label="${esc(svc.name)} quantity">
-                  <button
-                    type="button"
-                    class="qty-btn"
-                    onclick="stepServiceQty('${svc.id}', -1, event)"
-                    ${qty <= 0 ? 'disabled' : ''}
-                    aria-label="Decrease ${esc(svc.name)} ${esc(svc.unitSingular)}"
-                  >&minus;</button>
-                  <span class="qty-readout">${qty > 0 ? esc(formatUnitLabel(svc, qty)) : `0 / ${maxQty} ${esc(svc.unitPlural || svc.unitSingular + 's')}`}</span>
-                  <button
-                    type="button"
-                    class="qty-btn"
-                    onclick="stepServiceQty('${svc.id}', 1, event)"
-                    ${qty >= maxQty ? 'disabled' : ''}
-                    aria-label="Increase ${esc(svc.name)} ${esc(svc.unitSingular)}"
-                  >+</button>
-                </div>
-              ` : '';
-
-              return `
-                <div class="menu-item">
-                  <div class="menu-item-info">
-                    <div class="menu-item-name">
-                      ${esc(svc.name)}
-                      ${added && svc.unitSingular ? `<span class="badge badge-amber" style="margin-left:6px; padding:2px 8px;">${esc(formatUnitLabel(svc, qty))}</span>` : ''}
-                    </div>
-                    <div class="menu-item-desc">${esc(svc.desc)}</div>
-                  </div>
-                  <div class="menu-item-right">
-                    <span class="menu-item-price ${svc.hourly ? 'hourly' : ''}">${priceText}</span>
-                    ${stepperControl}
-                    <button
-                      type="button"
-                      class="btn-sm ${added ? 'btn-emerald' : 'btn-secondary'}"
-                      onclick="toggleService('${svc.id}', true)"
-                    >
-                      ${added ? (svc.unitSingular && qty < maxQty ? '+1 ' + (qty === 1 ? svc.unitSingular : svc.unitPlural) : 'Added') : '+ Add'}
-                    </button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    /* ========================================================================
-       5. JOB MODE, NHTSA vPIC DATABASE (LITERS L) & INTAKE CONTROLS
-       ======================================================================== */
-    const VPIC_BASE = 'https://vpic.nhtsa.dot.gov/api/vehicles';
-    const NHTSA_SAFETY_BASE = 'https://api.nhtsa.gov/SafetyRatings';
-
-    const MAJOR_US_MAKES = [
-      'Acura', 'Audi', 'BMW', 'Buick', 'Cadillac', 'Chevrolet', 'Chrysler',
-      'Dodge', 'Fiat', 'Ford', 'Genesis', 'GMC', 'Honda', 'Hyundai',
-      'Infiniti', 'Jaguar', 'Jeep', 'Kia', 'Land Rover', 'Lexus', 'Lincoln',
-      'Mazda', 'Mercedes-Benz', 'Mini', 'Mitsubishi', 'Nissan', 'Polestar',
-      'Pontiac', 'Porsche', 'Ram', 'Rivian', 'Saturn', 'Scion', 'Subaru',
-      'Tesla', 'Toyota', 'Volkswagen', 'Volvo'
-    ];
-
-    const VEHICLE_SPEC_PROFILES = [
-      {
-        match: /silverado|sierra/i,
-        trims: ['WT (Work Truck)', 'Custom', 'LS', 'LT', 'SLE', 'SLT', 'LTZ', 'Z71', 'Trail Boss', 'AT4', 'Denali', 'High Country'],
-        engines: [
-          '2.7L Turbo I4 2WD',
-          '2.7L Turbo I4 4WD',
-          '4.3L V6 2WD',
-          '4.3L V6 4WD',
-          '4.8L V8 2WD',
-          '4.8L V8 4WD',
-          '5.3L V8 2WD',
-          '5.3L V8 4WD',
-          '6.0L V8 RWD',
-          '6.0L V8 4WD',
-          '6.2L V8 4WD',
-          '3.0L Turbo Diesel I6 4WD',
-          '6.6L V8 4WD',
-          '6.6L Turbo Diesel V8 4WD'
-        ]
-      },
-      {
-        match: /f-150|f150/i,
-        trims: ['XL', 'STX', 'XLT', 'Lariat', 'King Ranch', 'Platinum', 'Limited', 'Tremor', 'Raptor'],
-        engines: [
-          '2.7L Turbo V6 2WD',
-          '2.7L Turbo V6 4WD',
-          '3.3L V6 2WD',
-          '3.5L V6 2WD',
-          '3.5L Turbo V6 4WD',
-          '5.0L V8 2WD',
-          '5.0L V8 4WD',
-          '3.5L Hybrid V6 4WD'
-        ]
-      },
-      {
-        match: /f-250|f-350|super duty/i,
-        trims: ['XL', 'XLT', 'Lariat', 'King Ranch', 'Platinum', 'Limited'],
-        engines: [
-          '6.2L V8 2WD',
-          '6.2L V8 4WD',
-          '6.8L V8 4WD',
-          '7.3L V8 4WD',
-          '6.7L Turbo Diesel V8 4WD'
-        ]
-      },
-      {
-        match: /ram 1500|1500/i,
-        trims: ['Tradesman', 'Express', 'SLT', 'Big Horn / Lone Star', 'Rebel', 'Laramie', 'Longhorn', 'Limited', 'TRX'],
-        engines: [
-          '3.6L V6 2WD',
-          '3.6L V6 4WD',
-          '5.7L V8 2WD',
-          '5.7L V8 4WD',
-          '3.0L Turbo Diesel V6 4WD',
-          '6.2L Supercharged V8 4WD'
-        ]
-      },
-      {
-        match: /tahoe|suburban|yukon|escalade/i,
-        trims: ['LS', 'LT', 'SLE', 'SLT', 'Z71', 'RST', 'Premier', 'AT4', 'Denali', 'Luxury', 'Sport'],
-        engines: [
-          '5.3L V8 2WD',
-          '5.3L V8 4WD',
-          '6.0L V8 2WD',
-          '6.0L V8 4WD',
-          '6.2L V8 2WD',
-          '6.2L V8 4WD',
-          '3.0L Turbo Diesel I6 4WD'
-        ]
-      },
-      {
-        match: /equinox|terrain/i,
-        trims: ['L', 'LS', 'LT', 'SLE', 'SLT', 'RS', 'Premier', 'AT4', 'Denali'],
-        engines: [
-          '1.5L Turbo I4 FWD',
-          '1.5L Turbo I4 AWD',
-          '2.0L Turbo I4 AWD',
-          '2.4L I4 FWD',
-          '2.4L I4 AWD',
-          '3.6L V6 AWD'
-        ]
-      },
-      {
-        match: /traverse|acadia|enclave/i,
-        trims: ['LS', 'LT', 'SLE', 'SLT', 'RS', 'Premier', 'AT4', 'Denali', 'Essence', 'Avenir', 'High Country'],
-        engines: [
-          '2.0L Turbo I4 FWD',
-          '2.0L Turbo I4 AWD',
-          '2.5L Turbo I4 FWD',
-          '2.5L Turbo I4 AWD',
-          '3.6L V6 FWD',
-          '3.6L V6 AWD'
-        ]
-      },
-      {
-        match: /malibu|impala|cruze/i,
-        trims: ['L', 'LS', 'LT', '1LT', '2LT', 'RS', 'Premier', 'LTZ'],
-        engines: [
-          '1.4L Turbo I4 FWD',
-          '1.5L Turbo I4 FWD',
-          '1.8L I4 FWD',
-          '2.0L Turbo I4 FWD',
-          '2.5L I4 FWD',
-          '3.6L V6 FWD'
-        ]
-      },
-      {
-        match: /escape|edge|explorer/i,
-        trims: ['S', 'SE', 'SEL', 'ST-Line', 'Titanium', 'Limited', 'ST', 'Timberline', 'Platinum'],
-        engines: [
-          '1.5L Turbo I3 FWD',
-          '1.5L Turbo I3 AWD',
-          '2.0L Turbo I4 FWD',
-          '2.0L Turbo I4 AWD',
-          '2.3L Turbo I4 RWD',
-          '2.3L Turbo I4 4WD',
-          '3.0L Turbo V6 4WD',
-          '3.5L V6 FWD',
-          '3.5L V6 AWD'
-        ]
-      },
-      {
-        match: /fusion|focus/i,
-        trims: ['S', 'SE', 'SEL', 'Titanium', 'Sport', 'ST', 'RS'],
-        engines: [
-          '1.5L Turbo I4 FWD',
-          '2.0L I4 FWD',
-          '2.0L Turbo I4 FWD',
-          '2.0L Turbo I4 AWD',
-          '2.5L I4 FWD',
-          '2.7L Turbo V6 AWD'
-        ]
-      },
-      {
-        match: /grand cherokee|cherokee|wrangler/i,
-        trims: ['Sport', 'Latitude', 'Laredo', 'Altitude', 'Limited', 'Overland', 'Trailhawk', 'Sahara', 'Rubicon', 'Summit'],
-        engines: [
-          '2.0L Turbo I4 4WD',
-          '2.4L I4 FWD',
-          '2.4L I4 4WD',
-          '3.2L V6 4WD',
-          '3.6L V6 RWD',
-          '3.6L V6 4WD',
-          '5.7L V8 4WD',
-          '6.4L V8 4WD'
-        ]
-      },
-      {
-        match: /camry|corolla|rav4|highlander|tacoma|tundra/i,
-        trims: ['L', 'LE', 'SE', 'XLE', 'XSE', 'SR', 'SR5', 'TRD Sport', 'TRD Off-Road', 'Limited', 'Platinum'],
-        engines: [
-          '1.8L I4 FWD',
-          '2.0L I4 FWD',
-          '2.4L Turbo I4 AWD',
-          '2.5L I4 FWD',
-          '2.5L I4 AWD',
-          '2.5L Hybrid I4 AWD',
-          '2.7L I4 2WD',
-          '2.7L I4 4WD',
-          '3.5L V6 FWD',
-          '3.5L V6 AWD',
-          '4.0L V6 4WD',
-          '5.7L V8 4WD'
-        ]
-      },
-      {
-        match: /civic|accord|cr-v|pilot|odyssey/i,
-        trims: ['LX', 'Sport', 'EX', 'EX-L', 'Touring', 'Elite', 'TrailSport', 'Si'],
-        engines: [
-          '1.5L Turbo I4 FWD',
-          '1.5L Turbo I4 AWD',
-          '2.0L I4 FWD',
-          '2.0L Hybrid I4 FWD',
-          '2.4L I4 FWD',
-          '2.4L I4 AWD',
-          '3.5L V6 FWD',
-          '3.5L V6 AWD'
-        ]
-      },
-      {
-        match: /outback|forester|crosstrek|impreza|legacy/i,
-        trims: ['Base', 'Premium', 'Sport', 'Onyx Edition', 'Wilderness', 'Limited', 'Touring'],
-        engines: [
-          '2.0L Boxer H4 AWD',
-          '2.4L Turbo Boxer H4 AWD',
-          '2.5L Boxer H4 AWD',
-          '3.6L Boxer H6 AWD'
-        ]
-      },
-      {
-        match: /altima|rogue|sentra|pathfinder|frontier/i,
-        trims: ['S', 'SV', 'SR', 'SL', 'Platinum', 'PRO-4X'],
-        engines: [
-          '1.5L Turbo I3 FWD',
-          '1.5L Turbo I3 AWD',
-          '2.0L I4 FWD',
-          '2.5L I4 FWD',
-          '2.5L I4 AWD',
-          '3.5L V6 FWD',
-          '3.5L V6 4WD',
-          '3.8L V6 4WD',
-          '4.0L V6 4WD'
-        ]
-      }
-    ];
-
-    function setJobMode(mode, manual) {
-      appState.jobMode = mode;
-      if (manual) appState.manualModeOverride = true;
-
-      ['auto', 'small', 'mixed'].forEach(m => {
-        const btn = document.getElementById(`mode-${m}`);
-        if (btn) btn.classList.toggle('active', m === mode);
-      });
-
-      const autoPanel = document.getElementById('auto-panel');
-      const smallPanel = document.getElementById('small-panel');
-      const toggleAutoBtn = document.getElementById('toggle-auto-btn');
-      const toggleSmallBtn = document.getElementById('toggle-small-btn');
-
-      if (autoPanel) autoPanel.classList.toggle('hidden', mode === 'small');
-      if (smallPanel) smallPanel.classList.toggle('hidden', mode === 'auto');
-
-      const isMixed = mode === 'mixed';
-      if (toggleAutoBtn) toggleAutoBtn.classList.toggle('hidden', !isMixed);
-      if (toggleSmallBtn) toggleSmallBtn.classList.toggle('hidden', !isMixed);
-
-      if (!isMixed) {
-        const autoBody = document.getElementById('auto-fields-body');
-        const smallBody = document.getElementById('small-fields-body');
-        if (autoBody) autoBody.classList.remove('hidden');
-        if (smallBody) smallBody.classList.remove('hidden');
-        if (toggleAutoBtn) toggleAutoBtn.textContent = 'Collapse';
-        if (toggleSmallBtn) toggleSmallBtn.textContent = 'Collapse';
-      }
-    }
-
-    function toggleSubPanel(bodyId, btnId) {
-      const body = document.getElementById(bodyId);
-      const btn = document.getElementById(btnId);
-      if (!body) return;
-      const nowHidden = body.classList.toggle('hidden');
-      if (btn) btn.textContent = nowHidden ? 'Expand' : 'Collapse';
-    }
-
-    function populateVpicYears() {
-      const yearSel = document.getElementById('vpic-year-select');
-      if (!yearSel) return;
-      const currentYear = new Date().getFullYear() + 1;
-      const startYear = 1981;
-      const options = ['<option value="">Select Year...</option>'];
-      for (let y = currentYear; y >= startYear; y--) {
-        options.push(`<option value="${y}">${y}</option>`);
-      }
-      yearSel.innerHTML = options.join('');
-    }
-
-    function setVpicStatus(sourceText, specsList, isError) {
-      appState.vpic.loadedSource = sourceText || '';
-      appState.vpic.specs = Array.isArray(specsList) ? specsList : [];
-      const row = document.getElementById('vpic-status-row');
-      if (!row) return;
-
-      if (!sourceText && appState.vpic.specs.length === 0) {
-        row.innerHTML = '';
-        return;
-      }
-
-      const badges = [];
-      if (sourceText) {
-        badges.push(`<span class="badge ${isError ? 'badge-rose' : 'badge-sky'}">${esc(sourceText)}</span>`);
-      }
-      appState.vpic.specs.forEach(sp => {
-        badges.push(`<span class="badge badge-emerald">${esc(sp)}</span>`);
-      });
-      row.innerHTML = badges.join('');
-    }
-
-    function toggleManualVehicleEntry(forceManual) {
-      const nextManual = typeof forceManual === 'boolean' ? forceManual : !appState.vpic.manualEntry;
-      appState.vpic.manualEntry = nextManual;
-
-      const pickerMode = document.getElementById('vpic-picker-mode');
-      const manualMode = document.getElementById('vpic-manual-mode');
-      const toggleBtn = document.getElementById('vpic-manual-toggle');
-
-      pickerMode.classList.toggle('hidden', nextManual);
-      manualMode.classList.toggle('hidden', !nextManual);
-      toggleBtn.textContent = nextManual ? 'Use Vehicle Picker' : 'Manual Text Entry';
-
-      if (nextManual) {
-        const ySel = document.getElementById('vpic-year-select');
-        const mSel = document.getElementById('vpic-make-select');
-        const modSel = document.getElementById('vpic-model-select');
-        const yInp = document.getElementById('veh-year');
-        const mInp = document.getElementById('veh-make');
-        const modInp = document.getElementById('veh-model');
-
-        if (ySel && ySel.value && !yInp.value) yInp.value = ySel.value;
-        if (mSel && mSel.value && mSel.value !== '__custom__' && !mInp.value) mInp.value = mSel.value;
-        if (modSel && modSel.value && modSel.value !== '__custom__' && !modInp.value) modInp.value = modSel.value;
-        document.getElementById('veh-trim').classList.remove('hidden');
-        document.getElementById('veh-engine').classList.remove('hidden');
-      }
-    }
-
-    function getFallbackProfileForVehicle(make, model) {
-      const combined = `${make || ''} ${model || ''}`.trim();
-      const matched = VEHICLE_SPEC_PROFILES.find(p => p.match.test(combined));
-      if (matched) {
-        return {
-          trims: matched.trims.slice(),
-          engines: matched.engines.slice()
-        };
-      }
-      return {
-        trims: ['Base', 'S / LS', 'SE / LT', 'SEL / SLE', 'Sport', 'Limited / SLT', 'Touring / Premier', 'Platinum / Denali'],
-        engines: [
-          '1.5L Turbo I4 FWD',
-          '2.0L I4 FWD',
-          '2.0L Turbo I4 AWD',
-          '2.4L I4 AWD',
-          '2.5L I4 FWD',
-          '3.5L V6 FWD',
-          '3.5L V6 AWD',
-          '5.3L V8 4WD',
-          '5.7L V8 4WD',
-          '6.0L V8 RWD'
-        ]
-      };
-    }
-
-    function formatEngineInLiters(rawEngine) {
-      const text = String(rawEngine || '').trim();
-      if (!text) return '';
-      const literMatch = text.match(/(\d+(?:\.\d+)?)\s*L\b/i);
-      if (literMatch) {
-        const liters = Number(literMatch[1]);
-        if (Number.isFinite(liters) && liters > 0 && liters <= 12) {
-          const formattedLiters = `${liters.toFixed(1)}L`;
-          const rest = text
-            .replace(literMatch[0], '')
-            .replace(/\b\d{2,3}\s*(?:CI|CID|CU\.?\s*IN\.?)\b/gi, '')
-            .replace(/\s+/g, ' ')
-            .trim();
-          return rest ? `${formattedLiters} ${rest}` : formattedLiters;
-        }
-      }
-      const cidMatch = text.match(/\b(\d{2,3})\s*(?:CI|CID|CU\.?\s*IN\.?)\b/i);
-      if (cidMatch) {
-        const liters = Number(cidMatch[1]) * 0.0163871;
-        if (Number.isFinite(liters) && liters > 0) {
-          const rest = text
-            .replace(cidMatch[0], '')
-            .replace(/\s+/g, ' ')
-            .trim();
-          return rest ? `${liters.toFixed(1)}L ${rest}` : `${liters.toFixed(1)}L`;
-        }
-      }
-      return text.replace(/\s+/g, ' ').trim();
-    }
-
-    function populateTrimAndEngineDropdowns(trims, engines, preferredTrim, preferredEngine) {
-      const trimSel = document.getElementById('vpic-trim-select');
-      const trimInp = document.getElementById('veh-trim');
-      const engSel = document.getElementById('vpic-engine-select');
-      const engInp = document.getElementById('veh-engine');
-
-      const uniqueTrims = [...new Set((trims || []).map(t => String(t).trim()).filter(Boolean))];
-      const uniqueEngines = [...new Set(
-        (engines || [])
-          .map(e => formatEngineInLiters(e))
-          .filter(Boolean)
-      )];
-
-      trimSel.innerHTML = '<option value="">Select Trim / Body Style...</option>' +
-        uniqueTrims.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('') +
-        '<option value="__custom__">Custom / Other Trim...</option>';
-
-      engSel.innerHTML = '<option value="">Select Engine / Drivetrain (Liters)...</option>' +
-        uniqueEngines.map(e => `<option value="${esc(e)}">${esc(e)}</option>`).join('') +
-        '<option value="__custom__">Custom / Other Engine (e.g. 5.3L V8)...</option>';
-
-      if (preferredTrim) {
-        const target = preferredTrim.trim().toUpperCase();
-        const matchOpt = Array.from(trimSel.options).find(
-          o => o.value && o.value !== '__custom__' && (o.value.toUpperCase() === target || o.value.toUpperCase().includes(target))
-        );
-        if (matchOpt) {
-          trimSel.value = matchOpt.value;
-          trimInp.value = matchOpt.value;
-          trimInp.classList.add('hidden');
-        } else {
-          trimSel.value = '__custom__';
-          trimInp.value = preferredTrim;
-          trimInp.classList.remove('hidden');
-        }
-      } else {
-        trimSel.value = '';
-        trimInp.value = '';
-        trimInp.classList.add('hidden');
-      }
-
-      if (preferredEngine) {
-        const normalizedPrefEngine = formatEngineInLiters(preferredEngine);
-        const target = normalizedPrefEngine.trim().toUpperCase();
-        const matchOpt = Array.from(engSel.options).find(
-          o => o.value && o.value !== '__custom__' && (o.value.toUpperCase() === target || o.value.toUpperCase().includes(target))
-        );
-        if (matchOpt) {
-          engSel.value = matchOpt.value;
-          engInp.value = matchOpt.value;
-          engInp.classList.add('hidden');
-        } else {
-          engSel.value = '__custom__';
-          engInp.value = normalizedPrefEngine;
-          engInp.classList.remove('hidden');
-        }
-      } else {
-        engSel.value = '';
-        engInp.value = '';
-        engInp.classList.add('hidden');
-      }
-    }
-
-    async function loadVehicleSpecsForSelection(year, make, model, preferredTrim, preferredEngine) {
-      const fallback = getFallbackProfileForVehicle(make, model);
-      if (!year || !make || !model || make === '__custom__' || model === '__custom__') {
-        populateTrimAndEngineDropdowns(fallback.trims, fallback.engines, preferredTrim, preferredEngine);
-        return;
-      }
-
-      const trimSel = document.getElementById('vpic-trim-select');
-      const engSel = document.getElementById('vpic-engine-select');
-      trimSel.innerHTML = `<option value="">Loading trims for ${esc(year)} ${esc(model)}...</option>`;
-      engSel.innerHTML = `<option value="">Loading engines for ${esc(year)} ${esc(model)}...</option>`;
-
-      const discoveredTrims = new Set();
-      const discoveredEngines = new Set();
-
-      try {
-        const [safetyRes, specsRes] = await Promise.allSettled([
-          fetch(`${NHTSA_SAFETY_BASE}/modelyear/${encodeURIComponent(year)}/make/${encodeURIComponent(make)}/model/${encodeURIComponent(model)}?format=json`),
-          fetch(`${VPIC_BASE}/GetCanadianVehicleSpecifications/?Year=${encodeURIComponent(year)}&Make=${encodeURIComponent(make)}&Model=${encodeURIComponent(model)}&format=json`)
-        ]);
-
-        if (safetyRes.status === 'fulfilled' && safetyRes.value.ok) {
-          const sData = await safetyRes.value.json();
-          const rows = Array.isArray(sData.Results) ? sData.Results : [];
-          rows.forEach(r => {
-            const desc = String(r.VehicleDescription || '').trim();
-            if (!desc) return;
-            const cleaned = desc
-              .replace(new RegExp(`^${year}\\s*`, 'i'), '')
-              .replace(new RegExp(`^${make}\\s*`, 'i'), '')
-              .replace(new RegExp(`^${model}\\s*`, 'i'), '')
-              .trim();
-            if (cleaned && cleaned.length <= 48) {
-              discoveredTrims.add(cleaned);
-            }
-          });
-        }
-
-        if (specsRes.status === 'fulfilled' && specsRes.value.ok) {
-          const cData = await specsRes.value.json();
-          const rows = Array.isArray(cData.Results) ? cData.Results : [];
-          rows.forEach(r => {
-            const specsList = Array.isArray(r.Specs) ? r.Specs : [];
-            const map = {};
-            specsList.forEach(sp => {
-              if (sp && sp.Name) map[sp.Name] = sp.Value;
-            });
-            if (map.Trim) discoveredTrims.add(String(map.Trim).trim());
-            const litersVal = Number(map.DisplacementL);
-            const cylNum = Number(map.Cylinders);
-            const cylLabel = Number.isFinite(cylNum) && cylNum > 0
-              ? (cylNum === 4 ? `I${cylNum}` : `${cylNum}-Cyl`)
-              : '';
-            const fuelLabel = map.FuelType && /diesel/i.test(String(map.FuelType)) ? 'Turbo Diesel' : '';
-            const engBits = [
-              Number.isFinite(litersVal) && litersVal > 0 ? `${litersVal.toFixed(1)}L` : '',
-              fuelLabel,
-              cylLabel,
-              map.DriveType || ''
-            ].filter(Boolean).join(' ');
-            if (engBits) discoveredEngines.add(formatEngineInLiters(engBits));
-          });
-        }
-      } catch (e) {
-        // Fallback profile used below
-      }
-
-      const finalTrims = discoveredTrims.size > 0
-        ? [...discoveredTrims, ...fallback.trims]
-        : fallback.trims;
-      const finalEngines = discoveredEngines.size > 0
-        ? [...discoveredEngines, ...fallback.engines]
-        : fallback.engines;
-
-      populateTrimAndEngineDropdowns(finalTrims, finalEngines, preferredTrim, preferredEngine);
-    }
-
-    function handleVpicTrimChange() {
-      const sel = document.getElementById('vpic-trim-select');
-      const inp = document.getElementById('veh-trim');
-      if (sel.value === '__custom__') {
-        inp.value = '';
-        inp.classList.remove('hidden');
-        inp.focus();
-      } else {
-        inp.value = sel.value;
-        inp.classList.add('hidden');
-      }
-      updateSelectedVehicleBadge();
-    }
-
-    function handleVpicEngineChange() {
-      const sel = document.getElementById('vpic-engine-select');
-      const inp = document.getElementById('veh-engine');
-      if (sel.value === '__custom__') {
-        inp.value = '';
-        inp.classList.remove('hidden');
-        inp.focus();
-      } else {
-        const formatted = formatEngineInLiters(sel.value);
-        inp.value = formatted;
-        inp.classList.add('hidden');
-      }
-      updateSelectedVehicleBadge();
-    }
-
-    function updateSelectedVehicleBadge() {
-      const y = document.getElementById('veh-year').value.trim();
-      const mk = document.getElementById('veh-make').value.trim();
-      const md = document.getElementById('veh-model').value.trim();
-      const tr = document.getElementById('veh-trim').value.trim();
-      const en = formatEngineInLiters(document.getElementById('veh-engine').value.trim());
-      if (!y || !mk || !md) return;
-
-      const specs = [`${y} ${mk} ${md}${tr ? ' ' + tr : ''}`];
-      if (en) specs.push(en);
-      setVpicStatus(appState.vpic.manualEntry ? 'Manual Vehicle Entry' : 'NHTSA vPIC Selection', specs, false);
-    }
-
-    async function handleVpicYearChange(preferredMake, preferredModel, preferredTrim, preferredEngine) {
-      const yearSel = document.getElementById('vpic-year-select');
-      const makeSel = document.getElementById('vpic-make-select');
-      const customMakeInp = document.getElementById('vpic-custom-make');
-      const modelSel = document.getElementById('vpic-model-select');
-      const customModelInp = document.getElementById('vpic-custom-model');
-      const yearVal = yearSel ? yearSel.value.trim() : '';
-
-      document.getElementById('veh-year').value = yearVal;
-      if (customMakeInp) {
-        customMakeInp.value = '';
-        customMakeInp.classList.add('hidden');
-      }
-      if (customModelInp) {
-        customModelInp.value = '';
-        customModelInp.classList.add('hidden');
-      }
-      if (!preferredMake) {
-        document.getElementById('veh-make').value = '';
-        document.getElementById('veh-model').value = '';
-        populateTrimAndEngineDropdowns([], [], '', '');
-      }
-
-      if (!yearVal) {
-        makeSel.disabled = true;
-        makeSel.innerHTML = '<option value="">Select Year first...</option>';
-        modelSel.disabled = true;
-        modelSel.innerHTML = '<option value="">Select Make first...</option>';
-        return;
-      }
-
-      modelSel.disabled = true;
-      modelSel.innerHTML = '<option value="">Select Make first...</option>';
-
-      makeSel.disabled = false;
-      makeSel.innerHTML = '<option value="">Select US Make...</option>' +
-        MAJOR_US_MAKES.map(mk => `<option value="${esc(mk)}">${esc(mk)}</option>`).join('') +
-        '<option value="__custom__">Other / Unlisted Make...</option>';
-
-      if (preferredMake) {
-        const matchedOption = Array.from(makeSel.options).find(
-          opt => opt.value && opt.value !== '__custom__' && opt.value.toUpperCase() === String(preferredMake).trim().toUpperCase()
-        );
-        if (matchedOption) {
-          makeSel.value = matchedOption.value;
-          await handleVpicMakeChange(preferredModel, preferredTrim, preferredEngine);
-        } else {
-          makeSel.value = '__custom__';
-          customMakeInp.value = preferredMake;
-          customMakeInp.classList.remove('hidden');
-          document.getElementById('veh-make').value = preferredMake;
-          await handleVpicMakeChange(preferredModel, preferredTrim, preferredEngine);
-        }
-      }
-    }
-
-    function handleCustomMakeInput() {
-      const val = document.getElementById('vpic-custom-make').value.trim();
-      document.getElementById('veh-make').value = val;
-      updateSelectedVehicleBadge();
-    }
-
-    function handleCustomModelInput() {
-      const val = document.getElementById('vpic-custom-model').value.trim();
-      document.getElementById('veh-model').value = val;
-      updateSelectedVehicleBadge();
-    }
-
-    async function handleVpicMakeChange(preferredModel, preferredTrim, preferredEngine) {
-      const yearVal = document.getElementById('vpic-year-select').value.trim();
-      const makeSel = document.getElementById('vpic-make-select');
-      const customMakeInp = document.getElementById('vpic-custom-make');
-      const modelSel = document.getElementById('vpic-model-select');
-      const customModelInp = document.getElementById('vpic-custom-model');
-      const rawMake = makeSel ? makeSel.value.trim() : '';
-
-      if (customModelInp) {
-        customModelInp.value = '';
-        customModelInp.classList.add('hidden');
-      }
-
-      if (rawMake === '__custom__') {
-        customMakeInp.classList.remove('hidden');
-        document.getElementById('veh-make').value = customMakeInp.value.trim();
-        modelSel.disabled = false;
-        modelSel.innerHTML = '<option value="__custom__">Enter Model Below...</option>';
-        modelSel.value = '__custom__';
-        customModelInp.classList.remove('hidden');
-        if (preferredModel) {
-          customModelInp.value = preferredModel;
-          document.getElementById('veh-model').value = preferredModel;
-        }
-        populateTrimAndEngineDropdowns(
-          getFallbackProfileForVehicle('', preferredModel).trims,
-          getFallbackProfileForVehicle('', preferredModel).engines,
-          preferredTrim,
-          preferredEngine
-        );
-        return;
-      }
-
-      if (customMakeInp) {
-        customMakeInp.value = '';
-        customMakeInp.classList.add('hidden');
-      }
-
-      document.getElementById('veh-make').value = rawMake;
-      if (!preferredModel) {
-        document.getElementById('veh-model').value = '';
-        populateTrimAndEngineDropdowns([], [], '', '');
-      }
-
-      if (!yearVal || !rawMake) {
-        modelSel.disabled = true;
-        modelSel.innerHTML = '<option value="">Select Make first...</option>';
-        return;
-      }
-
-      const cacheKey = `${yearVal}::${rawMake.toUpperCase()}`;
-      modelSel.disabled = true;
-      modelSel.innerHTML = '<option value="">Loading models from NHTSA vPIC...</option>';
-
-      let models = appState.vpic.modelsCache.get(cacheKey);
-      if (!models) {
-        try {
-          const url = `${VPIC_BASE}/GetModelsForMakeYear/make/${encodeURIComponent(rawMake)}/modelyear/${encodeURIComponent(yearVal)}?format=json`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error('Model lookup failed');
-          const data = await res.json();
-          const rawResults = Array.isArray(data.Results) ? data.Results : [];
-          const modelSet = new Set();
-          rawResults.forEach(item => {
-            const mName = (item.Model_Name || '').trim();
-            if (mName) modelSet.add(mName);
-          });
-          models = Array.from(modelSet).sort((a, b) => a.localeCompare(b));
-          appState.vpic.modelsCache.set(cacheKey, models);
-        } catch (err) {
-          modelSel.disabled = false;
-          modelSel.innerHTML = '<option value="__custom__">Enter Model Below (Lookup Offline)...</option>';
-          modelSel.value = '__custom__';
-          customModelInp.classList.remove('hidden');
-          setVpicStatus(`NHTSA model lookup unavailable for ${yearVal} ${rawMake} — type model below`, [], true);
-          return;
-        }
-      }
-
-      modelSel.disabled = false;
-      modelSel.innerHTML = '<option value="">Select Model...</option>' +
-        models.map(md => `<option value="${esc(md)}">${esc(md)}</option>`).join('') +
-        '<option value="__custom__">Other / Unlisted Model...</option>';
-
-      if (preferredModel) {
-        const target = String(preferredModel).trim().toUpperCase();
-        const exact = Array.from(modelSel.options).find(opt => opt.value && opt.value !== '__custom__' && opt.value.toUpperCase() === target);
-        const partial = !exact ? Array.from(modelSel.options).find(opt => opt.value && opt.value !== '__custom__' && (opt.value.toUpperCase().includes(target) || target.includes(opt.value.toUpperCase()))) : null;
-        const chosenOpt = exact || partial;
-        if (chosenOpt) {
-          modelSel.value = chosenOpt.value;
-          document.getElementById('veh-model').value = chosenOpt.value;
-          await loadVehicleSpecsForSelection(yearVal, rawMake, chosenOpt.value, preferredTrim, preferredEngine);
-        } else {
-          modelSel.value = '__custom__';
-          customModelInp.value = preferredModel;
-          customModelInp.classList.remove('hidden');
-          document.getElementById('veh-model').value = preferredModel;
-          await loadVehicleSpecsForSelection(yearVal, rawMake, preferredModel, preferredTrim, preferredEngine);
-        }
-      }
-    }
-
-    async function handleVpicModelChange() {
-      const yearVal = document.getElementById('vpic-year-select').value.trim();
-      const makeVal = document.getElementById('veh-make').value.trim();
-      const modelSel = document.getElementById('vpic-model-select');
-      const customModelInp = document.getElementById('vpic-custom-model');
-      const rawModel = modelSel ? modelSel.value.trim() : '';
-
-      if (rawModel === '__custom__') {
-        customModelInp.value = '';
-        customModelInp.classList.remove('hidden');
-        customModelInp.focus();
-        document.getElementById('veh-model').value = '';
-        const fb = getFallbackProfileForVehicle(makeVal, '');
-        populateTrimAndEngineDropdowns(fb.trims, fb.engines, '', '');
-        return;
-      }
-
-      if (customModelInp) {
-        customModelInp.value = '';
-        customModelInp.classList.add('hidden');
-      }
-
-      document.getElementById('veh-model').value = rawModel;
-      if (yearVal && makeVal && rawModel) {
-        await loadVehicleSpecsForSelection(yearVal, makeVal, rawModel, '', '');
-        updateSelectedVehicleBadge();
-      }
-    }
-
-    function syncVehicleSpecState() {
-      updateSelectedVehicleBadge();
-    }
-
-    async function decodeVin() {
-      const vinInput = document.getElementById('vin-field');
-      const feedback = document.getElementById('vin-feedback');
-      const btn = document.getElementById('vin-btn');
-      const vin = (vinInput.value || '').trim().toUpperCase();
-
-      if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
-        feedback.style.color = '#fb7185';
-        feedback.textContent = 'Enter a valid 17-character VIN (letters I, O, Q excluded), or select Year / Make / Model below.';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Decoding...';
-      feedback.style.color = '#38bdf8';
-      feedback.textContent = 'Querying live NHTSA vPIC VIN decoder...';
-      setVpicStatus('Querying NHTSA vPIC DecodeVinValues...', [], false);
-
-      try {
-        const res = await fetch(`${VPIC_BASE}/DecodeVinValues/${encodeURIComponent(vin)}?format=json`);
-        if (!res.ok) throw new Error('NHTSA VIN lookup unavailable');
-        const payload = await res.json();
-        const row = payload && payload.Results && payload.Results[0] ? payload.Results[0] : null;
-
-        const year = (row && row.ModelYear ? String(row.ModelYear) : '').trim();
-        const make = (row && row.Make ? String(row.Make) : '').trim();
-        const model = (row && row.Model ? String(row.Model) : '').trim();
-        const trim = (row && row.Trim ? String(row.Trim) : '').trim();
-
-        if (!make && !year && !model) {
-          throw new Error('No NHTSA vPIC vehicle record returned for this VIN');
-        }
-
-        document.getElementById('veh-year').value = year;
-        document.getElementById('veh-make').value = make;
-        document.getElementById('veh-model').value = model;
-        document.getElementById('veh-trim').value = trim;
-
-        const dispNum = row && row.DisplacementL ? Number(row.DisplacementL) : NaN;
-        const disp = Number.isFinite(dispNum) && dispNum > 0 ? `${dispNum.toFixed(1)}L` : '';
-        const cylNum = row && row.EngineCylinders ? Number(row.EngineCylinders) : NaN;
-        const cyl = Number.isFinite(cylNum) && cylNum > 0
-          ? (cylNum === 4 ? `I${cylNum}` : `${cylNum}-Cyl`)
-          : '';
-        const fuelRaw = row && row.FuelTypePrimary ? String(row.FuelTypePrimary).trim() : '';
-        const induction = /diesel/i.test(fuelRaw)
-          ? 'Turbo Diesel'
-          : (row && /turbo/i.test(String(row.Turbo || '')) ? 'Turbo' : '');
-        const drive = row && row.DriveType ? String(row.DriveType).trim() : '';
-        const engineSummary = formatEngineInLiters([disp, induction, cyl, drive].filter(Boolean).join(' '));
-        if (engineSummary) {
-          document.getElementById('veh-engine').value = engineSummary;
-        }
-
-        const loadedSpecs = [];
-        if (year || make || model) loadedSpecs.push([year, make, model].filter(Boolean).join(' '));
-        if (trim) loadedSpecs.push(`Trim: ${trim}`);
-        if (engineSummary) loadedSpecs.push(`Engine: ${engineSummary}`);
-
-        if (year) {
-          const yearSel = document.getElementById('vpic-year-select');
-          if (yearSel && Array.from(yearSel.options).some(o => o.value === year)) {
-            yearSel.value = year;
-            await handleVpicYearChange(make, model, trim, engineSummary);
-          }
-        }
-
-        setVpicStatus(`NHTSA vPIC VIN Decoded (${vin})`, loadedSpecs, false);
-        feedback.style.color = '#34d399';
-        feedback.textContent = `NHTSA vPIC Match: ${loadedSpecs.join(' • ')}`;
-        notify('VIN Decoded via NHTSA vPIC', loadedSpecs[0] || `VIN ${vin} specs loaded.`);
-      } catch (err) {
-        setVpicStatus('NHTSA vPIC VIN Decode Unavailable', [err.message || 'Check VIN or enter vehicle manually'], true);
-        feedback.style.color = '#fbbf24';
-        feedback.textContent = 'Could not decode VIN from NHTSA right now — choose Year/Make/Model or switch to Manual Text Entry.';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Decode VIN';
-      }
-    }
-
-    function setPartsPreference(pref) {
-      appState.partsPreference = pref;
-      const custCard = document.getElementById('parts-opt-customer');
-      const srcCard = document.getElementById('parts-opt-sourcing');
-      if (custCard) {
-        custCard.classList.toggle('selected', pref === 'customer_supplied');
-        custCard.setAttribute('aria-checked', pref === 'customer_supplied' ? 'true' : 'false');
-      }
-      if (srcCard) {
-        srcCard.classList.toggle('selected', pref === 'sourcing_help');
-        srcCard.setAttribute('aria-checked', pref === 'sourcing_help' ? 'true' : 'false');
-      }
-      document.querySelectorAll('input[name="partsPref"]').forEach(el => {
-        el.checked = el.value === pref;
-      });
-      updateEstimateBox();
-    }
-
-    function renderServiceChecklist() {
-      const mount = document.getElementById('service-checklist');
-      const emptyPrompt = document.getElementById('step2-empty-prompt');
-      const selectedBanner = document.getElementById('step2-selected-banner');
-      const summaryTextEl = document.getElementById('step2-selected-summary-text');
-      const headerToggleBtn = document.getElementById('step2-checklist-toggle-btn');
-      if (!mount) return;
-
-      const selectedEntries = SERVICES
-        .map(svc => ({ svc, qty: getServiceQty(svc.id) }))
-        .filter(entry => entry.qty > 0);
+// ... existing code ... -->
       const safeHours = Math.min(10, Math.max(0, Number(appState.customHours) || 0));
-      const hasAnySelection = selectedEntries.length > 0 || safeHours > 0;
-      const showChecklist = hasAnySelection || appState.step2ChecklistExpanded;
+      const customDesc = document.getElementById('custom-work-desc').value.trim();
+      const custName = document.getElementById('cust-name').value.trim();
+      const custPhone = document.getElementById('cust-phone').value.trim();
+      const custEmail = document.getElementById('cust-email').value.trim();
+      const contactSel = document.getElementById('cust-preferred-contact');
+      const preferredContact = contactSel && contactSel.value ? contactSel.value : 'Phone Call';
+      const custNotes = document.getElementById('cust-notes').value.trim();
 
-      if (emptyPrompt) {
-        emptyPrompt.classList.toggle('hidden', showChecklist);
+      const chosenEntries = SERVICES
+        .map(s => ({ svc: s, qty: getServiceQty(s.id) }))
+        .filter(entry => entry.qty > 0);
+      const hasCustom = safeHours > 0;
+
+      const errors = [];
+      const maxValidYear = new Date().getFullYear() + 1;
+      const yearNum = Number(year);
+
+      const detailedAuto = [year, make, model].filter(Boolean).join(' ');
+      const detailedSmall = [eqType, eqBrandModel, eqEngine].filter(Boolean).join(' ');
+      const hasAnyAsset = Boolean(quickAsset || detailedAuto || detailedSmall);
+
+      if (!hasAnyAsset) {
+        errors.push('Enter your Vehicle or Equipment (e.g. 2014 Silverado 5.3L or Ariens snowblower).');
       }
-
-      if (selectedBanner && summaryTextEl) {
-        if (hasAnySelection) {
-          const partsList = selectedEntries.map(({ svc, qty }) => {
-            if (svc.hourly) return `${svc.name} ($80/hr est.)`;
-            const unitPart = svc.unitSingular ? ` (${formatUnitLabel(svc, qty)})` : '';
-            return `${svc.name}${unitPart}`;
-          });
-          if (safeHours > 0) {
-            partsList.push(`Custom Work (${safeHours.toFixed(1)} hrs @ $80/hr)`);
-          }
-          summaryTextEl.textContent = partsList.join(' • ');
-          selectedBanner.classList.remove('hidden');
-        } else {
-          selectedBanner.classList.add('hidden');
-        }
+      if (year && (!/^\d{4}$/.test(year) || yearNum < 1900 || yearNum > maxValidYear)) {
+        errors.push(`Enter a valid 4-digit model year between 1900 and ${maxValidYear}.`);
       }
-
-      if (headerToggleBtn) {
-        if (showChecklist) {
-          headerToggleBtn.classList.remove('hidden');
-          headerToggleBtn.textContent = hasAnySelection ? 'Hide Full Checklist' : 'Hide Services';
-        } else {
-          headerToggleBtn.classList.add('hidden');
-        }
+      if (vin && !/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
+        errors.push('If provided, VIN must be 17 valid characters (excluding I, O, Q).');
       }
-
-      mount.classList.toggle('hidden', !showChecklist);
-
-      if (showChecklist) {
-        mount.innerHTML = SERVICES.map(svc => {
-          const qty = getServiceQty(svc.id);
-          const checked = qty > 0;
-          const maxQty = svc.maxQty || 1;
-          const unitSuffix = svc.unitSingular ? ` / ${svc.unitSingular}` : '';
-          const priceLabel = svc.hourly ? '$80/hr' : `$${svc.price}${unitSuffix}`;
-
-          const breakdownLine = checked && svc.unitSingular && !svc.hourly
-            ? `<div style="font-size:0.76rem; font-weight:700; color:#34d399; margin-top:4px; font-variant-numeric:tabular-nums;">$${svc.price} &times; ${esc(formatUnitLabel(svc, qty))} = $${svc.price * qty}</div>`
-            : '';
-
-          const checklistQtyBar = svc.unitSingular ? `
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px;" onclick="event.stopPropagation()">
-              <span style="font-size:0.74rem; color:var(--text-muted);">Max ${maxQty} ${esc(svc.unitPlural || svc.unitSingular + 's')}</span>
-              <div class="qty-stepper">
-                <button type="button" class="qty-btn" onclick="stepServiceQty('${svc.id}', -1, event)" ${qty <= 0 ? 'disabled' : ''}>&minus;</button>
-                <span class="qty-readout">${qty > 0 ? esc(formatUnitLabel(svc, qty)) : `0 ${esc(svc.unitPlural || svc.unitSingular + 's')}`}</span>
-                <button type="button" class="qty-btn" onclick="stepServiceQty('${svc.id}', 1, event)" ${qty >= maxQty ? 'disabled' : ''}>+</button>
-              </div>
+      if (chosenEntries.length === 0 && !hasCustom && !appState.diagnoseFirst) {
+        errors.push('Select at least one repair service, set custom $80/hr hours, or choose "Not sure / Diagnose first".');
+      }
+      if (!custName || custName.length < 2) {
+        errors.push('Enter your name.');
+      }
+      const phoneDigits = custPhone.replace(/\D/g, '');
+      if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+        errors.push('Enter a valid phone number.');
+      }
+      if (custEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(custEmail)) {
+        errors.push('Enter a valid email address or leave email blank.');
+      }
+      if (preferredContact === 'Email' && !custEmail) {
+        errors.push('Enter an email address if you select Email as your preferred contact method.');
+      }
+// ... existing code ... -->
+        dropoffWindow: `${dropoff.label} (${dropoff.detail})`,
+        customerName: custName,
+        customerPhone: custPhone,
+        customerEmail: custEmail || 'Not provided',
+        preferredContact,
+        notes: custNotes || 'No additional notes provided.',
+        createdAt: `Today, ${nowLabel}`,
+// ... existing code ... -->
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+              Parts: <strong>${ro.partsPreference === 'customer_supplied' ? 'Customer-Supplied Parts' : 'Parts Sourcing Assistance Requested'}</strong> &bull; Preferred Contact: <strong>${esc(ro.preferredContact || 'Phone Call')}</strong> &bull; Notes: ${esc(ro.notes)}
+            </div>
             </div>
           ` : '';
 
@@ -3473,7 +2206,9 @@
 
       const totalItems = flatEntries.length + hourlyMenuEntries.length + (hasCustomHours ? 1 : 0);
 
-      document.getElementById('est-count-badge').textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
+      document.getElementById('est-count-badge').textContent = appState.diagnoseFirst && totalItems === 0
+        ? 'Diagnose first'
+        : `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
       document.getElementById('est-parts-note').textContent = appState.partsPreference === 'customer_supplied'
         ? 'Customer-Supplied Parts (Labor Only)'
         : 'Parts Sourcing Assistance Requested';
@@ -3482,7 +2217,9 @@
       const totalEl = document.getElementById('est-total-amount');
 
       if (totalItems === 0) {
-        container.innerHTML = '<p style="font-size:0.84rem; color:var(--text-muted); padding:8px 0;">Select one or more repairs from the Menu Board or checklist to calculate an estimate.</p>';
+        container.innerHTML = appState.diagnoseFirst
+          ? '<p style="font-size:0.84rem; color:#fcd34d; padding:8px 0;"><strong>Not sure / Diagnose first:</strong> We will inspect the unit and review any repair or $80/hr options with you before work begins.</p>'
+          : '<p style="font-size:0.84rem; color:var(--text-muted); padding:8px 0;">Select a repair from the Menu Board, open the checklist, or tap <strong>Not sure / Diagnose first</strong>.</p>';
         totalEl.textContent = '$0';
         return;
       }
@@ -3539,10 +2276,13 @@
       appState.selectedQty.clear();
       appState.activeSymptoms.clear();
       appState.customHours = 0;
+      appState.diagnoseFirst = false;
+      appState.dropoffId = 'flex-coord';
       appState.step2ChecklistExpanded = false;
       appState.manualModeOverride = false;
+      toggleExtraDetailsDrawer(false);
       setJobMode('auto', false);
-      ['vin-field', 'veh-year', 'veh-make', 'veh-model', 'veh-trim', 'veh-engine', 'vpic-custom-make', 'vpic-custom-model', 'eq-type', 'eq-brand-model', 'eq-engine', 'custom-work-desc', 'cust-name', 'cust-phone', 'cust-email', 'cust-notes'].forEach(id => {
+      ['quick-asset', 'vin-field', 'veh-year', 'veh-make', 'veh-model', 'veh-trim', 'veh-engine', 'vpic-custom-make', 'vpic-custom-model', 'eq-type', 'eq-brand-model', 'eq-engine', 'custom-work-desc', 'cust-name', 'cust-phone', 'cust-email', 'cust-notes'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -3562,6 +2302,7 @@
       setVpicStatus('', [], false);
       document.getElementById('vin-feedback').textContent = '';
       document.getElementById('booking-errors').classList.add('hidden');
+      renderDropoffGrid();
       renderSymptomChips();
       renderMenuBoard();
       renderServiceChecklist();
@@ -3573,6 +2314,7 @@
       const errBox = document.getElementById('booking-errors');
       errBox.classList.add('hidden');
 
+      const quickAsset = (document.getElementById('quick-asset') ? document.getElementById('quick-asset').value : '').trim();
       const needAuto = appState.jobMode === 'auto' || appState.jobMode === 'mixed';
       const needSmall = appState.jobMode === 'small' || appState.jobMode === 'mixed';
 
@@ -3602,35 +2344,32 @@
       const errors = [];
       const maxValidYear = new Date().getFullYear() + 1;
       const yearNum = Number(year);
-      if (needAuto) {
-        if (!year || !/^\d{4}$/.test(year) || yearNum < 1900 || yearNum > maxValidYear) {
-          errors.push(`Enter a valid 4-digit model year between 1900 and ${maxValidYear}.`);
-        }
-        if (!make || !model) {
-          errors.push('Select or enter vehicle Make and Model (or decode a 17-character VIN).');
-        }
-        if (vin && !/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
-          errors.push('If provided, VIN must be 17 valid characters (excluding I, O, Q).');
-        }
+
+      const detailedAuto = [year, make, model].filter(Boolean).join(' ');
+      const detailedSmall = [eqType, eqBrandModel, eqEngine].filter(Boolean).join(' ');
+      const hasAnyAsset = Boolean(quickAsset || detailedAuto || detailedSmall);
+
+      if (!hasAnyAsset) {
+        errors.push('Enter your Vehicle or Equipment (e.g. 2014 Silverado 5.3L or Ariens snowblower).');
       }
-      if (needSmall && (!eqType || !eqBrandModel || !eqEngine)) {
-        errors.push('Select Equipment Type and enter Brand/Model + Engine/HP.');
+      if (year && (!/^\d{4}$/.test(year) || yearNum < 1900 || yearNum > maxValidYear)) {
+        errors.push(`Enter a valid 4-digit model year between 1900 and ${maxValidYear}.`);
       }
-      if (chosenEntries.length === 0 && !hasCustom) {
-        errors.push('Select at least one repair service or set custom $80/hr hours.');
+      if (vin && !/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
+        errors.push('If provided, VIN must be 17 valid characters (excluding I, O, Q).');
       }
-      if (hasCustom && !customDesc) {
-        errors.push('Describe the custom / unlisted work for the $80/hr estimate.');
+      if (chosenEntries.length === 0 && !hasCustom && !appState.diagnoseFirst) {
+        errors.push('Select at least one repair service, set custom $80/hr hours, or choose "Not sure / Diagnose first".');
       }
       if (!custName || custName.length < 2) {
-        errors.push('Enter your full name.');
+        errors.push('Enter your name.');
       }
       const phoneDigits = custPhone.replace(/\D/g, '');
-      if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-        errors.push('Enter a valid phone number with at least 10 digits.');
+      if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+        errors.push('Enter a valid phone number.');
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(custEmail)) {
-        errors.push('Enter a valid email address (e.g. name@example.com).');
+      if (custEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(custEmail)) {
+        errors.push('Enter a valid email address or leave email blank.');
       }
 
       if (errors.length > 0) {
@@ -3648,9 +2387,14 @@
       const pin = generateUniqueCustomerPin();
       const dropoff = DROPOFF_WINDOWS.find(w => w.id === appState.dropoffId) || DROPOFF_WINDOWS[0];
 
-      const autoLabel = needAuto ? `${year} ${make} ${model}${trim ? ' ' + trim : ''}${engine ? ' (' + engine + ')' : ''}` : '';
-      const smallLabel = needSmall ? `${eqType}: ${eqBrandModel} (${eqEngine})` : '';
-      const assetSummary = [autoLabel, smallLabel].filter(Boolean).join(' + ');
+      const autoLabel = needAuto && (year || make || model)
+        ? `${[year, make, model].filter(Boolean).join(' ')}${trim ? ' ' + trim : ''}${engine ? ' (' + engine + ')' : ''}`
+        : '';
+      const smallLabel = needSmall && (eqType || eqBrandModel || eqEngine)
+        ? `${eqType ? eqType + ': ' : ''}${[eqBrandModel, eqEngine].filter(Boolean).join(' • ')}`
+        : '';
+      const combinedDetailed = [autoLabel, smallLabel].filter(Boolean).join(' + ');
+      const assetSummary = combinedDetailed || quickAsset;
 
       const lineItems = chosenEntries.map(({ svc, qty }) => {
         const unitBreakdown = svc.unitSingular && !svc.hourly ? ` ($${svc.price} × ${formatUnitLabel(svc, qty)})` : '';
@@ -3664,11 +2408,21 @@
       });
 
       if (hasCustom) {
+        const descLabel = customDesc || 'Custom / unlisted shop work';
         lineItems.push({
           id: 'custom-80hr',
-          name: `Custom / Unlisted Repair — ${safeHours.toFixed(1)} hrs @ $80/hr (${customDesc})`,
+          name: `Custom / Unlisted Repair — ${safeHours.toFixed(1)} hrs @ $80/hr (${descLabel})`,
           price: Math.round(safeHours * 80),
           hourly: true
+        });
+      }
+
+      if (lineItems.length === 0) {
+        lineItems.push({
+          id: 'diagnose-first',
+          name: 'Not sure / Diagnose first (Initial inspection & quote)',
+          price: 0,
+          hourly: false
         });
       }
 
@@ -3682,7 +2436,7 @@
         jobMode: appState.jobMode,
         assetSummary,
         vin: needAuto ? vin : '',
-        equipmentDetails: smallLabel,
+        equipmentDetails: smallLabel || quickAsset,
         partsPreference: appState.partsPreference,
         services: lineItems,
         customHours: safeHours,
@@ -3691,7 +2445,7 @@
         dropoffWindow: `${dropoff.label} (${dropoff.detail})`,
         customerName: custName,
         customerPhone: custPhone,
-        customerEmail: custEmail,
+        customerEmail: custEmail || 'Not provided',
         notes: custNotes || 'No additional notes provided.',
         createdAt: `Today, ${nowLabel}`,
         addOn: null,
@@ -4201,7 +2955,7 @@
                     </div>
                     <div style="font-weight:800; font-size:1rem;">${esc(ro.assetSummary)}</div>
                     <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:2px;">
-                      <strong>${esc(ro.customerName)}</strong> &bull; <span class="tabular">${esc(ro.customerPhone)}</span> &bull; ${esc(ro.customerEmail)}
+                      <strong>${esc(ro.customerName)}</strong> &bull; <span class="tabular">${esc(ro.customerPhone)}</span> &bull; ${esc(ro.customerEmail)} &bull; <span class="badge badge-sky">Prefers: ${esc(ro.preferredContact || 'Phone Call')}</span>
                     </div>
                     <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
                       ${ro.vin ? `VIN: <span class="mono">${esc(ro.vin)}</span> &bull; ` : ''}
@@ -4502,184 +3256,15 @@
     }
 
     function exportAllCsv() {
-      const headers = ['RO_Number', 'Status', 'Customer_Name', 'Phone', 'Email', 'Asset', 'VIN', 'Estimated_Labor', 'Dropoff_Window'];
+      const headers = ['RO_Number', 'Status', 'Customer_Name', 'Phone', 'Email', 'Preferred_Contact', 'Asset', 'VIN', 'Estimated_Labor', 'Dropoff_Window'];
       const rows = appState.orders.map(o => [
-        o.roNumber, o.status, o.customerName, o.customerPhone, o.customerEmail, o.assetSummary, o.vin, o.totalLabor, o.dropoffWindow
+        o.roNumber, o.status, o.customerName, o.customerPhone, o.customerEmail, o.preferredContact || 'Phone Call', o.assetSummary, o.vin, o.totalLabor, o.dropoffWindow
       ].map(sanitizeCsvCell).join(','));
-
-      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'thompsons-repair-clinic-orders.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-      notify('CSV Exported', 'Downloaded Repair Orders CSV file with formula-injection protection.');
-    }
-
-    function exportAllJson() {
-      const blob = new Blob([JSON.stringify(appState.orders, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'thompsons-repair-clinic-backup.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      notify('JSON Backup Saved', 'Downloaded full Repair Order backup.');
-    }
-
-    function validateAndSanitizeOrders(candidate) {
-      if (!Array.isArray(candidate) || candidate.length === 0 || candidate.length > 500) {
-        return null;
-      }
-      const cleanList = [];
-      for (const item of candidate) {
-        if (!item || typeof item !== 'object') return null;
-        const roNumber = String(item.roNumber || '').trim().toUpperCase();
-        const pin = String(item.pin || '').trim();
-        const status = STATUS_STAGES.includes(item.status) ? item.status : 'Intake Received';
-        const customerName = String(item.customerName || '').trim();
-        const assetSummary = String(item.assetSummary || '').trim();
-        const totalLabor = Number(item.totalLabor);
-
-        if (!/^RO-\d{1,8}$/.test(roNumber)) return null;
-        if (!/^\d{4,8}$/.test(pin)) return null;
-        if (!customerName || !assetSummary) return null;
-        if (!Number.isFinite(totalLabor) || totalLabor < 0 || totalLabor > 100000) return null;
-        if (!Array.isArray(item.services)) return null;
-
-        const cleanServices = item.services.map(s => {
-          if (!s || typeof s !== 'object') return null;
-          const p = Number(s.price);
-          if (!s.name || !Number.isFinite(p) || p < 0) return null;
-          return {
-            id: String(s.id || 'svc'),
-            name: String(s.name).slice(0, 240),
-            price: Math.round(p),
-            hourly: Boolean(s.hourly)
-          };
-        });
-        if (cleanServices.some(s => s === null)) return null;
-
-        let cleanAddOn = null;
-        if (item.addOn && typeof item.addOn === 'object') {
-          const addPrice = Number(item.addOn.price);
-          const addStatus = ['pending', 'approved', 'declined'].includes(item.addOn.status) ? item.addOn.status : 'pending';
-          if (item.addOn.desc && Number.isFinite(addPrice) && addPrice > 0) {
-            cleanAddOn = {
-              desc: String(item.addOn.desc).slice(0, 240),
-              price: Math.round(addPrice),
-              status: addStatus
-            };
-          }
-        }
-
-        let cleanReport = null;
-        if (item.diagnosticReport && typeof item.diagnosticReport === 'object') {
-          const dtcs = Array.isArray(item.diagnosticReport.dtcs)
-            ? item.diagnosticReport.dtcs
-                .map(c => String(c).toUpperCase().trim())
-                .filter(c => /^[PBCU][0-9A-F]{4}$/.test(c))
-            : [];
-          cleanReport = {
-            source: 'XTOOL AnyScan+',
-            vin: String(item.diagnosticReport.vin || '').toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, '').slice(0, 17),
-            dtcs,
-            summary: String(item.diagnosticReport.summary || '').slice(0, 2000),
-            sharedWithCustomer: Boolean(item.diagnosticReport.sharedWithCustomer),
-            attachedAt: String(item.diagnosticReport.attachedAt || 'Imported')
-          };
-        }
-
-        const cleanMessages = Array.isArray(item.messages)
-          ? item.messages
-              .filter(m => m && typeof m === 'object' && m.text)
-              .map(m => ({
-                sender: ['Shop', 'Customer', 'System'].includes(m.sender) ? m.sender : 'System',
-                time: String(m.time || '').slice(0, 40),
-                text: String(m.text).slice(0, 1000)
-              }))
-          : [];
-
-        cleanList.push({
-          roNumber,
-          pin,
-          status,
-          jobMode: ['auto', 'small', 'mixed'].includes(item.jobMode) ? item.jobMode : 'auto',
-          assetSummary: assetSummary.slice(0, 200),
-          vin: String(item.vin || '').toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, '').slice(0, 17),
-          equipmentDetails: String(item.equipmentDetails || '').slice(0, 200),
-          partsPreference: item.partsPreference === 'sourcing_help' ? 'sourcing_help' : 'customer_supplied',
-          services: cleanServices,
-          customHours: Math.min(10, Math.max(0, Number(item.customHours) || 0)),
-          customWorkDesc: String(item.customWorkDesc || '').slice(0, 240),
-          totalLabor: Math.round(totalLabor),
-          dropoffWindow: String(item.dropoffWindow || '').slice(0, 120),
+// ... existing code ... -->
           customerName: customerName.slice(0, 120),
           customerPhone: String(item.customerPhone || '').slice(0, 40),
           customerEmail: String(item.customerEmail || '').slice(0, 120),
+          preferredContact: ['Phone Call', 'Text / SMS', 'Email'].includes(item.preferredContact) ? item.preferredContact : 'Phone Call',
           notes: String(item.notes || 'No additional notes provided.').slice(0, 1000),
-          createdAt: String(item.createdAt || '').slice(0, 40),
-          addOn: cleanAddOn,
-          diagnosticReport: cleanReport,
-          messages: cleanMessages
-        });
-      }
-      return cleanList;
-    }
-
-    function restoreFromJson(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      if (file.size > MAX_SCAN_FILE_BYTES * 2) {
-        notify('Restore Rejected', 'Backup file exceeds 2 MB limit.');
-        event.target.value = '';
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || ''));
-          const validated = validateAndSanitizeOrders(parsed);
-          if (!validated) {
-            throw new Error('Schema validation failed');
-          }
-          appState.orders = validated;
-          persistOrders();
-          renderShopConsole();
-          notify('Backup Restored', `Validated and loaded ${validated.length} Repair Orders.`);
-        } catch (err) {
-          notify('Restore Rejected', 'Backup JSON failed schema validation or contained invalid fields.');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    /* ========================================================================
-       8. INITIALIZATION
-       ======================================================================== */
-    window.addEventListener('DOMContentLoaded', () => {
-      loadOrders();
-      loadWebhookSetting();
-      persistOrders();
-      populateVpicYears();
-      setJobMode('auto', false);
-      renderSymptomChips();
-      renderMenuBoard();
-      renderServiceChecklist();
-      renderDropoffGrid();
-      updateEstimateBox();
-      renderTrackerDetail();
-      updateConsoleGateUi();
-      syncStickyHeaderOffset();
-    });
-
-    window.addEventListener('resize', syncStickyHeaderOffset);
-  </script>
-</body>
-</html>
+// ... existing code ... -->
 ```
