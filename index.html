@@ -99,7 +99,7 @@
       background: linear-gradient(180deg, #171a22 0%, #111319 100%);
       border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 800;
       letter-spacing: 0.07em;
       text-transform: uppercase;
@@ -198,7 +198,7 @@
             THOMPSON'S REPAIR CLINIC
           </div>
           <div class="truncate text-[11px] font-bold tracking-wider uppercase text-amber-400">
-            CHARLES CITY &bull; 1-BAY HOBBY SHOP
+            CHARLES CITY, IA &bull; 1-BAY HOBBY SHOP
           </div>
         </div>
       </div>
@@ -218,6 +218,7 @@
           onclick="setActiveMode('console')"
           class="btn-ghost flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-bold"
         >
+          <span id="console-lock-indicator" aria-hidden="true">&#128274;</span>
           <span>Shop Console</span>
           <span
             id="ro-board-count"
@@ -229,6 +230,9 @@
       </div>
     </div>
   </header>
+
+  <!-- Toast / Status Banner (replaces alert/confirm) -->
+  <div id="global-toast" class="hidden fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-amber-500/60 bg-[#141720] px-4 py-3 text-xs sm:text-sm font-semibold text-gray-100 shadow-2xl"></div>
 
   <!-- ======================================================================
        MAIN APPLICATION CONTAINER
@@ -249,12 +253,12 @@
           Skip the shop prices, keep the quality.
         </p>
         <p class="mt-2 text-sm sm:text-base text-gray-400">
-          Brakes &bull; Suspension &bull; Tune-Ups &bull; Diagnostics &bull; Small Engines &bull; Charles City Area
+          Brakes &bull; Electrical &bull; Maintenance &bull; Diagnostics &bull; Small Engines &bull; Charles City Area
         </p>
       </section>
 
-      <!-- 4 QUICK-SELECT CATEGORY TILES -->
-      <section aria-label="Service Categories" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <!-- 5 QUICK-SELECT CATEGORY TILES -->
+      <section aria-label="Service Categories" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <button type="button" id="tile-brakes" class="category-tile" onclick="selectCategoryTile('brakes')">
           <svg class="h-6 w-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
@@ -292,6 +296,14 @@
           </svg>
           <span>DIAGNOSTICS</span>
         </button>
+
+        <button type="button" id="tile-small-engines" class="category-tile col-span-2 sm:col-span-1" onclick="selectCategoryTile('small-engines')">
+          <svg class="h-6 w-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke-linecap="round" />
+          </svg>
+          <span>SMALL ENGINES</span>
+        </button>
       </section>
 
       <!-- APPOINTMENT CALLOUT CARD -->
@@ -314,7 +326,7 @@
         </div>
 
         <p class="mt-3 text-sm text-gray-300 leading-relaxed">
-          Book a bay or bench slot for honest flat-rate or $80/hr work. Once submitted, you receive an instant Repair Order (#) and 6-digit PIN to check status updates and message the shop.
+          <strong>How booking works:</strong> Submitting this form creates a <strong>Service Request</strong> and initial labor estimate (it is not an instant confirmed bay slot). We review your request, confirm triage/estimate approval with you during shop hours, and lock in your confirmed drop-off appointment.
         </p>
 
         <div class="mt-4">
@@ -332,14 +344,14 @@
       <section id="intake-section" class="brushed-panel p-5 sm:p-7">
         <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#272a30] pb-4">
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Fast Service Request</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Step 1: Fast Service Request</p>
             <h2 class="text-xl sm:text-2xl font-black text-gray-100">Vehicle / Equipment &amp; Contact</h2>
           </div>
-          <p class="text-xs text-gray-400">Only essential details required to get started</p>
+          <p class="text-xs text-gray-400">Name, Phone, Vehicle/Equipment &amp; Service required</p>
         </div>
 
         <form id="intake-form" onsubmit="handleIntakeSubmit(event)" class="mt-5 space-y-5" novalidate>
-          <!-- Fast Intake Core Fields -->
+          <!-- Core Required Fields -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
               <label for="intake-asset" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
@@ -350,7 +362,7 @@
                 id="intake-asset"
                 name="asset"
                 required
-                placeholder='e.g., "2008 GMC Savana 2500 6.0L" or "Massey Ferguson MF-10"'
+                placeholder='e.g., "2008 GMC Savana 2500 6.0L" or "Ariens 28 Snowblower"'
                 class="input-field"
               />
             </div>
@@ -382,43 +394,13 @@
                 class="input-field"
               />
             </div>
-
-            <div>
-              <label for="intake-email" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
-                4. Email Address <span class="text-gray-500 font-normal">(Optional)</span>
-              </label>
-              <input
-                type="email"
-                id="intake-email"
-                name="email"
-                oninput="handleEmailInput()"
-                placeholder="you@example.com"
-                class="input-field"
-              />
-            </div>
-
-            <div>
-              <label for="intake-contact-method" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
-                5. Preferred Contact Method
-              </label>
-              <select
-                id="intake-contact-method"
-                name="contactMethod"
-                onchange="handleContactMethodChange()"
-                class="input-field"
-              >
-                <option value="Phone Call">Phone Call</option>
-                <option value="Text / SMS">Text / SMS</option>
-                <option value="Email">Email</option>
-              </select>
-            </div>
           </div>
 
           <!-- Repair / Service Selection -->
           <div class="rounded-xl border border-[#272a30] bg-[#101217] p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-gray-300">
-                6. Repair or Service Needed
+                4. Repair or Service Needed <span class="text-amber-400">*</span>
               </span>
               <div class="flex flex-wrap items-center gap-2">
                 <button
@@ -442,23 +424,24 @@
 
             <!-- Selected Services Summary Chip Bar -->
             <div id="selected-services-bar" class="flex flex-wrap items-center gap-2 text-xs text-gray-400">
-              <span>No flat-rate services selected yet.</span>
+              <span>Select at least one service or choose "Not sure / Diagnose first".</span>
             </div>
 
-            <!-- Collapsible Repair Checklist (Hidden until services are selected or toggled) -->
+            <!-- Collapsible Repair Checklist -->
             <div id="service-checklist-drawer" class="hidden pt-2 border-t border-[#272a30] space-y-4">
               <div class="flex flex-wrap items-center gap-1.5" id="checklist-category-tabs">
                 <button type="button" data-cat="all" onclick="setChecklistFilter('all')" class="btn-ghost px-2.5 py-1 text-xs font-bold text-amber-300 border-amber-500/50">All</button>
-                <button type="button" data-cat="brakes" onclick="setChecklistFilter('brakes')" class="btn-ghost px-2.5 py-1 text-xs font-bold">Brakes &amp; Suspension</button>
-                <button type="button" data-cat="electrical" onclick="setChecklistFilter('electrical')" class="btn-ghost px-2.5 py-1 text-xs font-bold">Electrical &amp; Ignition</button>
-                <button type="button" data-cat="maintenance" onclick="setChecklistFilter('maintenance')" class="btn-ghost px-2.5 py-1 text-xs font-bold">Maintenance &amp; Small Engine</button>
+                <button type="button" data-cat="brakes" onclick="setChecklistFilter('brakes')" class="btn-ghost px-2.5 py-1 text-xs font-bold">Brakes</button>
+                <button type="button" data-cat="electrical" onclick="setChecklistFilter('electrical')" class="btn-ghost px-2.5 py-1 text-xs font-bold">Electrical</button>
+                <button type="button" data-cat="maintenance" onclick="setChecklistFilter('maintenance')" class="btn-ghost px-2.5 py-1 text-xs font-bold">Maintenance</button>
                 <button type="button" data-cat="diagnostics" onclick="setChecklistFilter('diagnostics')" class="btn-ghost px-2.5 py-1 text-xs font-bold">Diagnostics</button>
+                <button type="button" data-cat="small-engines" onclick="setChecklistFilter('small-engines')" class="btn-ghost px-2.5 py-1 text-xs font-bold">Small Engines</button>
               </div>
               <div id="service-checklist-items" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
             </div>
           </div>
 
-          <!-- Collapsible "More Options (Optional)" Drawer -->
+          <!-- Collapsible "Extra Details (Optional)" Drawer -->
           <div class="rounded-xl border border-[#272a30] bg-[#101217]">
             <button
               type="button"
@@ -467,85 +450,136 @@
               aria-expanded="false"
               class="flex w-full items-center justify-between px-4 py-3 text-left text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-200 hover:text-amber-300"
             >
-              <span>More Options (Optional) &mdash; VIN, Specs in Liters, Parts, $80/hr Labor, Drop-Off</span>
+              <span>Extra Details (Optional) &mdash; Contact Method, VIN/Liters Specs, Parts, Drop-Off &amp; Notes</span>
               <span id="more-options-icon" class="text-amber-400 font-mono text-base">+</span>
             </button>
 
             <div id="more-options-drawer" class="hidden border-t border-[#272a30] p-4 space-y-4">
-              <!-- Optional VIN + Specs in Liters -->
-              <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
-                <div class="sm:col-span-4">
-                  <label for="opt-vin" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    VIN (Optional, 17 chars)
+              <!-- Contact Preference & Optional Email -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="intake-email" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Email Address (Optional)
                   </label>
                   <input
-                    type="text"
-                    id="opt-vin"
-                    maxlength="17"
-                    placeholder="e.g., 1GTGH24K881123456"
-                    class="input-field uppercase"
+                    type="email"
+                    id="intake-email"
+                    name="email"
+                    oninput="handleEmailInput()"
+                    placeholder="you@example.com"
+                    class="input-field"
                   />
                 </div>
-                <div class="sm:col-span-2 flex items-end">
-                  <button
-                    type="button"
-                    id="btn-vin-lookup"
-                    onclick="lookupVinSpecs()"
-                    class="btn-ghost w-full min-h-[44px] px-3 py-2 text-xs font-bold text-amber-300"
-                  >
-                    Lookup VIN Specs
-                  </button>
-                </div>
 
                 <div>
-                  <label for="opt-year" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Year
+                  <label for="intake-contact-method" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Preferred Contact Method
                   </label>
-                  <input type="text" id="opt-year" placeholder="2008" class="input-field tabular-nums" />
-                </div>
-                <div>
-                  <label for="opt-make" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Make
-                  </label>
-                  <input type="text" id="opt-make" placeholder="GMC" class="input-field" />
-                </div>
-                <div>
-                  <label for="opt-model" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Model
-                  </label>
-                  <input type="text" id="opt-model" placeholder="Savana 2500" class="input-field" />
-                </div>
-                <div>
-                  <label for="opt-trim" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Trim
-                  </label>
-                  <input type="text" id="opt-trim" placeholder="Work Van" class="input-field" />
-                </div>
-                <div class="sm:col-span-2">
-                  <label for="opt-engine" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Engine (Liters, e.g., 6.0L, 5.8L, 3.8L, 2.4L)
-                  </label>
-                  <input type="text" id="opt-engine" placeholder="6.0L" class="input-field tabular-nums" />
+                  <select
+                    id="intake-contact-method"
+                    name="contactMethod"
+                    onchange="handleContactMethodChange()"
+                    class="input-field"
+                  >
+                    <option value="Text / SMS">Text / SMS</option>
+                    <option value="Phone Call">Phone Call</option>
+                    <option value="Email">Email</option>
+                  </select>
                 </div>
               </div>
-              <p id="vin-status-msg" class="text-xs text-gray-400"></p>
 
-              <!-- Parts Preference, $80/hr Labor Stepper, Drop-Off Window -->
+              <!-- Optional VIN + Cascading Vehicle Specs (Engine strictly in Liters) -->
+              <div class="pt-2 border-t border-[#272a30] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-amber-400">
+                    Vehicle Decoder &amp; Specs (All Displacements in Liters)
+                  </span>
+                  <span id="vin-status-msg" class="text-xs text-gray-400"></span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+                  <div class="sm:col-span-4">
+                    <label for="opt-vin" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
+                      17-Character VIN (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      id="opt-vin"
+                      maxlength="17"
+                      placeholder="e.g., 1GTGH24K881123456"
+                      class="input-field uppercase font-mono"
+                    />
+                  </div>
+                  <div class="sm:col-span-2 flex items-end">
+                    <button
+                      type="button"
+                      id="btn-vin-lookup"
+                      onclick="lookupVinSpecs()"
+                      class="btn-ghost w-full min-h-[44px] px-3 py-2 text-xs font-bold text-amber-300"
+                    >
+                      Decode VIN (NHTSA)
+                    </button>
+                  </div>
+
+                  <div>
+                    <label for="opt-year" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
+                      Year
+                    </label>
+                    <select id="opt-year" onchange="handleVehicleYearChange()" class="input-field tabular-nums">
+                      <option value="">Year...</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="opt-make" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
+                      Make
+                    </label>
+                    <select id="opt-make" onchange="handleVehicleMakeChange()" class="input-field">
+                      <option value="">Make...</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="opt-model" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
+                      Model
+                    </label>
+                    <select id="opt-model" onchange="handleVehicleModelChange()" class="input-field">
+                      <option value="">Model...</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="opt-trim" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
+                      Trim
+                    </label>
+                    <select id="opt-trim" onchange="syncVehicleSelectorsToAsset()" class="input-field">
+                      <option value="">Trim...</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="opt-engine" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
+                      Engine Displacement (L)
+                    </label>
+                    <select id="opt-engine" onchange="syncVehicleSelectorsToAsset()" class="input-field tabular-nums">
+                      <option value="">Select Engine (L)...</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Parts Preference, $80/hr Labor Stepper, Drop-Off Preference -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#272a30]">
                 <div>
                   <label for="opt-parts" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
                     Parts Preference
                   </label>
                   <select id="opt-parts" class="input-field">
-                    <option value="Customer-supplied parts welcome">Customer-supplied parts welcome</option>
-                    <option value="Shop looks up / quotes parts">Shop looks up / quotes parts</option>
-                    <option value="Not sure yet">Not sure yet</option>
+                    <option value="Customer-Supplied">Customer-supplied parts</option>
+                    <option value="Shop Quote Requested">Shop looks up &amp; quotes parts</option>
+                    <option value="Decide After Triage">Decide after triage</option>
                   </select>
                 </div>
 
                 <div>
                   <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Custom / Unlisted Labor ($80/hr)
+                    Unlisted / Extra Labor ($80/hr)
                   </label>
                   <div class="flex items-center gap-2">
                     <button
@@ -556,7 +590,7 @@
                     >
                       &minus;
                     </button>
-                    <div id="custom-hours-display" class="input-field flex items-center justify-center font-bold tabular-nums">
+                    <div id="custom-hours-display" class="input-field flex items-center justify-center font-bold tabular-nums text-xs sm:text-sm">
                       0.0 hrs ($0)
                     </div>
                     <button
@@ -572,11 +606,11 @@
 
                 <div>
                   <label for="opt-dropoff" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Drop-Off Window
+                    Preferred Drop-Off Window
                   </label>
                   <select id="opt-dropoff" class="input-field">
-                    <option value="Mon–Fri Evening (4:00 PM – 7:30 PM)">Mon–Fri Evening (4:00 PM – 7:30 PM)</option>
-                    <option value="Mon–Fri Night (7:30 PM – 10:00 PM)">Mon–Fri Night (7:30 PM – 10:00 PM)</option>
+                    <option value="Mon–Fri Evening (4:00 PM – 7:30 PM)">Mon&ndash;Fri Evening (4:00 PM &ndash; 7:30 PM)</option>
+                    <option value="Mon–Fri Night (7:30 PM – 10:00 PM)">Mon&ndash;Fri Night (7:30 PM &ndash; 10:00 PM)</option>
                     <option value="Saturday After 4:00 PM">Saturday After 4:00 PM</option>
                     <option value="Sunday (Upon Request)">Sunday (Upon Request)</option>
                   </select>
@@ -591,25 +625,25 @@
                 <textarea
                   id="opt-notes"
                   rows="2"
-                  placeholder="Any noises, warning lights, recent parts replaced, or helpful notes..."
+                  placeholder="Describe noises, warning lights, dash codes, or recent work..."
                   class="input-field"
                 ></textarea>
               </div>
             </div>
           </div>
 
-          <!-- Live Estimate Box -->
+          <!-- Live Initial Estimate Box -->
           <div class="rounded-xl border border-amber-500/40 bg-[#141310] p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Live Labor Estimate</div>
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Initial Labor Estimate (Subject to Triage &amp; Approval)</div>
                 <p id="estimate-breakdown" class="mt-1 text-xs text-gray-300">
-                  Select services or add $80/hr custom labor to see an estimate.
+                  Select services or choose "Not sure / Diagnose first" to generate an initial estimate.
                 </p>
               </div>
               <div class="text-right">
                 <div id="estimate-total" class="text-2xl sm:text-3xl font-black text-amber-400 tabular-nums">$0</div>
-                <div class="text-[11px] text-gray-400">Labor estimate (parts separate unless noted)</div>
+                <div class="text-[11px] text-gray-400">Parts quoted separately unless noted</div>
               </div>
             </div>
           </div>
@@ -619,53 +653,68 @@
 
           <!-- Submit Button -->
           <button type="submit" class="btn-amber w-full py-3.5 px-6 text-sm sm:text-base uppercase tracking-wider">
-            Submit Repair Request
+            Submit Service Request
           </button>
         </form>
 
         <!-- Confirmation Card Shown After Submission -->
-        <div id="intake-confirmation" class="hidden mt-6 rounded-xl border border-emerald-500/50 bg-emerald-950/25 p-5 space-y-3">
+        <div id="intake-confirmation" class="hidden mt-6 rounded-xl border border-emerald-500/50 bg-emerald-950/25 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-black uppercase tracking-wider text-emerald-400">
-              Repair Order Created
-            </span>
-            <button
-              type="button"
-              onclick="jumpToSubmittedOrderInTracker()"
-              class="btn-ghost px-3 py-1.5 text-xs font-bold text-amber-300"
-            >
-              Open in RO Tracker &rarr;
-            </button>
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-emerald-400">
+                Service Request Logged (Stage: Requested)
+              </span>
+              <p class="text-xs text-gray-300 mt-0.5">
+                Save your Repair Order # and 4-digit PIN below. We will review your request during shop hours (Mon&ndash;Fri 4&ndash;10 PM, Sat after 4 PM, Sun upon request) and follow up via your preferred contact method to confirm triage, estimate approval, and your drop-off appointment.
+              </p>
+            </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="rounded-lg border border-[#272a30] bg-[#0e1015] p-3">
               <div class="text-[11px] uppercase tracking-wider text-gray-400">Repair Order #</div>
               <div id="conf-ro-number" class="mt-0.5 text-lg font-black text-amber-400 tabular-nums"></div>
             </div>
             <div class="rounded-lg border border-[#272a30] bg-[#0e1015] p-3">
-              <div class="text-[11px] uppercase tracking-wider text-gray-400">6-Digit PIN</div>
+              <div class="text-[11px] uppercase tracking-wider text-gray-400">4-Digit PIN</div>
               <div id="conf-pin" class="mt-0.5 text-lg font-black text-gray-100 tracking-widest tabular-nums"></div>
             </div>
             <div class="rounded-lg border border-[#272a30] bg-[#0e1015] p-3">
-              <div class="text-[11px] uppercase tracking-wider text-gray-400">Estimated Labor</div>
+              <div class="text-[11px] uppercase tracking-wider text-gray-400">Initial Labor Estimate</div>
               <div id="conf-estimate" class="mt-0.5 text-lg font-black text-emerald-300 tabular-nums"></div>
             </div>
           </div>
-          <p id="conf-summary" class="text-xs sm:text-sm text-gray-300"></p>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              onclick="copySubmittedCredentials()"
+              class="btn-ghost px-3.5 py-2 text-xs font-bold text-gray-200"
+            >
+              Copy RO# &amp; PIN
+            </button>
+            <button
+              type="button"
+              onclick="openSubmittedOrderInTracker()"
+              class="btn-amber px-4 py-2 text-xs uppercase tracking-wider"
+            >
+              Open in Tracker &rarr;
+            </button>
+          </div>
         </div>
       </section>
 
       <!-- CUSTOMER RO TRACKER SECTION -->
       <section id="tracker-section" class="brushed-panel p-5 sm:p-7 space-y-5">
         <div class="border-b border-[#272a30] pb-4">
-          <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Customer Status Lookup</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Customer Status &amp; Messages</p>
           <h2 class="text-xl sm:text-2xl font-black text-gray-100">Track Your Repair Order</h2>
           <p class="mt-1 text-xs sm:text-sm text-gray-400">
-            Enter your Repair Order # and 6-digit PIN to view status, estimate, and message the shop.
+            Enter your Repair Order # and 4-digit PIN to view lifecycle stage, confirmed appointment window, itemized estimate/invoice, parts status, and send a message to the shop.
           </p>
         </div>
 
-        <form onsubmit="handleTrackerLookup(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <form onsubmit="lookupRepairOrder(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label for="tracker-ro" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
               Repair Order #
@@ -673,20 +722,20 @@
             <input
               type="text"
               id="tracker-ro"
-              placeholder="e.g., RO-1042"
+              placeholder="e.g., RO-1043"
               class="input-field uppercase tabular-nums"
             />
           </div>
           <div>
             <label for="tracker-pin" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-              6-Digit PIN
+              4-Digit PIN
             </label>
             <input
               type="text"
               id="tracker-pin"
-              maxlength="6"
+              maxlength="4"
               inputmode="numeric"
-              placeholder="123456"
+              placeholder="4829"
               class="input-field tabular-nums"
             />
           </div>
@@ -704,13 +753,54 @@
     </div>
 
     <!-- ====================================================================
-         SHOP RO BOARD VIEW
+         SHOP CONSOLE VIEW (SHA-256 PIN LOCKED + ORDERS + FINANCE)
          ==================================================================== -->
     <div id="view-console" class="hidden space-y-5">
-      <section class="brushed-panel p-5 sm:p-7 space-y-6">
+
+      <!-- SHA-256 CONSOLE UNLOCK GATE -->
+      <section id="console-lock-screen" class="brushed-panel mx-auto max-w-md p-6 sm:p-8 space-y-5">
+        <div class="text-center space-y-2">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-amber-500/50 bg-amber-500/10 text-xl">
+            &#128274;
+          </div>
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Admin Access</p>
+          <h2 class="text-xl font-black text-gray-100">Unlock Shop Console</h2>
+          <p class="text-xs text-gray-400">
+            Session-authenticated via SHA-256 hash. Default demo PIN: <strong class="text-amber-300 font-mono">0189</strong> (you can change the PIN once unlocked).
+          </p>
+        </div>
+
+        <form onsubmit="handleConsoleUnlock(event)" class="space-y-4">
+          <div>
+            <label for="console-pin-input" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+              Shop Admin PIN
+            </label>
+            <input
+              type="password"
+              id="console-pin-input"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="Enter PIN (default: 0189)"
+              class="input-field text-center text-lg tracking-widest font-mono"
+            />
+          </div>
+          <div id="console-unlock-error" class="hidden rounded-lg border border-rose-500/50 bg-rose-950/35 p-2.5 text-xs text-rose-200"></div>
+          <div class="flex items-center gap-2">
+            <button type="submit" class="btn-amber flex-1 py-3 px-4 text-xs sm:text-sm uppercase tracking-wider">
+              Unlock Console
+            </button>
+            <button type="button" onclick="setActiveMode('customer')" class="btn-ghost py-3 px-4 text-xs font-bold">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- UNLOCKED SHOP CONSOLE WORKSPACE -->
+      <section id="console-unlocked-workspace" class="hidden brushed-panel p-5 sm:p-7 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#272a30] pb-4">
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-amber-400">1-Bay Shop Management</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-400">1-Bay Shop Administration</p>
             <h2 class="text-xl sm:text-2xl font-black text-gray-100">Shop Console &amp; All-in-One Finance</h2>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -730,128 +820,199 @@
             >
               All-in-One Finance
             </button>
-            <button type="button" onclick="setActiveMode('customer')" class="btn-ghost px-3 py-2 text-xs font-bold">
-              &larr; Intake &amp; Tracker
+            <button
+              type="button"
+              onclick="togglePinSettingsDrawer()"
+              class="btn-ghost px-3 py-2 text-xs font-bold text-gray-300"
+            >
+              Admin PIN / Backup
+            </button>
+            <button
+              type="button"
+              onclick="lockShopConsole()"
+              class="btn-ghost px-3 py-2 text-xs font-bold text-rose-300"
+            >
+              Lock Console
             </button>
           </div>
         </div>
 
-        <!-- TAB 1: REPAIR ORDERS BOARD -->
+        <!-- COLLAPSIBLE ADMIN PIN & FULL-SHOP JSON BACKUP DRAWER -->
+        <div id="admin-settings-drawer" class="hidden rounded-xl border border-[#272a30] bg-[#101218] p-4 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <form onsubmit="handleUpdateAdminPin(event)" class="space-y-2">
+              <div class="text-xs font-black uppercase tracking-wider text-amber-400">Change Console Admin PIN</div>
+              <div class="flex gap-2">
+                <input
+                  type="password"
+                  id="new-admin-pin"
+                  minlength="4"
+                  maxlength="12"
+                  placeholder="New PIN (4+ chars)"
+                  class="input-field min-h-[38px] text-xs font-mono"
+                />
+                <button type="submit" class="btn-amber px-4 py-2 text-xs uppercase whitespace-nowrap">
+                  Update PIN
+                </button>
+              </div>
+              <p class="text-[11px] text-gray-400">Stored as a SHA-256 digest in browser storage.</p>
+            </form>
+
+            <div class="space-y-2">
+              <div class="text-xs font-black uppercase tracking-wider text-amber-400">Full Shop JSON Backup &amp; Restore</div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="exportFullShopBackup()" class="btn-ghost px-3 py-2 text-xs font-bold text-emerald-300">
+                  Export Full Backup (.json)
+                </button>
+                <button type="button" onclick="triggerFullBackupImport()" class="btn-ghost px-3 py-2 text-xs font-bold text-amber-300">
+                  Restore Backup (.json)
+                </button>
+                <input
+                  type="file"
+                  id="full-backup-file-input"
+                  accept=".json,application/json"
+                  onchange="handleFullBackupFile(event)"
+                  class="hidden"
+                />
+              </div>
+              <p class="text-[11px] text-gray-400">Includes all Repair Orders, Invoice Items, Messages, and Finance Ledger rows.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 1: SHARED REPAIR ORDERS LIFECYCLE BOARD -->
         <div id="console-tab-orders" class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs text-gray-400">Manage active repair orders, statuses, and customer messages.</p>
-            <button type="button" onclick="seedSampleOrderIfEmpty()" class="btn-ghost px-3 py-2 text-xs font-bold">
-              + Add Sample RO
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-1 flex-wrap items-center gap-2 min-w-[240px]">
+              <input
+                type="text"
+                id="orders-search-input"
+                oninput="renderConsoleOrders()"
+                placeholder="Search RO#, customer, phone, or vehicle..."
+                class="input-field max-w-xs min-h-[38px] text-xs"
+              />
+              <select
+                id="orders-stage-filter"
+                onchange="renderConsoleOrders()"
+                class="input-field w-auto min-h-[38px] text-xs"
+              >
+                <option value="all">All Lifecycle Stages</option>
+                <option value="Requested">Requested</option>
+                <option value="Triage / Diag">Triage / Diag</option>
+                <option value="Estimate Sent">Estimate Sent</option>
+                <option value="Approved & Scheduled">Approved &amp; Scheduled</option>
+                <option value="In Bay / Work Started">In Bay / Work Started</option>
+                <option value="Ready for Pickup">Ready for Pickup</option>
+                <option value="Paid & Closed">Paid &amp; Closed</option>
+              </select>
+            </div>
+
+            <button type="button" onclick="loadSampleOrders()" class="btn-ghost px-3.5 py-2 text-xs font-bold text-amber-300">
+              + Load Sample Orders
             </button>
           </div>
+
           <div id="console-orders-list" class="space-y-4"></div>
         </div>
 
-        <!-- TAB 2: ALL-IN-ONE FINANCE -->
+        <!-- TAB 2: ALL-IN-ONE PAYMENT-BASED FINANCE -->
         <div id="console-tab-finance" class="hidden space-y-6">
+          <!-- Reporting Period & Tax Reserve Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#272a30] bg-[#101218] p-4">
+            <div class="flex flex-wrap items-center gap-1.5" id="finance-period-buttons">
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-400 mr-1">Period:</span>
+              <button type="button" data-period="this_month" onclick="setFinancePeriod('this_month')" class="btn-ghost px-2.5 py-1.5 text-xs font-bold">This Month</button>
+              <button type="button" data-period="last_30" onclick="setFinancePeriod('last_30')" class="btn-ghost px-2.5 py-1.5 text-xs font-bold">Last 30 Days</button>
+              <button type="button" data-period="this_quarter" onclick="setFinancePeriod('this_quarter')" class="btn-ghost px-2.5 py-1.5 text-xs font-bold">This Quarter</button>
+              <button type="button" data-period="ytd" onclick="setFinancePeriod('ytd')" class="btn-ghost px-2.5 py-1.5 text-xs font-bold">Year to Date</button>
+              <button type="button" data-period="all_time" onclick="setFinancePeriod('all_time')" class="btn-ghost px-2.5 py-1.5 text-xs font-bold text-amber-300 border-amber-500/50">All Time</button>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs font-bold text-gray-300">
+              <span>Tax Reserve Rate (%):</span>
+              <input
+                type="number"
+                id="finance-reserve-rate"
+                min="0"
+                max="75"
+                step="0.5"
+                value="25.0"
+                oninput="handleReserveRateChange(event)"
+                class="input-field w-24 min-h-[36px] py-1 px-2 text-xs font-bold text-amber-300 tabular-nums"
+              />
+            </label>
+          </div>
+
           <!-- 1. KPI Summary Cards -->
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">
-                1. Cash Flow, Tax &amp; Take-Home Summary
+                1. Actual Payments, Expenses &amp; Cash Flow (<span id="finance-period-label">All Time</span>)
               </h3>
-              <label class="flex items-center gap-2 text-xs font-bold text-gray-300">
-                <span>Tax Reserve Rate (%):</span>
-                <input
-                  type="number"
-                  id="finance-reserve-rate"
-                  min="0"
-                  max="75"
-                  step="0.5"
-                  value="25.0"
-                  oninput="handleReserveRateChange(event)"
-                  class="input-field w-24 min-h-[36px] py-1 px-2 text-xs font-bold text-amber-300 tabular-nums"
-                />
-              </label>
+              <span class="text-[11px] text-gray-400">Only recorded PAID payments count as Gross Payments Collected</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Gross Money In</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Gross Payments Collected</div>
                 <div id="kpi-gross-in" class="mt-1 text-xl font-black text-emerald-400 tabular-nums">$0.00</div>
-                <div class="mt-0.5 text-[11px] text-gray-500">Customer payments &amp; RO collections</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">Actual received payments only</div>
               </div>
 
               <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Direct Supplies Out</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Direct Parts &amp; Supplies Out</div>
                 <div id="kpi-supplies-out" class="mt-1 text-xl font-black text-gray-100 tabular-nums">$0.00</div>
-                <div class="mt-0.5 text-[11px] text-gray-500">Customer-billed parts &amp; materials</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">Job parts &amp; direct materials</div>
               </div>
 
               <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Shop Expenses Out</div>
                 <div id="kpi-expenses-out" class="mt-1 text-xl font-black text-gray-100 tabular-nums">$0.00</div>
-                <div class="mt-0.5 text-[11px] text-gray-500">Consumables &amp; shop bills (Water: $0.00)</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">Consumables/overhead (Water: $0.00)</div>
               </div>
 
               <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Net Before Tax</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Net Operating Cash Flow (Before Tax)</div>
                 <div id="kpi-net-before-tax" class="mt-1 text-xl font-black text-amber-300 tabular-nums">$0.00</div>
-                <div class="mt-0.5 text-[11px] text-gray-500">Money In minus Supplies &amp; Shop Expenses</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">Payments &minus; Supplies &minus; Shop Expenses</div>
               </div>
 
               <div class="rounded-xl border border-amber-500/40 bg-[#141310] p-4">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Tax Set-Aside</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Estimated Tax Reserve</div>
                 <div id="kpi-tax-set-aside" class="mt-1 text-xl font-black text-amber-400 tabular-nums">$0.00</div>
-                <div id="kpi-reserve-label" class="mt-0.5 text-[11px] text-gray-400 tabular-nums">25.0% of positive net profit</div>
+                <div id="kpi-reserve-label" class="mt-0.5 text-[11px] text-gray-400 tabular-nums">25.0% of positive net operating cash flow</div>
               </div>
 
               <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Est. Self-Employment Tax</div>
                 <div id="kpi-est-se-tax" class="mt-1 text-xl font-black text-rose-300 tabular-nums">$0.00</div>
-                <div class="mt-0.5 text-[11px] text-gray-500">92.35% &times; 15.3% on positive net profit</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">14.13% effective (92.35% &times; 15.3%)</div>
               </div>
 
               <div class="rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-4">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">True Take-Home Pay</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Net After Tax Reserve (Est. Available)</div>
                 <div id="kpi-true-take-home" class="mt-1 text-xl font-black text-emerald-300 tabular-nums">$0.00</div>
-                <div class="mt-0.5 text-[11px] text-gray-400">Net Before Tax minus Tax Set-Aside</div>
+                <div class="mt-0.5 text-[11px] text-gray-400">Estimate after chosen reserve (not final tax return)</div>
               </div>
 
               <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Owner Draws</div>
-                <div id="kpi-owner-draws" class="mt-1 text-xl font-black text-sky-300 tabular-nums">$0.00</div>
-                <div class="mt-0.5 text-[11px] text-gray-500">Personal transfers (tracked apart from expenses)</div>
-              </div>
-
-              <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Cash on Hand After Draws</div>
-                <div id="kpi-cash-after-draws" class="mt-1 text-xl font-black text-gray-100 tabular-nums">$0.00</div>
-                <div class="mt-0.5 text-[11px] text-gray-500">(Money In &minus; Supplies &minus; Expenses) &minus; Draws</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Owner Draws Taken &amp; Cash Left</div>
+                <div id="kpi-owner-draws" class="mt-1 text-lg font-black text-sky-300 tabular-nums">$0.00 Draws</div>
+                <div id="kpi-cash-after-draws" class="mt-0.5 text-[11px] text-gray-300 tabular-nums">Remaining Shop Cash: $0.00</div>
               </div>
             </div>
           </div>
 
-          <!-- 2. Quick Ledger Entry Form & RO Quick-Sync -->
+          <!-- 2. Manual Ledger Entry Form -->
           <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#272a30] pb-3">
               <div>
                 <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">
-                  2. Quick Ledger Entry &amp; RO Sync
+                  2. Record Manual Payment, Supply Cost, Expense, or Owner Draw
                 </h3>
                 <p class="text-xs text-gray-400 mt-0.5">
-                  Owner Draws are logged separately from Shop Expenses. Garage has no running water ($0.00 water).
+                  To record payment on an active Repair Order, use <strong>Record Payment</strong> directly inside that Repair Order card so it updates both the RO balance and this ledger without duplicates.
                 </p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <select
-                  id="finance-ro-sync-select"
-                  class="input-field w-auto min-w-[210px] min-h-[38px] text-xs"
-                >
-                  <option value="">Select Repair Order to Sync...</option>
-                </select>
-                <button
-                  type="button"
-                  onclick="syncSelectedOrderToLedger()"
-                  class="btn-ghost px-3 py-2 text-xs font-bold text-amber-300"
-                >
-                  + Sync RO Money In
-                </button>
               </div>
             </div>
 
@@ -866,20 +1027,20 @@
 
                 <div>
                   <label for="fin-ro-ref" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    RO / Ref #
+                    RO / Receipt Ref #
                   </label>
-                  <input type="text" id="fin-ro-ref" placeholder="RO-1001 or RCPT-12" class="input-field" />
+                  <input type="text" id="fin-ro-ref" placeholder="e.g., RCPT-402 or RO-1041" class="input-field" />
                 </div>
 
                 <div>
                   <label for="fin-type" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Entry Bucket
+                    Ledger Category
                   </label>
                   <select id="fin-type" onchange="handleFinanceBucketChange()" class="input-field">
-                    <option value="money_in">Money In (Customer RO)</option>
-                    <option value="supplies_out">Direct Supplies Out (Billed Parts)</option>
-                    <option value="expenses_out">Shop Expenses Out (Consumables/Shop)</option>
-                    <option value="owner_draw">Owner Draw (Personal Transfer)</option>
+                    <option value="money_in">Payment Collected (PAID)</option>
+                    <option value="supplies_out">Direct Parts &amp; Supplies Out</option>
+                    <option value="expenses_out">Shop Expenses Out</option>
+                    <option value="owner_draw">Owner Draw Taken</option>
                   </select>
                 </div>
 
@@ -900,22 +1061,28 @@
 
                 <div>
                   <label for="fin-method" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Payment / Method
+                    Payment Method
                   </label>
-                  <input type="text" id="fin-method" placeholder="Cash, Card, Transfer" class="input-field" />
+                  <select id="fin-method" class="input-field">
+                    <option value="Cash">Cash</option>
+                    <option value="Card">Card</option>
+                    <option value="Venmo / Zelle">Venmo / Zelle</option>
+                    <option value="Check">Check</option>
+                    <option value="Shop Card / Receipt">Shop Card / Receipt</option>
+                  </select>
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="sm:col-span-2">
                   <label for="fin-desc" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Description / Vehicle or Equipment
+                    Description / Vehicle or Vendor
                   </label>
                   <input
                     type="text"
                     id="fin-desc"
                     required
-                    placeholder="e.g., 2008 Savana 6.0L brake job or brake cleaner & gloves"
+                    placeholder="e.g., Brake cleaner, shop towels & nitrile gloves (O'Reilly)"
                     class="input-field"
                   />
                 </div>
@@ -943,21 +1110,18 @@
             <div id="finance-feedback" class="hidden rounded-lg border p-3 text-xs font-medium"></div>
           </div>
 
-          <!-- 3. Tax & Shop Bucket Planner -->
+          <!-- 3. Tax & Garage Cost Reference -->
           <div class="rounded-xl border border-amber-500/40 bg-[#141310] p-4 sm:p-5 space-y-3">
             <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">
-              3. Tax &amp; Shop Bucket Planner
+              3. Schedule C &amp; Garage Cost Reference (<span id="tax-planner-period-name">All Time</span>)
             </h3>
             <div id="tax-planner-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
             <p class="text-xs text-gray-300 leading-relaxed">
-              <strong>Threshold &amp; State Notes:</strong> Self-employment tax generally kicks in at <strong>$400 or more</strong> in annual net self-employment earnings. Iowa's individual income tax flat reference rate is <strong>3.8%</strong>, and your detached garage has <strong>no running water ($0.00 water expense)</strong>.
-            </p>
-            <p class="text-[11px] text-amber-200/85">
-              Planning Note: Tax figures and percentages shown here are rough planning estimates only—confirm exact filing rules, deductions, sales tax, and quarterly estimates with a qualified tax preparer or CPA.
+              <strong>Shop Accounting Notes:</strong> Federal self-employment tax generally applies once annual net self-employment earnings reach <strong>$400 or more</strong>. Iowa's flat individual income tax reference rate is <strong>3.8%</strong>. Because your detached garage has <strong>no running water ($0.00 water utility)</strong>, only actual documented shop costs are tracked. Always confirm tax filing, sales tax, and quarterly payment obligations with a CPA or tax preparer.
             </p>
           </div>
 
-          <!-- 4. Filterable Ledger Table + CSV Export / Import -->
+          <!-- 4. Filterable Ledger Table + CSV Export -->
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5" id="ledger-filter-buttons">
@@ -965,10 +1129,10 @@
                   All
                 </button>
                 <button type="button" data-filter="money_in" onclick="setLedgerFilter('money_in')" class="btn-ghost px-3 py-1.5 text-xs font-bold">
-                  Money In
+                  Payments Collected
                 </button>
                 <button type="button" data-filter="supplies_out" onclick="setLedgerFilter('supplies_out')" class="btn-ghost px-3 py-1.5 text-xs font-bold">
-                  Supplies Out
+                  Parts &amp; Supplies Out
                 </button>
                 <button type="button" data-filter="expenses_out" onclick="setLedgerFilter('expenses_out')" class="btn-ghost px-3 py-1.5 text-xs font-bold">
                   Shop Expenses
@@ -980,18 +1144,8 @@
 
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="exportLedgerCsv()" class="btn-ghost px-3 py-1.5 text-xs font-bold text-emerald-300">
-                  Export CSV
+                  Export Finance CSV
                 </button>
-                <button type="button" onclick="triggerLedgerCsvImport()" class="btn-ghost px-3 py-1.5 text-xs font-bold text-amber-300">
-                  Import CSV
-                </button>
-                <input
-                  type="file"
-                  id="finance-csv-file-input"
-                  accept=".csv,text/csv"
-                  onchange="handleLedgerCsvFile(event)"
-                  class="hidden"
-                />
               </div>
             </div>
 
@@ -1001,7 +1155,7 @@
                   <tr class="border-b border-[#272a30] bg-[#151821] text-[11px] font-bold uppercase tracking-wider text-gray-400">
                     <th class="py-3 px-3">Date</th>
                     <th class="py-3 px-3">RO / Ref</th>
-                    <th class="py-3 px-3">Bucket</th>
+                    <th class="py-3 px-3">Category</th>
                     <th class="py-3 px-3">Description</th>
                     <th class="py-3 px-3">Method</th>
                     <th class="py-3 px-3 text-right">Amount</th>
@@ -1022,23 +1176,41 @@
   </footer>
 
   <!-- ======================================================================
-       APPLICATION LOGIC (STRICTLY VALID, SELF-CONTAINED, SAFE DOM)
+       COMPLETE END-TO-END APPLICATION LOGIC
        ====================================================================== -->
   <script>
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "thompsons_repair_clinic_orders_v1";
-      const LEDGER_STORAGE_KEY = "thompsons_repair_clinic_finance_ledger_v1";
-      const RESERVE_RATE_STORAGE_KEY = "thompsons_repair_clinic_tax_reserve_rate_v1";
+      /* --------------------------------------------------------------------
+         1. CONSTANTS, STORAGE KEYS & SERVICE MENU
+         -------------------------------------------------------------------- */
+      const STORAGE_KEYS = {
+        ORDERS: "trc_orders_v2",
+        LEDGER: "trc_finance_ledger_v2",
+        RESERVE_RATE: "trc_tax_reserve_rate_v2",
+        ADMIN_PIN_HASH: "trc_admin_pin_hash_v2"
+      };
+      const SESSION_UNLOCK_KEY = "trc_console_unlocked_v2";
+      const DEFAULT_PIN = "0189";
+      const LEGACY_DEMO_HASH = "888b19a43b151683c87895f6211d9f8640f97bdc8ef32f03dbe057c8f5e56d32";
       const HOURLY_RATE = 80;
-      const RO_STATUSES = [
-        "Pending Review",
-        "Scheduled",
-        "In Bay / Working",
-        "Waiting on Parts",
+
+      const LIFECYCLE_STAGES = [
+        "Requested",
+        "Triage / Diag",
+        "Estimate Sent",
+        "Approved & Scheduled",
+        "In Bay / Work Started",
         "Ready for Pickup",
-        "Completed"
+        "Paid & Closed"
+      ];
+
+      const PARTS_STATUSES = [
+        "Customer-Supplied",
+        "Waiting on Customer Parts",
+        "Shop Ordered",
+        "On Hand"
       ];
 
       const SERVICES = [
@@ -1049,7 +1221,7 @@
           price: 120,
           unitLabel: "axle",
           maxQty: 2,
-          detail: "Pad swap, slide-pin clean & lube, hardware check"
+          detail: "Pad swap, slide-pin clean & lube, hardware inspection"
         },
         {
           id: "rotors-pads-axle",
@@ -1058,16 +1230,16 @@
           price: 210,
           unitLabel: "axle",
           maxQty: 2,
-          detail: "Rotors, pads, hub clean, torque check"
+          detail: "Rotors, pads, hub clean & torque verification"
         },
         {
           id: "strut-shock-corner",
-          name: "Strut / Shock Replacement (Per Corner)",
+          name: "Strut / Shock Assembly (Per Corner)",
           category: "brakes",
           price: 115,
           unitLabel: "corner",
           maxQty: 4,
-          detail: "Single strut or shock assembly replacement"
+          detail: "Single quick-strut or shock assembly replacement"
         },
         {
           id: "battery-charging-test",
@@ -1076,7 +1248,7 @@
           price: 60,
           unitLabel: "vehicle",
           maxQty: 1,
-          detail: "Load & charging system test with terminal clean"
+          detail: "Load & charging system test with terminal cleaning"
         },
         {
           id: "alternator-starter-swap",
@@ -1085,25 +1257,16 @@
           price: 145,
           unitLabel: "unit",
           maxQty: 2,
-          detail: "Remove/install unit and verify charging/crank"
+          detail: "Remove/install unit and verify crank/charging output"
         },
         {
           id: "oil-filter-service",
-          name: "Oil & Filter Change + Fluid Top-Off",
+          name: "Oil & Filter Change + Fluid Check",
           category: "maintenance",
           price: 65,
           unitLabel: "unit",
           maxQty: 4,
-          detail: "Engine oil, filter, tire pressure & fluid check"
-        },
-        {
-          id: "small-engine-tuneup",
-          name: "Small Engine Carb / Tune-Up Service",
-          category: "maintenance",
-          price: 95,
-          unitLabel: "engine",
-          maxQty: 4,
-          detail: "Spark plug, air/fuel filter check, carb clean & run test"
+          detail: "Engine oil, filter, tire pressure & fluid top-off"
         },
         {
           id: "obd2-diag",
@@ -1112,86 +1275,134 @@
           price: 80,
           unitLabel: "session",
           maxQty: 2,
-          detail: "Scan codes, live data review & repair plan"
+          detail: "OBD-II scan, live sensor data & written repair plan"
+        },
+        {
+          id: "small-engine-tuneup",
+          name: "Small Engine Carb & Tune-Up Service",
+          category: "small-engines",
+          price: 95,
+          unitLabel: "engine",
+          maxQty: 4,
+          detail: "Spark plug, air/fuel filter check, carb clean & run test"
+        },
+        {
+          id: "small-engine-no-start",
+          name: "Small Engine No-Start / Blade & Belt Service",
+          category: "small-engines",
+          price: 85,
+          unitLabel: "engine",
+          maxQty: 4,
+          detail: "Ignition/fuel triage, belt or blade service & safety check"
         }
       ];
 
-      // Safe in-memory fallback when localStorage is unavailable or blocked
-      let memoryOrders = [];
-      let memoryLedger = [];
-      let memoryReserveRate = 25.0;
-      let storageAvailable = true;
+      // Vehicle catalog with displacements strictly in Liters (L)
+      const VEHICLE_CATALOG = {
+        Chevrolet: {
+          "Silverado 1500": { trims: ["WT", "LS", "LT", "LTZ"], engines: ["4.3L", "4.8L", "5.3L", "6.0L", "6.2L"] },
+          "Equinox": { trims: ["LS", "LT", "Premier"], engines: ["1.5L", "2.0L", "2.4L", "3.6L"] },
+          "Impala": { trims: ["LS", "LT", "LTZ"], engines: ["2.5L", "3.5L", "3.6L", "3.8L"] }
+        },
+        GMC: {
+          "Savana 2500": { trims: ["Work Van", "LS", "LT"], engines: ["4.3L", "4.8L", "5.3L", "6.0L"] },
+          "Sierra 1500": { trims: ["Base", "SLE", "SLT", "Denali"], engines: ["4.3L", "5.3L", "6.2L"] }
+        },
+        Ford: {
+          "F-150": { trims: ["XL", "XLT", "Lariat"], engines: ["2.7L", "3.3L", "3.5L", "5.0L", "5.4L"] },
+          "Escape": { trims: ["S", "SE", "Titanium"], engines: ["1.5L", "2.0L", "2.5L", "3.0L"] }
+        },
+        Toyota: {
+          "Camry": { trims: ["LE", "SE", "XLE"], engines: ["2.4L", "2.5L", "3.5L"] },
+          "RAV4": { trims: ["LE", "XLE", "Limited"], engines: ["2.4L", "2.5L", "3.5L"] }
+        },
+        Honda: {
+          "Civic": { trims: ["LX", "EX", "Sport"], engines: ["1.5L", "1.8L", "2.0L"] },
+          "CR-V": { trims: ["LX", "EX", "EX-L"], engines: ["1.5L", "2.4L"] }
+        }
+      };
 
-      function readStoredOrders() {
+      /* --------------------------------------------------------------------
+         2. PERSISTENT STORAGE WITH IN-MEMORY FALLBACK
+         -------------------------------------------------------------------- */
+      const memoryStore = {};
+
+      function safeReadJson(key, fallback) {
         try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return [];
+          const raw = window.localStorage.getItem(key);
+          if (raw === null) {
+            return key in memoryStore ? memoryStore[key] : fallback;
+          }
           const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : [];
+          memoryStore[key] = parsed;
+          return parsed;
         } catch (_err) {
-          storageAvailable = false;
-          return memoryOrders.slice();
+          return key in memoryStore ? memoryStore[key] : fallback;
         }
       }
 
-      function writeStoredOrders(orders) {
-        memoryOrders = orders.slice();
+      function safeWriteJson(key, value) {
+        memoryStore[key] = value;
         try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-          storageAvailable = true;
+          window.localStorage.setItem(key, JSON.stringify(value));
         } catch (_err) {
-          storageAvailable = false;
+          // Fallback to memoryStore when storage is blocked
         }
       }
 
-      function readStoredLedger() {
+      function safeReadString(key, fallback) {
         try {
-          const raw = window.localStorage.getItem(LEDGER_STORAGE_KEY);
-          if (!raw) return [];
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : [];
+          const raw = window.localStorage.getItem(key);
+          if (raw === null) {
+            return key in memoryStore ? String(memoryStore[key]) : fallback;
+          }
+          memoryStore[key] = raw;
+          return raw;
         } catch (_err) {
-          storageAvailable = false;
-          return memoryLedger.slice();
+          return key in memoryStore ? String(memoryStore[key]) : fallback;
         }
       }
 
-      function writeStoredLedger(entries) {
-        memoryLedger = entries.slice();
+      function safeWriteString(key, value) {
+        memoryStore[key] = String(value);
         try {
-          window.localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(entries));
-          storageAvailable = true;
+          window.localStorage.setItem(key, String(value));
         } catch (_err) {
-          storageAvailable = false;
+          // Fallback to memoryStore
         }
       }
 
-      function readStoredReserveRate() {
+      function isConsoleUnlockedSession() {
         try {
-          const raw = window.localStorage.getItem(RESERVE_RATE_STORAGE_KEY);
-          if (raw === null || raw === "") return 25.0;
-          const parsed = parseFloat(raw);
-          return Number.isFinite(parsed) && parsed >= 0 && parsed <= 75 ? parsed : 25.0;
+          return window.sessionStorage.getItem(SESSION_UNLOCK_KEY) === "true";
         } catch (_err) {
-          return memoryReserveRate;
+          return Boolean(memoryStore[SESSION_UNLOCK_KEY]);
         }
       }
 
-      function writeStoredReserveRate(rate) {
-        memoryReserveRate = rate;
+      function setConsoleUnlockedSession(unlocked) {
+        memoryStore[SESSION_UNLOCK_KEY] = unlocked;
         try {
-          window.localStorage.setItem(RESERVE_RATE_STORAGE_KEY, String(rate));
+          if (unlocked) {
+            window.sessionStorage.setItem(SESSION_UNLOCK_KEY, "true");
+          } else {
+            window.sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+          }
         } catch (_err) {
-          // Ignore storage restrictions
+          // Ignore storage error
         }
       }
 
+      /* --------------------------------------------------------------------
+         3. APPLICATION STATE & HELPERS
+         -------------------------------------------------------------------- */
       const state = {
         mode: "customer",
         consoleTab: "orders",
-        orders: readStoredOrders(),
-        ledgerEntries: readStoredLedger(),
-        taxReserveRate: readStoredReserveRate(),
+        orders: safeReadJson(STORAGE_KEYS.ORDERS, []),
+        ledgerEntries: safeReadJson(STORAGE_KEYS.LEDGER, []),
+        taxReserveRate: parseFloat(safeReadString(STORAGE_KEYS.RESERVE_RATE, "25.0")) || 25.0,
+        financePeriod: "all_time",
         ledgerFilter: "all",
         editingEntryId: null,
         selectedQuantities: {},
@@ -1202,8 +1413,20 @@
         customLaborHours: 0,
         userManuallyChoseContact: false,
         lastCreatedOrder: null,
-        activeTrackedOrderId: null
+        activeTrackedOrderId: null,
+        expandedOrderIds: {}
       };
+
+      function showToast(message) {
+        const el = document.getElementById("global-toast");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.remove("hidden");
+        window.clearTimeout(showToast._timer);
+        showToast._timer = window.setTimeout(function () {
+          el.classList.add("hidden");
+        }, 3400);
+      }
 
       function formatCurrency(amount) {
         const num = Number(amount) || 0;
@@ -1223,12 +1446,1633 @@
         return yyyy + "-" + mm + "-" + dd;
       }
 
+      function formatTimestamp(isoString) {
+        try {
+          const d = new Date(isoString);
+          if (Number.isNaN(d.getTime())) return String(isoString || "");
+          return d.toLocaleString("en-US", {
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          });
+        } catch (_err) {
+          return String(isoString || "");
+        }
+      }
+
+      function formatDisplacementToLiters(rawDisp) {
+        const str = String(rawDisp || "").trim();
+        if (!str) return "";
+        const num = parseFloat(str.replace(/[^0-9.]/g, ""));
+        if (!Number.isFinite(num) || num <= 0) return "";
+        // Convert cc (> 50) to Liters (e.g., 5967 -> 6.0L, 2400 -> 2.4L)
+        if (num > 50) {
+          return (Math.round((num / 1000) * 10) / 10).toFixed(1) + "L";
+        }
+        return (Math.round(num * 10) / 10).toFixed(1) + "L";
+      }
+
+      // Normalize PIN input so leading zeros such as "0189" are preserved cleanly
+      function normalizePinValue(rawPin) {
+        return String(rawPin === undefined || rawPin === null ? "" : rawPin).trim();
+      }
+
+      // Pure-JS SHA-256 implementation so hashing is always 256-bit and consistent across browsers/contexts
+      function computePureSha256Hex(plainText) {
+        const utf8Bytes = unescape(encodeURIComponent(String(plainText)));
+        const bitLength = utf8Bytes.length * 8;
+
+        const k = [
+          0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+          0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+          0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+          0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+          0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+          0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+          0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+          0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+        ];
+
+        const h = [
+          0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+          0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+        ];
+
+        const words = new Array(Math.ceil((utf8Bytes.length + 9) / 64) * 16).fill(0);
+        for (let i = 0; i < utf8Bytes.length; i += 1) {
+          words[i >> 2] |= utf8Bytes.charCodeAt(i) << ((3 - (i % 4)) * 8);
+        }
+        words[utf8Bytes.length >> 2] |= 0x80 << ((3 - (utf8Bytes.length % 4)) * 8);
+        words[words.length - 2] = Math.floor(bitLength / 0x100000000);
+        words[words.length - 1] = bitLength >>> 0;
+
+        const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+        const w = new Array(64);
+
+        for (let chunkStart = 0; chunkStart < words.length; chunkStart += 16) {
+          for (let i = 0; i < 16; i += 1) {
+            w[i] = words[chunkStart + i];
+          }
+          for (let i = 16; i < 64; i += 1) {
+            const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+            const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+          }
+
+          let a = h[0], b = h[1], c = h[2], d = h[3];
+          let e = h[4], f = h[5], g = h[6], hh = h[7];
+
+          for (let i = 0; i < 64; i += 1) {
+            const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+            const ch = (e & f) ^ (~e & g);
+            const temp1 = (hh + S1 + ch + k[i] + w[i]) >>> 0;
+            const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) >>> 0;
+
+            hh = g;
+            g = f;
+            f = e;
+            e = (d + temp1) >>> 0;
+            d = c;
+            c = b;
+            b = a;
+            a = (temp1 + temp2) >>> 0;
+          }
+
+          h[0] = (h[0] + a) >>> 0;
+          h[1] = (h[1] + b) >>> 0;
+          h[2] = (h[2] + c) >>> 0;
+          h[3] = (h[3] + d) >>> 0;
+          h[4] = (h[4] + e) >>> 0;
+          h[5] = (h[5] + f) >>> 0;
+          h[6] = (h[6] + g) >>> 0;
+          h[7] = (h[7] + hh) >>> 0;
+        }
+
+        return h.map(val => (val >>> 0).toString(16).padStart(8, "0")).join("");
+      }
+
+      async function hashPin(plainPin) {
+        const normalized = normalizePinValue(plainPin);
+        if (window.crypto && window.crypto.subtle && typeof window.TextEncoder !== "undefined") {
+          try {
+            const data = new TextEncoder().encode(normalized);
+            const digest = await window.crypto.subtle.digest("SHA-256", data);
+            const bytes = Array.from(new Uint8Array(digest));
+            return bytes.map(b => b.toString(16).padStart(2, "0")).join("");
+          } catch (_err) {
+            // Fall through to pure JS SHA-256 if SubtleCrypto rejects context
+          }
+        }
+        return computePureSha256Hex(normalized);
+      }
+
+      async function getStoredPinHash() {
+        const defaultHash = await hashPin(DEFAULT_PIN);
+        const stored = normalizePinValue(safeReadString(STORAGE_KEYS.ADMIN_PIN_HASH, defaultHash)).toLowerCase();
+        // Migrate old default PIN hash ("2468") or empty/invalid stored hash to "0189"
+        if (!stored || stored === LEGACY_DEMO_HASH || stored.length !== 64) {
+          safeWriteString(STORAGE_KEYS.ADMIN_PIN_HASH, defaultHash);
+          return defaultHash;
+        }
+        return stored;
+      }
+        // Fallback deterministic hash if SubtleCrypto is unavailable in insecure origin
+        let h1 = 0xdeadbeef;
+        let h2 = 0x41c6ce57;
+        for (let i = 0; i < text.length; i += 1) {
+          const ch = text.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(16, "0");
+      }
+
+      function computeOrderInvoiceTotal(order) {
+        if (!order || !Array.isArray(order.lineItems)) return Number(order?.estimatedTotal) || 0;
+        return order.lineItems.reduce(function (sum, item) {
+          const qty = Math.max(0, Number(item.qty) || 0);
+          const unitPrice = Math.max(0, Number(item.unitPrice) || 0);
+          return sum + qty * unitPrice;
+        }, 0);
+      }
+
+      function computeOrderPaidTotal(orderId) {
+        return state.ledgerEntries.reduce(function (sum, entry) {
+          if (entry.bucket === "money_in" && entry.orderId === orderId) {
+            return sum + (Math.max(0, Number(entry.amount) || 0));
+          }
+          return sum;
+        }, 0);
+      }
+
+      function saveOrdersState() {
+        safeWriteJson(STORAGE_KEYS.ORDERS, state.orders);
+        updateBoardCount();
+      }
+
+      function saveLedgerState() {
+        safeWriteJson(STORAGE_KEYS.LEDGER, state.ledgerEntries);
+      }
+
+      function updateBoardCount() {
+        const badge = document.getElementById("ro-board-count");
+        if (!badge) return;
+        const activeCount = state.orders.filter(o => o.stage !== "Paid & Closed").length;
+        badge.textContent = String(activeCount);
+      }
+
+      /* --------------------------------------------------------------------
+         4. CUSTOMER INTAKE UI, VEHICLE DECODER & LIVE ESTIMATE
+         -------------------------------------------------------------------- */
+      function initVehicleSelectors() {
+        const yearSel = document.getElementById("opt-year");
+        const makeSel = document.getElementById("opt-make");
+        if (!yearSel || !makeSel) return;
+
+        const currentYear = new Date().getFullYear();
+        for (let y = currentYear + 1; y >= 1985; y -= 1) {
+          const opt = document.createElement("option");
+          opt.value = String(y);
+          opt.textContent = String(y);
+          yearSel.appendChild(opt);
+        }
+
+        Object.keys(VEHICLE_CATALOG).forEach(function (make) {
+          const opt = document.createElement("option");
+          opt.value = make;
+          opt.textContent = make;
+          makeSel.appendChild(opt);
+        });
+      }
+
+      window.handleVehicleYearChange = function () {
+        window.syncVehicleSelectorsToAsset();
+      };
+
+      window.handleVehicleMakeChange = function () {
+        const make = document.getElementById("opt-make")?.value || "";
+        const modelSel = document.getElementById("opt-model");
+        const trimSel = document.getElementById("opt-trim");
+        const engineSel = document.getElementById("opt-engine");
+        if (!modelSel || !trimSel || !engineSel) return;
+
+        modelSel.innerHTML = '<option value="">Model...</option>';
+        trimSel.innerHTML = '<option value="">Trim...</option>';
+        engineSel.innerHTML = '<option value="">Select Engine (L)...</option>';
+
+        const modelsObj = VEHICLE_CATALOG[make];
+        if (modelsObj) {
+          Object.keys(modelsObj).forEach(function (modelName) {
+            const opt = document.createElement("option");
+            opt.value = modelName;
+            opt.textContent = modelName;
+            modelSel.appendChild(opt);
+          });
+        }
+        window.syncVehicleSelectorsToAsset();
+      };
+
+      window.handleVehicleModelChange = function () {
+        const make = document.getElementById("opt-make")?.value || "";
+        const model = document.getElementById("opt-model")?.value || "";
+        const trimSel = document.getElementById("opt-trim");
+        const engineSel = document.getElementById("opt-engine");
+        if (!trimSel || !engineSel) return;
+
+        trimSel.innerHTML = '<option value="">Trim...</option>';
+        engineSel.innerHTML = '<option value="">Select Engine (L)...</option>';
+
+        const specObj = VEHICLE_CATALOG[make]?.[model];
+        if (specObj) {
+          specObj.trims.forEach(function (t) {
+            const opt = document.createElement("option");
+            opt.value = t;
+            opt.textContent = t;
+            trimSel.appendChild(opt);
+          });
+          specObj.engines.forEach(function (eng) {
+            const opt = document.createElement("option");
+            opt.value = eng;
+            opt.textContent = eng;
+            engineSel.appendChild(opt);
+          });
+        }
+        window.syncVehicleSelectorsToAsset();
+      };
+
+      window.syncVehicleSelectorsToAsset = function () {
+        const y = document.getElementById("opt-year")?.value || "";
+        const mk = document.getElementById("opt-make")?.value || "";
+        const md = document.getElementById("opt-model")?.value || "";
+        const tr = document.getElementById("opt-trim")?.value || "";
+        const eng = document.getElementById("opt-engine")?.value || "";
+        const parts = [y, mk, md, tr, eng].filter(Boolean);
+        const assetInput = document.getElementById("intake-asset");
+        if (parts.length > 0 && assetInput) {
+          assetInput.value = parts.join(" ");
+        }
+      };
+
+      function ensureSelectOption(selectEl, value) {
+        if (!selectEl || !value) return;
+        const exists = Array.from(selectEl.options).some(o => o.value === value);
+        if (!exists) {
+          const opt = document.createElement("option");
+          opt.value = value;
+          opt.textContent = value;
+          selectEl.appendChild(opt);
+        }
+        selectEl.value = value;
+      }
+
+      window.lookupVinSpecs = async function () {
+        const vinInput = document.getElementById("opt-vin");
+        const statusEl = document.getElementById("vin-status-msg");
+        const btn = document.getElementById("btn-vin-lookup");
+        const vin = String(vinInput?.value || "").trim().toUpperCase();
+
+        if (vin.length !== 17) {
+          if (statusEl) statusEl.textContent = "Enter a valid 17-character VIN first.";
+          return;
+        }
+
+        if (btn) btn.disabled = true;
+        if (statusEl) statusEl.textContent = "Decoding VIN via NHTSA vPIC...";
+
+        try {
+          const resp = await fetch(
+            "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/" +
+              encodeURIComponent(vin) +
+              "?format=json"
+          );
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          const row = data?.Results?.[0];
+          if (!row) throw new Error("Empty VIN response");
+
+          const yr = String(row.ModelYear || "").trim();
+          const mk = String(row.Make || "").trim();
+          const md = String(row.Model || "").trim();
+          const tr = String(row.Trim || row.Series || "").trim();
+          const dispL = formatDisplacementToLiters(row.DisplacementL || row.DisplacementCC);
+
+          ensureSelectOption(document.getElementById("opt-year"), yr);
+          ensureSelectOption(document.getElementById("opt-make"), mk);
+          ensureSelectOption(document.getElementById("opt-model"), md);
+          ensureSelectOption(document.getElementById("opt-trim"), tr);
+          ensureSelectOption(document.getElementById("opt-engine"), dispL);
+
+          window.syncVehicleSelectorsToAsset();
+          const summary = [yr, mk, md, dispL].filter(Boolean).join(" ");
+          if (statusEl) {
+            statusEl.textContent = summary
+              ? "Decoded: " + summary
+              : "VIN decoded, partial specs returned.";
+          }
+        } catch (_err) {
+          if (statusEl) {
+            statusEl.textContent = "VIN lookup unavailable offline—enter vehicle details directly above.";
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      };
+
+      window.focusIntakeForm = function () {
+        if (state.mode !== "customer") {
+          window.setActiveMode("customer");
+        }
+        const section = document.getElementById("intake-section");
+        if (section) {
+          section.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        window.setTimeout(function () {
+          document.getElementById("intake-asset")?.focus();
+        }, 250);
+      };
+
+      window.selectCategoryTile = function (categoryKey) {
+        if (state.mode !== "customer") {
+          window.setActiveMode("customer");
+        }
+        document.querySelectorAll(".category-tile").forEach(function (tile) {
+          tile.classList.toggle("active", tile.id === "tile-" + categoryKey);
+        });
+        state.checklistOpen = true;
+        const drawer = document.getElementById("service-checklist-drawer");
+        if (drawer) drawer.classList.remove("hidden");
+        window.setChecklistFilter(categoryKey);
+        document.getElementById("intake-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      window.toggleChecklistDrawer = function () {
+        state.checklistOpen = !state.checklistOpen;
+        const drawer = document.getElementById("service-checklist-drawer");
+        if (drawer) drawer.classList.toggle("hidden", !state.checklistOpen);
+      };
+
+      window.setChecklistFilter = function (catKey) {
+        state.checklistFilter = catKey || "all";
+        document.querySelectorAll("#checklist-category-tabs button").forEach(function (btn) {
+          const isMatch = btn.getAttribute("data-cat") === state.checklistFilter;
+          btn.classList.toggle("text-amber-300", isMatch);
+          btn.classList.toggle("border-amber-500/50", isMatch);
+        });
+        renderChecklistItems();
+      };
+
+      window.toggleDiagnoseFirst = function () {
+        state.diagnoseFirst = !state.diagnoseFirst;
+        const btn = document.getElementById("btn-diagnose-first");
+        if (btn) {
+          btn.classList.toggle("border-amber-500", state.diagnoseFirst);
+          btn.classList.toggle("text-amber-300", state.diagnoseFirst);
+          btn.classList.toggle("bg-amber-500/15", state.diagnoseFirst);
+        }
+        renderSelectedServicesBar();
+        updateEstimateUI();
+      };
+
+      window.adjustServiceQty = function (serviceId, delta) {
+        const svc = SERVICES.find(s => s.id === serviceId);
+        if (!svc) return;
+        const current = Number(state.selectedQuantities[serviceId]) || 0;
+        const next = Math.max(0, Math.min(svc.maxQty, current + delta));
+        if (next === 0) {
+          delete state.selectedQuantities[serviceId];
+        } else {
+          state.selectedQuantities[serviceId] = next;
+        }
+        renderChecklistItems();
+        renderSelectedServicesBar();
+        updateEstimateUI();
+      };
+
+      function renderChecklistItems() {
+        const container = document.getElementById("service-checklist-items");
+        if (!container) return;
+        container.textContent = "";
+
+        const filtered = SERVICES.filter(function (s) {
+          return state.checklistFilter === "all" || s.category === state.checklistFilter;
+        });
+
+        filtered.forEach(function (svc) {
+          const qty = Number(state.selectedQuantities[svc.id]) || 0;
+          const card = document.createElement("div");
+          card.className =
+            "flex items-center justify-between gap-3 rounded-lg border p-3 " +
+            (qty > 0
+              ? "border-amber-500/60 bg-amber-500/10"
+              : "border-[#272a30] bg-[#14171f]");
+
+          const info = document.createElement("div");
+          info.className = "min-w-0";
+
+          const title = document.createElement("div");
+          title.className = "text-xs sm:text-sm font-bold text-gray-100";
+          title.textContent = svc.name;
+
+          const sub = document.createElement("div");
+          sub.className = "text-[11px] text-gray-400 mt-0.5";
+          sub.textContent = svc.detail + " • " + formatCurrency(svc.price) + "/" + svc.unitLabel;
+
+          info.appendChild(title);
+          info.appendChild(sub);
+
+          const controls = document.createElement("div");
+          controls.className = "flex items-center gap-1.5 shrink-0";
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "btn-ghost h-8 w-8 text-sm font-black";
+          minusBtn.textContent = "−";
+          minusBtn.onclick = function () {
+            window.adjustServiceQty(svc.id, -1);
+          };
+
+          const qtySpan = document.createElement("span");
+          qtySpan.className = "w-6 text-center text-xs font-black text-amber-300 tabular-nums";
+          qtySpan.textContent = String(qty);
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "btn-ghost h-8 w-8 text-sm font-black";
+          plusBtn.textContent = "+";
+          plusBtn.onclick = function () {
+            window.adjustServiceQty(svc.id, 1);
+          };
+
+          controls.appendChild(minusBtn);
+          controls.appendChild(qtySpan);
+          controls.appendChild(plusBtn);
+
+          card.appendChild(info);
+          card.appendChild(controls);
+          container.appendChild(card);
+        });
+      }
+
+      function renderSelectedServicesBar() {
+        const bar = document.getElementById("selected-services-bar");
+        if (!bar) return;
+        bar.textContent = "";
+
+        const selectedIds = Object.keys(state.selectedQuantities);
+        if (!state.diagnoseFirst && selectedIds.length === 0) {
+          const hint = document.createElement("span");
+          hint.textContent = 'Select at least one service or choose "Not sure / Diagnose first".';
+          bar.appendChild(hint);
+          return;
+        }
+
+        if (state.diagnoseFirst) {
+          const chip = document.createElement("span");
+          chip.className =
+            "inline-flex items-center gap-1.5 rounded-full border border-amber-500/60 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300";
+          chip.textContent = "Triage / Diagnose First ($80/hr bench/bay rate)";
+          bar.appendChild(chip);
+        }
+
+        selectedIds.forEach(function (id) {
+          const svc = SERVICES.find(s => s.id === id);
+          const qty = state.selectedQuantities[id];
+          if (!svc || !qty) return;
+
+          const chip = document.createElement("span");
+          chip.className =
+            "inline-flex items-center gap-1.5 rounded-full border border-[#272a30] bg-[#171b24] px-3 py-1 text-xs font-semibold text-gray-200";
+          chip.textContent = svc.name + " ×" + qty + " (" + formatCurrency(svc.price * qty) + ")";
+          bar.appendChild(chip);
+        });
+      }
+
+      window.toggleMoreOptions = function () {
+        state.moreOptionsOpen = !state.moreOptionsOpen;
+        const drawer = document.getElementById("more-options-drawer");
+        const icon = document.getElementById("more-options-icon");
+        const btn = document.getElementById("btn-more-options");
+        if (drawer) drawer.classList.toggle("hidden", !state.moreOptionsOpen);
+        if (icon) icon.textContent = state.moreOptionsOpen ? "−" : "+";
+        if (btn) btn.setAttribute("aria-expanded", String(state.moreOptionsOpen));
+      };
+
+      window.adjustCustomHours = function (delta) {
+        state.customLaborHours = Math.max(0, Math.min(20, Math.round((state.customLaborHours + delta) * 2) / 2));
+        const disp = document.getElementById("custom-hours-display");
+        if (disp) {
+          disp.textContent =
+            state.customLaborHours.toFixed(1) +
+            " hrs (" +
+            formatCurrency(state.customLaborHours * HOURLY_RATE) +
+            ")";
+        }
+        updateEstimateUI();
+      };
+
+      window.handleEmailInput = function () {
+        if (state.userManuallyChoseContact) return;
+        const emailVal = String(document.getElementById("intake-email")?.value || "").trim();
+        const selectEl = document.getElementById("intake-contact-method");
+        if (selectEl && emailVal.includes("@")) {
+          selectEl.value = "Email";
+        }
+      };
+
+      window.handleContactMethodChange = function () {
+        state.userManuallyChoseContact = true;
+      };
+
+      function calculateCurrentEstimate() {
+        let total = 0;
+        const lineItems = [];
+
+        if (state.diagnoseFirst) {
+          total += HOURLY_RATE;
+          lineItems.push({
+            id: "li_diag_" + Date.now(),
+            description: "Initial Triage / Diagnostic Inspection (1.0 hr @ $80/hr)",
+            qty: 1,
+            unitPrice: HOURLY_RATE,
+            type: "labor"
+          });
+        }
+
+        Object.keys(state.selectedQuantities).forEach(function (id) {
+          const svc = SERVICES.find(s => s.id === id);
+          const qty = Number(state.selectedQuantities[id]) || 0;
+          if (svc && qty > 0) {
+            total += svc.price * qty;
+            lineItems.push({
+              id: "li_" + svc.id + "_" + Math.floor(Math.random() * 1000),
+              description: svc.name,
+              qty: qty,
+              unitPrice: svc.price,
+              type: "labor"
+            });
+          }
+        });
+
+        if (state.customLaborHours > 0) {
+          const customTotal = state.customLaborHours * HOURLY_RATE;
+          total += customTotal;
+          lineItems.push({
+            id: "li_custom_" + Math.floor(Math.random() * 1000),
+            description: "Custom / Unlisted Shop Labor (" + state.customLaborHours.toFixed(1) + " hrs @ $80/hr)",
+            qty: state.customLaborHours,
+            unitPrice: HOURLY_RATE,
+            type: "labor"
+          });
+        }
+
+        return { total: total, lineItems: lineItems };
+      }
+
+      function updateEstimateUI() {
+        const calc = calculateCurrentEstimate();
+        const totalEl = document.getElementById("estimate-total");
+        const descEl = document.getElementById("estimate-breakdown");
+        if (totalEl) totalEl.textContent = formatCurrency(calc.total);
+        if (descEl) {
+          if (calc.lineItems.length === 0) {
+            descEl.textContent = 'Select services or choose "Not sure / Diagnose first" to generate an initial estimate.';
+          } else {
+            descEl.textContent = calc.lineItems
+              .map(item => item.description + " (" + formatCurrency(item.qty * item.unitPrice) + ")")
+              .join(" • ");
+          }
+        }
+      }
+
+      /* --------------------------------------------------------------------
+         5. INTAKE FORM SUBMISSION & ORDER CREATION
+         -------------------------------------------------------------------- */
+      function generateUniqueRoNumber() {
+        let maxNum = 1042;
+        state.orders.forEach(function (ord) {
+          const match = String(ord.roNumber || "").match(/(\d+)/);
+          if (match) {
+            const parsed = parseInt(match[1], 10);
+            if (parsed > maxNum) maxNum = parsed;
+          }
+        });
+        return "RO-" + (maxNum + 1);
+      }
+
+      function generateFourDigitPin() {
+        return String(Math.floor(1000 + Math.random() * 9000));
+      }
+
+      window.handleIntakeSubmit = function (event) {
+        if (event && typeof event.preventDefault === "function") {
+          event.preventDefault();
+        }
+
+        const feedbackEl = document.getElementById("intake-feedback");
+        const showFormError = function (msg, focusId) {
+          if (feedbackEl) {
+            feedbackEl.textContent = msg;
+            feedbackEl.className = "rounded-xl border border-rose-500/60 bg-rose-950/35 p-3.5 text-sm font-medium text-rose-200";
+            feedbackEl.classList.remove("hidden");
+          }
+          if (focusId) document.getElementById(focusId)?.focus();
+        };
+
+        const asset = String(document.getElementById("intake-asset")?.value || "").trim();
+        const customerName = String(document.getElementById("intake-name")?.value || "").trim();
+        const phone = String(document.getElementById("intake-phone")?.value || "").trim();
+        const email = String(document.getElementById("intake-email")?.value || "").trim();
+        const contactMethod = String(document.getElementById("intake-contact-method")?.value || "Text / SMS");
+        const hasServices = Object.keys(state.selectedQuantities).length > 0 || state.diagnoseFirst || state.customLaborHours > 0;
+
+        if (!asset) {
+          showFormError("Please enter your Vehicle or Equipment.", "intake-asset");
+          return;
+        }
+        if (!customerName) {
+          showFormError("Please enter your Name.", "intake-name");
+          return;
+        }
+        if (!phone) {
+          showFormError("Please enter a Phone Number so we can reach you.", "intake-phone");
+          return;
+        }
+        if (contactMethod === "Email" && !email.includes("@")) {
+          if (!state.moreOptionsOpen) window.toggleMoreOptions();
+          showFormError("Please enter an Email Address or pick Text / Phone Call.", "intake-email");
+          return;
+        }
+        if (!hasServices) {
+          showFormError('Please select at least one service or click "Not sure / Diagnose first".', "btn-diagnose-first");
+          return;
+        }
+
+        if (feedbackEl) feedbackEl.classList.add("hidden");
+
+        const estimate = calculateCurrentEstimate();
+        const roNumber = generateUniqueRoNumber();
+        const pin = generateFourDigitPin();
+        const nowIso = new Date().toISOString();
+        const partsPref = String(document.getElementById("opt-parts")?.value || "Customer-Supplied");
+        const dropoffPref = String(document.getElementById("opt-dropoff")?.value || "Mon–Fri Evening (4:00 PM – 7:30 PM)");
+        const vinVal = String(document.getElementById("opt-vin")?.value || "").trim().toUpperCase();
+        const notesVal = String(document.getElementById("opt-notes")?.value || "").trim();
+
+        const newOrder = {
+          id: "ord_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          roNumber: roNumber,
+          pin: pin,
+          createdAt: nowIso,
+          stage: "Requested",
+          customerName: customerName,
+          phone: phone,
+          email: email,
+          contactMethod: contactMethod,
+          asset: asset,
+          vin: vinVal,
+          partsStatus: partsPref === "Shop Quote Requested" ? "Shop Ordered" : "Customer-Supplied",
+          dropoffPreference: dropoffPref,
+          confirmedAppointment: "Pending shop review & confirmation",
+          estimatedTotal: estimate.total,
+          lineItems: estimate.lineItems,
+          messages: [
+            {
+              id: "msg_" + Date.now(),
+              sender: "Customer",
+              timestamp: nowIso,
+              text:
+                "Service request submitted (" +
+                dropoffPref +
+                ")." +
+                (notesVal ? " Notes: " + notesVal : "")
+            }
+          ]
+        };
+
+        state.orders.unshift(newOrder);
+        state.lastCreatedOrder = newOrder;
+        saveOrdersState();
+
+        // Populate confirmation banner
+        document.getElementById("conf-ro-number").textContent = newOrder.roNumber;
+        document.getElementById("conf-pin").textContent = newOrder.pin;
+        document.getElementById("conf-estimate").textContent = formatExactCurrency(newOrder.estimatedTotal);
+        document.getElementById("intake-confirmation")?.classList.remove("hidden");
+
+        // Reset form controls cleanly
+        document.getElementById("intake-form")?.reset();
+        state.selectedQuantities = {};
+        state.diagnoseFirst = false;
+        state.customLaborHours = 0;
+        state.userManuallyChoseContact = false;
+        document.getElementById("btn-diagnose-first")?.classList.remove("border-amber-500", "text-amber-300", "bg-amber-500/15");
+        document.getElementById("custom-hours-display").textContent = "0.0 hrs ($0)";
+        renderChecklistItems();
+        renderSelectedServicesBar();
+        updateEstimateUI();
+
+        showToast("Repair Order " + newOrder.roNumber + " created!");
+      };
+
+      window.copySubmittedCredentials = function () {
+        if (!state.lastCreatedOrder) return;
+        const text =
+          "Thompson's Repair Clinic • " +
+          state.lastCreatedOrder.roNumber +
+          " • PIN: " +
+          state.lastCreatedOrder.pin;
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copied " + text);
+        } catch (_err) {
+          showToast(text);
+        }
+        document.body.removeChild(temp);
+      };
+
+      window.openSubmittedOrderInTracker = function () {
+        if (!state.lastCreatedOrder) return;
+        const roInput = document.getElementById("tracker-ro");
+        const pinInput = document.getElementById("tracker-pin");
+        if (roInput) roInput.value = state.lastCreatedOrder.roNumber;
+        if (pinInput) pinInput.value = state.lastCreatedOrder.pin;
+        window.lookupRepairOrder();
+        document.getElementById("tracker-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      /* --------------------------------------------------------------------
+         6. CUSTOMER RO TRACKER & REPLY THREAD
+         -------------------------------------------------------------------- */
+      window.lookupRepairOrder = function (event) {
+        if (event && typeof event.preventDefault === "function") {
+          event.preventDefault();
+        }
+        const roVal = String(document.getElementById("tracker-ro")?.value || "").trim().toUpperCase();
+        const pinVal = String(document.getElementById("tracker-pin")?.value || "").trim();
+        const errEl = document.getElementById("tracker-error");
+        const resEl = document.getElementById("tracker-result");
+
+        if (!roVal || !pinVal) {
+          if (errEl) {
+            errEl.textContent = "Enter both your Repair Order # (e.g., RO-1043) and 4-digit PIN.";
+            errEl.classList.remove("hidden");
+          }
+          if (resEl) resEl.classList.add("hidden");
+          return;
+        }
+
+        const matched = state.orders.find(
+          o => String(o.roNumber || "").toUpperCase() === roVal && String(o.pin || "") === pinVal
+        );
+
+        if (!matched) {
+          if (errEl) {
+            errEl.textContent = "No Repair Order matched that RO# and 4-digit PIN. Double-check your confirmation details.";
+            errEl.classList.remove("hidden");
+          }
+          if (resEl) resEl.classList.add("hidden");
+          return;
+        }
+
+        if (errEl) errEl.classList.add("hidden");
+        state.activeTrackedOrderId = matched.id;
+        renderTrackedOrderCard(matched);
+      };
+
+      function renderTrackedOrderCard(order) {
+        const resEl = document.getElementById("tracker-result");
+        if (!resEl || !order) return;
+
+        const invoiceTotal = computeOrderInvoiceTotal(order);
+        const paidTotal = computeOrderPaidTotal(order.id);
+        const balanceDue = Math.max(0, invoiceTotal - paidTotal);
+
+        const stageIndex = LIFECYCLE_STAGES.indexOf(order.stage);
+        const stageStepsHtml = LIFECYCLE_STAGES.map(function (st, idx) {
+          const isCurrent = st === order.stage;
+          const isDone = stageIndex >= 0 && idx < stageIndex;
+          const cls = isCurrent
+            ? "border-amber-500 bg-amber-500/20 text-amber-300 font-black"
+            : isDone
+              ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-300"
+              : "border-[#272a30] bg-[#14171f] text-gray-500";
+          return '<span class="rounded-full border px-2.5 py-1 text-[11px] ' + cls + '">' + st + "</span>";
+        }).join("");
+
+        const itemsHtml = (order.lineItems || [])
+          .map(function (li) {
+            const sub = (Number(li.qty) || 0) * (Number(li.unitPrice) || 0);
+            return (
+              '<div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#272a30]/70 text-xs sm:text-sm">' +
+              '<span class="text-gray-200">' +
+              escapeHtml(li.description) +
+              ' <span class="text-gray-500">(×' +
+              Number(li.qty) +
+              ")</span></span>" +
+              '<span class="font-bold text-gray-100 tabular-nums">' +
+              formatExactCurrency(sub) +
+              "</span></div>"
+            );
+          })
+          .join("");
+
+        const msgsHtml = (order.messages || [])
+          .map(function (m) {
+            const isShop = m.sender === "Shop";
+            return (
+              '<div class="rounded-lg border p-3 text-xs ' +
+              (isShop
+                ? "border-amber-500/40 bg-amber-500/10 text-gray-100"
+                : "border-[#272a30] bg-[#151821] text-gray-200") +
+              '">' +
+              '<div class="flex items-center justify-between text-[11px] font-bold mb-1 ' +
+              (isShop ? "text-amber-300" : "text-gray-400") +
+              '">' +
+              "<span>" +
+              (isShop ? "Thompson's Repair Clinic" : escapeHtml(order.customerName)) +
+              "</span>" +
+              "<span>" +
+              escapeHtml(formatTimestamp(m.timestamp)) +
+              "</span></div>" +
+              "<p>" +
+              escapeHtml(m.text) +
+              "</p></div>"
+            );
+          })
+          .join("");
+
+        resEl.innerHTML =
+          '<div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#272a30] pb-4">' +
+          "<div>" +
+          '<div class="text-xs font-black uppercase tracking-wider text-amber-400">' +
+          escapeHtml(order.roNumber) +
+          " &bull; " +
+          escapeHtml(order.stage) +
+          "</div>" +
+          '<h3 class="text-lg sm:text-xl font-black text-gray-100 mt-0.5">' +
+          escapeHtml(order.asset) +
+          "</h3>" +
+          '<p class="text-xs text-gray-400 mt-0.5">Customer: ' +
+          escapeHtml(order.customerName) +
+          " &bull; Preferred Contact: " +
+          escapeHtml(order.contactMethod || "Text / SMS") +
+          "</p></div>" +
+          '<div class="text-right">' +
+          '<div class="text-xs text-gray-400">Current Estimate / Invoice</div>' +
+          '<div class="text-xl font-black text-amber-400 tabular-nums">' +
+          formatExactCurrency(invoiceTotal) +
+          "</div>" +
+          '<div class="text-[11px] ' +
+          (balanceDue === 0 && paidTotal > 0 ? "text-emerald-400 font-bold" : "text-gray-400") +
+          ' tabular-nums">Paid: ' +
+          formatExactCurrency(paidTotal) +
+          " &bull; Balance: " +
+          formatExactCurrency(balanceDue) +
+          "</div></div></div>" +
+          '<div class="space-y-1.5">' +
+          '<div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Lifecycle Progress</div>' +
+          '<div class="flex flex-wrap gap-1.5">' +
+          stageStepsHtml +
+          "</div></div>" +
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">' +
+          '<div class="rounded-lg border border-[#272a30] bg-[#141720] p-3">' +
+          '<div class="text-[11px] uppercase text-gray-400">Confirmed Appointment</div>' +
+          '<div class="mt-1 font-bold text-amber-300">' +
+          escapeHtml(order.confirmedAppointment || "Pending confirmation") +
+          "</div></div>" +
+          '<div class="rounded-lg border border-[#272a30] bg-[#141720] p-3">' +
+          '<div class="text-[11px] uppercase text-gray-400">Parts Status</div>' +
+          '<div class="mt-1 font-bold text-gray-100">' +
+          escapeHtml(order.partsStatus || "Customer-Supplied") +
+          "</div></div>" +
+          '<div class="rounded-lg border border-[#272a30] bg-[#141720] p-3">' +
+          '<div class="text-[11px] uppercase text-gray-400">Requested Drop-Off Pref.</div>' +
+          '<div class="mt-1 font-semibold text-gray-300">' +
+          escapeHtml(order.dropoffPreference || "—") +
+          "</div></div></div>" +
+          '<div class="space-y-2">' +
+          '<div class="text-xs font-bold uppercase tracking-wider text-gray-300">Itemized Estimate / Invoice</div>' +
+          '<div class="rounded-lg border border-[#272a30] bg-[#141720] px-3 py-1">' +
+          (itemsHtml || '<p class="py-2 text-xs text-gray-400">Triage pending.</p>') +
+          "</div></div>" +
+          '<div class="space-y-2.5">' +
+          '<div class="text-xs font-bold uppercase tracking-wider text-gray-300">Shop &amp; Customer Thread</div>' +
+          '<div class="space-y-2 max-h-60 overflow-y-auto">' +
+          msgsHtml +
+          "</div>" +
+          '<form onsubmit="handleCustomerReply(event)" class="flex flex-col sm:flex-row gap-2 pt-1">' +
+          '<input type="text" id="customer-reply-input" placeholder="Send a note, approve estimate, or ask a question..." class="input-field flex-1 text-xs" />' +
+          '<button type="submit" class="btn-amber px-4 py-2 text-xs uppercase tracking-wider whitespace-nowrap">Send Reply</button>' +
+          "</form></div>";
+
+        resEl.classList.remove("hidden");
+      }
+
+      window.handleCustomerReply = function (event) {
+        if (event && typeof event.preventDefault === "function") {
+          event.preventDefault();
+        }
+        const input = document.getElementById("customer-reply-input");
+        const text = String(input?.value || "").trim();
+        if (!text || !state.activeTrackedOrderId) return;
+
+        const ord = state.orders.find(o => o.id === state.activeTrackedOrderId);
+        if (!ord) return;
+
+        ord.messages = ord.messages || [];
+        ord.messages.push({
+          id: "msg_" + Date.now(),
+          sender: "Customer",
+          timestamp: new Date().toISOString(),
+          text: text
+        });
+        saveOrdersState();
+        renderTrackedOrderCard(ord);
+        showToast("Reply sent to Thompson's Repair Clinic.");
+      };
+
+      function escapeHtml(str) {
+        return String(str === undefined || str === null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /* --------------------------------------------------------------------
+         7. SHA-256 SESSION-GATED SHOP CONSOLE
+         -------------------------------------------------------------------- */
+      function updateConsoleLockUI() {
+        const unlocked = isConsoleUnlockedSession();
+        const lockScreen = document.getElementById("console-lock-screen");
+        const workspace = document.getElementById("console-unlocked-workspace");
+        const lockIcon = document.getElementById("console-lock-indicator");
+
+        if (lockScreen) lockScreen.classList.toggle("hidden", unlocked);
+        if (workspace) workspace.classList.toggle("hidden", !unlocked);
+        if (lockIcon) lockIcon.innerHTML = unlocked ? "&#128275;" : "&#128274;";
+
+        if (unlocked) {
+          window.setConsoleTab(state.consoleTab);
+        }
+      }
+
+      window.handleConsoleUnlock = async function (event) {
+        if (event && typeof event.preventDefault === "function") {
+          event.preventDefault();
+        }
+        const input = document.getElementById("console-pin-input");
+        const errEl = document.getElementById("console-unlock-error");
+        const entered = normalizePinValue(input?.value);
+
+        if (!entered) {
+          if (errEl) {
+            errEl.textContent = "Please enter the Shop Admin PIN (default: 0189).";
+            errEl.classList.remove("hidden");
+          }
+          return;
+        }
+
+        try {
+          const [enteredHash, storedHash, defaultHash] = await Promise.all([
+            hashPin(entered),
+            getStoredPinHash(),
+            hashPin(DEFAULT_PIN)
+          ]);
+
+          const isMatch =
+            enteredHash === storedHash ||
+            (entered === DEFAULT_PIN && enteredHash === defaultHash);
+
+          if (isMatch) {
+            if (storedHash !== defaultHash && entered === DEFAULT_PIN) {
+              safeWriteString(STORAGE_KEYS.ADMIN_PIN_HASH, defaultHash);
+            }
+            if (errEl) errEl.classList.add("hidden");
+            if (input) input.value = "";
+            setConsoleUnlockedSession(true);
+            updateConsoleLockUI();
+            showToast("Shop Console unlocked.");
+          } else {
+            if (errEl) {
+              errEl.textContent = "Incorrect Admin PIN. Default PIN is 0189.";
+              errEl.classList.remove("hidden");
+            }
+          }
+        } catch (_err) {
+          if (errEl) {
+            errEl.textContent = "Unable to verify PIN right now. Please try again.";
+            errEl.classList.remove("hidden");
+          }
+        }
+      };
+
+      window.lockShopConsole = function () {
+        setConsoleUnlockedSession(false);
+        updateConsoleLockUI();
+        showToast("Shop Console locked.");
+      };
+
+      window.togglePinSettingsDrawer = function () {
+        document.getElementById("admin-settings-drawer")?.classList.toggle("hidden");
+      };
+
+      window.handleUpdateAdminPin = async function (event) {
+        if (event && typeof event.preventDefault === "function") {
+          event.preventDefault();
+        }
+        const input = document.getElementById("new-admin-pin");
+        const newPin = normalizePinValue(input?.value);
+        if (newPin.length < 4) {
+          showToast("New PIN must be at least 4 characters.");
+          return;
+        }
+        const hash = await hashPin(newPin);
+        safeWriteString(STORAGE_KEYS.ADMIN_PIN_HASH, hash);
+        if (input) input.value = "";
+        showToast("Admin PIN updated (SHA-256 saved).");
+      };
+
+      /* --------------------------------------------------------------------
+         8. SHARED REPAIR ORDER LIFECYCLE MANAGEMENT (renderConsoleOrders)
+         -------------------------------------------------------------------- */
+      window.loadSampleOrders = function () {
+        const samples = [
+          {
+            id: "ord_sample_1041",
+            roNumber: "RO-1041",
+            pin: "4812",
+            createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
+            stage: "Approved & Scheduled",
+            customerName: "Marcus Vance",
+            phone: "(641) 555-0192",
+            email: "mvance@example.com",
+            contactMethod: "Text / SMS",
+            asset: "2012 GMC Sierra 1500 5.3L",
+            vin: "1GTR2VE75CZ184920",
+            partsStatus: "On Hand",
+            dropoffPreference: "Mon–Fri Evening (4:00 PM – 7:30 PM)",
+            confirmedAppointment: "Thu 5:30 PM Confirmed Drop-Off",
+            estimatedTotal: 210,
+            lineItems: [
+              { id: "li_s1", description: "Pads & Rotors Set (Front Axle)", qty: 1, unitPrice: 210, type: "labor" }
+            ],
+            messages: [
+              {
+                id: "m_s1",
+                sender: "Customer",
+                timestamp: new Date(Date.now() - 86400000 * 3).toISOString(),
+                text: "Bringing PowerStop front rotors and pads in the cab."
+              },
+              {
+                id: "m_s2",
+                sender: "Shop",
+                timestamp: new Date(Date.now() - 86400000 * 2).toISOString(),
+                text: "Confirmed for Thursday at 5:30 PM. Estimate approved at $210 labor."
+              }
+            ]
+          },
+          {
+            id: "ord_sample_1042",
+            roNumber: "RO-1042",
+            pin: "7394",
+            createdAt: new Date(Date.now() - 86400000).toISOString(),
+            stage: "Triage / Diag",
+            customerName: "Elena Rostova",
+            phone: "(641) 555-0137",
+            email: "",
+            contactMethod: "Phone Call",
+            asset: "Ariens Deluxe 28 Snowblower",
+            vin: "",
+            partsStatus: "Shop Ordered",
+            dropoffPreference: "Saturday After 4:00 PM",
+            confirmedAppointment: "Sat 4:15 PM Bench Slot",
+            estimatedTotal: 95,
+            lineItems: [
+              { id: "li_s3", description: "Small Engine Carb & Tune-Up Service", qty: 1, unitPrice: 95, type: "labor" },
+              { id: "li_s4", description: "OEM Carb Bowl Gasket & Fuel Line", qty: 1, unitPrice: 24, type: "parts" }
+            ],
+            messages: [
+              {
+                id: "m_s3",
+                sender: "Customer",
+                timestamp: new Date(Date.now() - 86400000).toISOString(),
+                text: "Surges under load and dies unless choke is half on."
+              }
+            ]
+          }
+        ];
+
+        let added = 0;
+        samples.forEach(function (sample) {
+          const exists = state.orders.some(o => o.roNumber === sample.roNumber);
+          if (!exists) {
+            state.orders.unshift(sample);
+            state.expandedOrderIds[sample.id] = true;
+            added += 1;
+          }
+        });
+
+        if (added > 0) {
+          saveOrdersState();
+          renderConsoleOrders();
+          showToast("Loaded " + added + " sample Repair Order(s).");
+        } else {
+          showToast("Sample Repair Orders are already loaded.");
+        }
+      };
+
+      window.toggleOrderCardExpand = function (orderId) {
+        state.expandedOrderIds[orderId] = !state.expandedOrderIds[orderId];
+        renderConsoleOrders();
+      };
+
+      window.updateOrderField = function (orderId, field, value) {
+        const ord = state.orders.find(o => o.id === orderId);
+        if (!ord) return;
+        ord[field] = value;
+        saveOrdersState();
+        renderConsoleOrders();
+        showToast("Updated " + ord.roNumber + ".");
+      };
+
+      window.advanceOrderStage = function (orderId) {
+        const ord = state.orders.find(o => o.id === orderId);
+        if (!ord) return;
+        const idx = LIFECYCLE_STAGES.indexOf(ord.stage);
+        if (idx >= 0 && idx < LIFECYCLE_STAGES.length - 1) {
+          ord.stage = LIFECYCLE_STAGES[idx + 1];
+          saveOrdersState();
+          renderConsoleOrders();
+          showToast(ord.roNumber + " moved to " + ord.stage + ".");
+        }
+      };
+
+      window.addOrderLineItem = function (orderId) {
+        const ord = state.orders.find(o => o.id === orderId);
+        if (!ord) return;
+        const descEl = document.getElementById("new-li-desc-" + orderId);
+        const qtyEl = document.getElementById("new-li-qty-" + orderId);
+        const priceEl = document.getElementById("new-li-price-" + orderId);
+        const typeEl = document.getElementById("new-li-type-" + orderId);
+
+        const desc = String(descEl?.value || "").trim();
+        const qty = parseFloat(qtyEl?.value || "1");
+        const price = parseFloat(priceEl?.value || "0");
+        const itemType = String(typeEl?.value || "labor");
+
+        if (!desc || !Number.isFinite(qty) || qty <= 0 || !Number.isFinite(price) || price < 0) {
+          showToast("Enter a valid item description, quantity, and price.");
+          return;
+        }
+
+        ord.lineItems = ord.lineItems || [];
+        ord.lineItems.push({
+          id: "li_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          description: desc,
+          qty: qty,
+          unitPrice: Math.round(price * 100) / 100,
+          type: itemType
+        });
+        ord.estimatedTotal = computeOrderInvoiceTotal(ord);
+        saveOrdersState();
+        renderConsoleOrders();
+        showToast("Added line item to " + ord.roNumber + ".");
+      };
+
+      window.removeOrderLineItem = function (orderId, itemId) {
+        const ord = state.orders.find(o => o.id === orderId);
+        if (!ord || !Array.isArray(ord.lineItems)) return;
+        ord.lineItems = ord.lineItems.filter(li => li.id !== itemId);
+        ord.estimatedTotal = computeOrderInvoiceTotal(ord);
+        saveOrdersState();
+        renderConsoleOrders();
+      };
+
+      window.postShopOrderMessage = function (orderId) {
+        const ord = state.orders.find(o => o.id === orderId);
+        const input = document.getElementById("shop-msg-input-" + orderId);
+        const text = String(input?.value || "").trim();
+        if (!ord || !text) return;
+
+        ord.messages = ord.messages || [];
+        ord.messages.push({
+          id: "msg_" + Date.now(),
+          sender: "Shop",
+          timestamp: new Date().toISOString(),
+          text: text
+        });
+        saveOrdersState();
+        renderConsoleOrders();
+        showToast("Posted customer update on " + ord.roNumber + ".");
+      };
+
+      window.recordOrderPayment = function (orderId) {
+        const ord = state.orders.find(o => o.id === orderId);
+        if (!ord) return;
+
+        const amtInput = document.getElementById("pay-amt-" + orderId);
+        const methodInput = document.getElementById("pay-method-" + orderId);
+        const dateInput = document.getElementById("pay-date-" + orderId);
+        const refInput = document.getElementById("pay-ref-" + orderId);
+
+        const amount = Math.round((parseFloat(amtInput?.value || "0") || 0) * 100) / 100;
+        const method = String(methodInput?.value || "Cash");
+        const payDate = String(dateInput?.value || getTodayIsoDate());
+        const payRef = String(refInput?.value || "").trim();
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+          showToast("Enter a valid payment amount greater than $0.00.");
+          return;
+        }
+
+        const invoiceTotal = computeOrderInvoiceTotal(ord);
+        const alreadyPaid = computeOrderPaidTotal(ord.id);
+        const remainingBalance = Math.max(0, Math.round((invoiceTotal - alreadyPaid) * 100) / 100);
+
+        // Duplicate payment prevention
+        if (invoiceTotal > 0 && remainingBalance <= 0) {
+          showToast(ord.roNumber + " is already paid in full (" + formatExactCurrency(alreadyPaid) + "). Duplicate blocked.");
+          return;
+        }
+        if (invoiceTotal > 0 && amount > remainingBalance + 0.01) {
+          showToast(
+            "Payment exceeds remaining balance of " +
+              formatExactCurrency(remainingBalance) +
+              ". Update invoice items first if total increased."
+          );
+          return;
+        }
+        if (payRef) {
+          const dupRef = state.ledgerEntries.some(
+            e => e.bucket === "money_in" && e.orderId === ord.id && String(e.paymentRef || "").toLowerCase() === payRef.toLowerCase()
+          );
+          if (dupRef) {
+            showToast("Duplicate payment reference '" + payRef + "' already logged for " + ord.roNumber + ".");
+            return;
+          }
+        }
+
+        const paymentEntry = {
+          id: "fin_pay_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          orderId: ord.id,
+          roRef: ord.roNumber,
+          paymentRef: payRef || ord.roNumber + "-PMT-" + (state.ledgerEntries.length + 1),
+          date: payDate,
+          bucket: "money_in",
+          status: "PAID",
+          amount: amount,
+          method: method,
+          description: ord.roNumber + " PAID • " + ord.asset + " (" + ord.customerName + ")"
+        };
+
+        state.ledgerEntries.unshift(paymentEntry);
+        saveLedgerState();
+
+        const newPaidTotal = computeOrderPaidTotal(ord.id);
+        if (invoiceTotal > 0 && newPaidTotal >= invoiceTotal - 0.01) {
+          ord.stage = "Paid & Closed";
+        }
+        ord.messages = ord.messages || [];
+        ord.messages.push({
+          id: "msg_" + Date.now(),
+          sender: "Shop",
+          timestamp: new Date().toISOString(),
+          text:
+            "Payment recorded: " +
+            formatExactCurrency(amount) +
+            " via " +
+            method +
+            (newPaidTotal >= invoiceTotal ? " (Paid in full & closed)." : ".")
+        });
+
+        saveOrdersState();
+        renderConsoleOrders();
+        showToast("Recorded " + formatExactCurrency(amount) + " PAID on " + ord.roNumber + ".");
+      };
+
+      window.renderConsoleOrders = function () {
+        const listEl = document.getElementById("console-orders-list");
+        if (!listEl) return;
+
+        const searchTerm = String(document.getElementById("orders-search-input")?.value || "")
+          .trim()
+          .toLowerCase();
+        const stageFilter = String(document.getElementById("orders-stage-filter")?.value || "all");
+
+        const filtered = state.orders.filter(function (ord) {
+          const matchesStage = stageFilter === "all" || ord.stage === stageFilter;
+          if (!matchesStage) return false;
+          if (!searchTerm) return true;
+          const haystack = [ord.roNumber, ord.customerName, ord.phone, ord.asset, ord.vin]
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(searchTerm);
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML =
+            '<div class="rounded-xl border border-[#272a30] bg-[#101218] p-6 text-center text-xs sm:text-sm text-gray-400">' +
+            'No Repair Orders match your current filter. Click <strong>"+ Load Sample Orders"</strong> or submit a customer request to create one.' +
+            "</div>";
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map(function (ord) {
+            const isExpanded = Boolean(state.expandedOrderIds[ord.id]);
+            const invoiceTotal = computeOrderInvoiceTotal(ord);
+            const paidTotal = computeOrderPaidTotal(ord.id);
+            const balanceDue = Math.max(0, Math.round((invoiceTotal - paidTotal) * 100) / 100);
+            const isPaidFull = invoiceTotal > 0 && balanceDue <= 0;
+
+            const stageOptions = LIFECYCLE_STAGES.map(function (st) {
+              return (
+                '<option value="' +
+                escapeHtml(st) +
+                '"' +
+                (ord.stage === st ? " selected" : "") +
+                ">" +
+                escapeHtml(st) +
+                "</option>"
+              );
+            }).join("");
+
+            const partsOptions = PARTS_STATUSES.map(function (ps) {
+              return (
+                '<option value="' +
+                escapeHtml(ps) +
+                '"' +
+                (ord.partsStatus === ps ? " selected" : "") +
+                ">" +
+                escapeHtml(ps) +
+                "</option>"
+              );
+            }).join("");
+
+            const lineItemsRows = (ord.lineItems || [])
+              .map(function (li) {
+                const sub = (Number(li.qty) || 0) * (Number(li.unitPrice) || 0);
+                return (
+                  '<div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#272a30]/70 text-xs">' +
+                  '<div class="min-w-0">' +
+                  '<span class="uppercase text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1b1f2a] text-amber-300 mr-1.5">' +
+                  escapeHtml(li.type || "labor") +
+                  "</span>" +
+                  '<span class="text-gray-200">' +
+                  escapeHtml(li.description) +
+                  " (×" +
+                  Number(li.qty) +
+                  " @ " +
+                  formatExactCurrency(li.unitPrice) +
+                  ")</span></div>" +
+                  '<div class="flex items-center gap-2 shrink-0">' +
+                  '<span class="font-bold text-gray-100 tabular-nums">' +
+                  formatExactCurrency(sub) +
+                  "</span>" +
+                  '<button type="button" onclick="removeOrderLineItem(\'' +
+                  escapeHtml(ord.id) +
+                  "','" +
+                  escapeHtml(li.id) +
+                  '\')" class="text-rose-400 hover:text-rose-300 font-bold px-1" title="Remove item">&times;</button>' +
+                  "</div></div>"
+                );
+              })
+              .join("");
+
+            const messagesHtml = (ord.messages || [])
+              .map(function (m) {
+                const isShop = m.sender === "Shop";
+                return (
+                  '<div class="rounded-lg border p-2.5 text-xs ' +
+                  (isShop ? "border-amber-500/35 bg-amber-500/10" : "border-[#272a30] bg-[#141720]") +
+                  '">' +
+                  '<div class="flex justify-between text-[10px] font-bold mb-0.5 ' +
+                  (isShop ? "text-amber-300" : "text-gray-400") +
+                  '">' +
+                  "<span>" +
+                  escapeHtml(m.sender) +
+                  "</span><span>" +
+                  escapeHtml(formatTimestamp(m.timestamp)) +
+                  "</span></div>" +
+                  '<div class="text-gray-200">' +
+                  escapeHtml(m.text) +
+                  "</div></div>"
+                );
+              })
+              .join("");
+
+            return (
+              '<article class="rounded-xl border border-[#272a30] bg-[#101218] p-4 sm:p-5 space-y-4">' +
+              '<div class="flex flex-wrap items-start justify-between gap-3">' +
+              '<div class="space-y-1">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+              '<span class="text-sm font-black text-amber-400 tabular-nums">' +
+              escapeHtml(ord.roNumber) +
+              "</span>" +
+              '<span class="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">' +
+              escapeHtml(ord.stage) +
+              "</span>" +
+              '<span class="rounded-full border border-[#272a30] bg-[#171b24] px-2.5 py-0.5 text-[11px] text-gray-300 tabular-nums">PIN: ' +
+              escapeHtml(ord.pin) +
+              "</span>" +
+              (isPaidFull
+                ? '<span class="rounded-full border border-emerald-500/50 bg-emerald-950/50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">PAID IN FULL</span>'
+                : "") +
+              "</div>" +
+              '<h3 class="text-base sm:text-lg font-black text-gray-100">' +
+              escapeHtml(ord.asset) +
+              "</h3>" +
+              '<p class="text-xs text-gray-400">' +
+              escapeHtml(ord.customerName) +
+              " &bull; " +
+              escapeHtml(ord.phone) +
+              (ord.email ? " &bull; " + escapeHtml(ord.email) : "") +
+              " &bull; Pref: <strong>" +
+              escapeHtml(ord.contactMethod || "Text / SMS") +
+              "</strong></p></div>" +
+              '<div class="flex flex-wrap items-center gap-2">' +
+              '<div class="text-right mr-2">' +
+              '<div class="text-sm font-black text-gray-100 tabular-nums">Invoice: ' +
+              formatExactCurrency(invoiceTotal) +
+              "</div>" +
+              '<div class="text-[11px] tabular-nums ' +
+              (balanceDue > 0 ? "text-amber-300" : "text-emerald-400") +
+              '">Paid: ' +
+              formatExactCurrency(paidTotal) +
+              " &bull; Due: " +
+              formatExactCurrency(balanceDue) +
+              "</div></div>" +
+              (ord.stage !== "Paid & Closed"
+                ? '<button type="button" onclick="advanceOrderStage(\'' +
+                  escapeHtml(ord.id) +
+                  '\')" class="btn-ghost px-3 py-2 text-xs font-bold text-amber-300">Next Stage &rarr;</button>'
+                : "") +
+              '<button type="button" onclick="toggleOrderCardExpand(\'' +
+              escapeHtml(ord.id) +
+              '\')" class="btn-amber px-3.5 py-2 text-xs uppercase tracking-wider">' +
+              (isExpanded ? "Collapse" : "Manage RO") +
+              "</button></div></div>" +
+              (isExpanded
+                ? '<div class="border-t border-[#272a30] pt-4 space-y-5">' +
+                  '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
+                  "<div>" +
+                  '<label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Lifecycle Stage</label>' +
+                  '<select onchange="updateOrderField(\'' +
+                  escapeHtml(ord.id) +
+                  "', 'stage', this.value)\" class=\"input-field min-h-[38px] text-xs\">" +
+                  stageOptions +
+                  "</select></div>" +
+                  "<div>" +
+                  '<label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Parts Status</label>' +
+                  '<select onchange="updateOrderField(\'' +
+                  escapeHtml(ord.id) +
+                  "', 'partsStatus', this.value)\" class=\"input-field min-h-[38px] text-xs\">" +
+                  partsOptions +
+                  "</select></div>" +
+                  "<div>" +
+                  '<label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Confirmed Appointment Slot</label>' +
+                  '<input type="text" value="' +
+                  escapeHtml(ord.confirmedAppointment || "") +
+                  '" onchange="updateOrderField(\'' +
+                  escapeHtml(ord.id) +
+                  "', 'confirmedAppointment', this.value)\" placeholder=\"e.g., Fri 5:00 PM Confirmed\" class=\"input-field min-h-[38px] text-xs\" />" +
+                  "</div></div>" +
+                  '<div class="rounded-xl border border-[#272a30] bg-[#141720] p-3.5 space-y-2.5">' +
+                  '<div class="text-xs font-black uppercase tracking-wider text-amber-400">Estimate &amp; Invoice Line Items</div>' +
+                  "<div>" +
+                  (lineItemsRows || '<p class="text-xs text-gray-400">No line items yet.</p>') +
+                  "</div>" +
+                  '<div class="grid grid-cols-1 sm:grid-cols-6 gap-2 pt-2">' +
+                  '<input type="text" id="new-li-desc-' +
+                  escapeHtml(ord.id) +
+                  '" placeholder="Labor or part description..." class="input-field sm:col-span-2 min-h-[36px] text-xs" />' +
+                  '<select id="new-li-type-' +
+                  escapeHtml(ord.id) +
+                  '" class="input-field min-h-[36px] text-xs"><option value="labor">Labor</option><option value="parts">Parts</option></select>' +
+                  '<input type="number" id="new-li-qty-' +
+                  escapeHtml(ord.id) +
+                  '" value="1" step="0.5" min="0.5" class="input-field min-h-[36px] text-xs tabular-nums" />' +
+                  '<input type="number" id="new-li-price-' +
+                  escapeHtml(ord.id) +
+                  '" placeholder="Unit $" step="0.01" min="0" class="input-field min-h-[36px] text-xs tabular-nums" />' +
+                  '<button type="button" onclick="addOrderLineItem(\'' +
+                  escapeHtml(ord.id) +
+                  '\')" class="btn-ghost min-h-[36px] px-3 text-xs font-bold text-amber-300">+ Add Item</button>' +
+                  "</div></div>" +
+                  '<div class="rounded-xl border border-emerald-500/40 bg-emerald-950/15 p-3.5 space-y-2.5">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                  '<span class="text-xs font-black uppercase tracking-wider text-emerald-300">Record Customer Payment (Syncs to Finance Ledger)</span>' +
+                  '<span class="text-xs text-gray-300 tabular-nums">Remaining Balance: <strong>' +
+                  formatExactCurrency(balanceDue) +
+                  "</strong></span></div>" +
+                  (isPaidFull
+                    ? '<p class="text-xs text-emerald-300 font-semibold">Full invoice amount (' +
+                      formatExactCurrency(paidTotal) +
+                      ") has been recorded as PAID. Duplicate payment logging is blocked.</p>"
+                    : '<div class="grid grid-cols-1 sm:grid-cols-5 gap-2">' +
+                      '<input type="number" id="pay-amt-' +
+                      escapeHtml(ord.id) +
+                      '" value="' +
+                      balanceDue.toFixed(2) +
+                      '" step="0.01" min="0.01" class="input-field min-h-[38px] text-xs tabular-nums" />' +
+                      '<select id="pay-method-' +
+                      escapeHtml(ord.id) +
+                      '" class="input-field min-h-[38px] text-xs"><option value="Cash">Cash</option><option value="Card">Card</option><option value="Venmo / Zelle">Venmo / Zelle</option><option value="Check">Check</option></select>' +
+                      '<input type="date" id="pay-date-' +
+                      escapeHtml(ord.id) +
+                      '" value="' +
+                      getTodayIsoDate() +
+                      '" class="input-field min-h-[38px] text-xs tabular-nums" />' +
+                      '<input type="text" id="pay-ref-' +
+                      escapeHtml(ord.id) +
+                      '" placeholder="Receipt / Ref # (opt)" class="input-field min-h-[38px] text-xs" />' +
+                      '<button type="button" onclick="recordOrderPayment(\'' +
+                      escapeHtml(ord.id) +
+                      '\')" class="btn-amber min-h-[38px] px-3 text-xs uppercase tracking-wider">Record Payment</button>' +
+                      "</div>") +
+                  "</div>" +
+                  '<div class="space-y-2">' +
+                  '<div class="text-xs font-bold uppercase tracking-wider text-gray-300">Customer Status Thread</div>' +
+                  '<div class="space-y-1.5 max-h-48 overflow-y-auto">' +
+                  messagesHtml +
+                  "</div>" +
+                  '<div class="flex gap-2">' +
+                  '<input type="text" id="shop-msg-input-' +
+                  escapeHtml(ord.id) +
+                  '" placeholder="Post update visible in customer RO tracker..." class="input-field flex-1 min-h-[38px] text-xs" />' +
+                  '<button type="button" onclick="postShopOrderMessage(\'' +
+                  escapeHtml(ord.id) +
+                  '\')" class="btn-ghost px-3.5 py-2 text-xs font-bold text-amber-300">Post Update</button>' +
+                  "</div></div></div>"
+                : "") +
+              "</article>"
+            );
+          })
+          .join("");
+      };
+
+      /* --------------------------------------------------------------------
+         9. PAYMENT-BASED ALL-IN-ONE FINANCE & REPORTING PERIODS
+         -------------------------------------------------------------------- */
+      const PERIOD_LABELS = {
+        this_month: "This Month",
+        last_30: "Last 30 Days",
+        this_quarter: "This Quarter",
+        ytd: "Year to Date",
+        all_time: "All Time"
+      };
+
+      function isEntryInSelectedPeriod(entryDateStr) {
+        if (state.financePeriod === "all_time") return true;
+        const parsed = new Date(String(entryDateStr || "") + "T12:00:00");
+        if (Number.isNaN(parsed.getTime())) return true;
+
+        const now = new Date();
+        if (state.financePeriod === "this_month") {
+          return parsed.getFullYear() === now.getFullYear() && parsed.getMonth() === now.getMonth();
+        }
+        if (state.financePeriod === "last_30") {
+          const cutoff = new Date(now.getTime() - 30 * 86400000);
+          return parsed >= cutoff;
+        }
+        if (state.financePeriod === "this_quarter") {
+          const curQ = Math.floor(now.getMonth() / 3);
+          const entQ = Math.floor(parsed.getMonth() / 3);
+          return parsed.getFullYear() === now.getFullYear() && entQ === curQ;
+        }
+        if (state.financePeriod === "ytd") {
+          return parsed.getFullYear() === now.getFullYear();
+        }
+        return true;
+      }
+
+      window.setFinancePeriod = function (periodKey) {
+        state.financePeriod = periodKey in PERIOD_LABELS ? periodKey : "all_time";
+        document.querySelectorAll("#finance-period-buttons button").forEach(function (btn) {
+          const active = btn.getAttribute("data-period") === state.financePeriod;
+          btn.classList.toggle("text-amber-300", active);
+          btn.classList.toggle("border-amber-500/50", active);
+        });
+        renderFinanceDashboard();
+      };
+
       function bucketLabel(bucket) {
         switch (bucket) {
           case "money_in":
-            return "Money In";
+            return "Payment Collected";
           case "supplies_out":
-            return "Supplies Out";
+            return "Parts & Supplies Out";
           case "expenses_out":
             return "Shop Expenses";
           case "owner_draw":
@@ -1238,52 +3082,56 @@
         }
       }
 
-      function computeFinanceMetrics() {
-        let grossMoneyIn = 0;
+      function computeFinanceMetricsForPeriod() {
+        let grossPaymentsCollected = 0;
         let directSuppliesOut = 0;
         let shopExpensesOut = 0;
-        let ownerDraws = 0;
+        let ownerDrawsTaken = 0;
 
-        for (let i = 0; i < state.ledgerEntries.length; i += 1) {
-          const entry = state.ledgerEntries[i];
+        const periodEntries = state.ledgerEntries.filter(e => isEntryInSelectedPeriod(e.date));
+
+        periodEntries.forEach(function (entry) {
           const amt = Math.max(0, Number(entry.amount) || 0);
           if (entry.bucket === "money_in") {
-            grossMoneyIn += amt;
+            grossPaymentsCollected += amt;
           } else if (entry.bucket === "supplies_out") {
             directSuppliesOut += amt;
           } else if (entry.bucket === "expenses_out") {
             shopExpensesOut += amt;
           } else if (entry.bucket === "owner_draw") {
-            ownerDraws += amt;
+            ownerDrawsTaken += amt;
           }
-        }
+        });
 
-        const netBeforeTax = grossMoneyIn - directSuppliesOut - shopExpensesOut;
-        const positiveNet = Math.max(0, netBeforeTax);
+        const netOperatingCashFlow = grossPaymentsCollected - directSuppliesOut - shopExpensesOut;
+        const positiveNet = Math.max(0, netOperatingCashFlow);
         const reserveRateDecimal = (Number(state.taxReserveRate) || 0) / 100;
-        const taxSetAside = positiveNet * reserveRateDecimal;
+        const estimatedTaxReserve = positiveNet * reserveRateDecimal;
         const estSelfEmploymentTax = positiveNet * 0.9235 * 0.153;
-        const trueTakeHomePay = netBeforeTax - taxSetAside;
-        const cashOnHandAfterDraws = netBeforeTax - ownerDraws;
+        const netAfterTaxReserve = netOperatingCashFlow - estimatedTaxReserve;
+        const remainingShopCash = netOperatingCashFlow - ownerDrawsTaken;
         const iowaIncomeRef = positiveNet * 0.038;
 
         return {
-          grossMoneyIn: grossMoneyIn,
+          periodEntries: periodEntries,
+          grossPaymentsCollected: grossPaymentsCollected,
           directSuppliesOut: directSuppliesOut,
           shopExpensesOut: shopExpensesOut,
-          netBeforeTax: netBeforeTax,
+          netOperatingCashFlow: netOperatingCashFlow,
           positiveNet: positiveNet,
-          taxSetAside: taxSetAside,
+          estimatedTaxReserve: estimatedTaxReserve,
           estSelfEmploymentTax: estSelfEmploymentTax,
-          trueTakeHomePay: trueTakeHomePay,
-          ownerDraws: ownerDraws,
-          cashOnHandAfterDraws: cashOnHandAfterDraws,
+          netAfterTaxReserve: netAfterTaxReserve,
+          ownerDrawsTaken: ownerDrawsTaken,
+          remainingShopCash: remainingShopCash,
           iowaIncomeRef: iowaIncomeRef
         };
       }
 
       function renderFinanceDashboard() {
-        const m = computeFinanceMetrics();
+        const m = computeFinanceMetricsForPeriod();
+        const periodTitle = PERIOD_LABELS[state.financePeriod] || "All Time";
+
         const rateInput = document.getElementById("finance-reserve-rate");
         if (rateInput && document.activeElement !== rateInput) {
           rateInput.value = Number(state.taxReserveRate).toFixed(1);
@@ -1294,39 +3142,40 @@
           if (el) el.textContent = val;
         };
 
-        setText("kpi-gross-in", formatExactCurrency(m.grossMoneyIn));
+        setText("finance-period-label", periodTitle);
+        setText("tax-planner-period-name", periodTitle);
+        setText("kpi-gross-in", formatExactCurrency(m.grossPaymentsCollected));
         setText("kpi-supplies-out", formatExactCurrency(m.directSuppliesOut));
         setText("kpi-expenses-out", formatExactCurrency(m.shopExpensesOut));
-        setText("kpi-net-before-tax", formatExactCurrency(m.netBeforeTax));
-        setText("kpi-tax-set-aside", formatExactCurrency(m.taxSetAside));
-        setText("kpi-reserve-label", Number(state.taxReserveRate).toFixed(1) + "% of positive net profit");
+        setText("kpi-net-before-tax", formatExactCurrency(m.netOperatingCashFlow));
+        setText("kpi-tax-set-aside", formatExactCurrency(m.estimatedTaxReserve));
+        setText("kpi-reserve-label", Number(state.taxReserveRate).toFixed(1) + "% of positive net operating cash flow");
         setText("kpi-est-se-tax", formatExactCurrency(m.estSelfEmploymentTax));
-        setText("kpi-true-take-home", formatExactCurrency(m.trueTakeHomePay));
-        setText("kpi-owner-draws", formatExactCurrency(m.ownerDraws));
-        setText("kpi-cash-after-draws", formatExactCurrency(m.cashOnHandAfterDraws));
+        setText("kpi-true-take-home", formatExactCurrency(m.netAfterTaxReserve));
+        setText("kpi-owner-draws", formatExactCurrency(m.ownerDrawsTaken) + " Draws");
+        setText("kpi-cash-after-draws", "Remaining Shop Cash: " + formatExactCurrency(m.remainingShopCash));
 
         const plannerEl = document.getElementById("tax-planner-summary");
         if (plannerEl) {
           plannerEl.textContent = "";
-
           const cards = [
             {
-              title: "Reserve vs. Est. SE Tax",
-              value: formatExactCurrency(m.taxSetAside) + " / " + formatExactCurrency(m.estSelfEmploymentTax),
+              title: "Tax Reserve vs. Est. SE Tax",
+              value: formatExactCurrency(m.estimatedTaxReserve) + " / " + formatExactCurrency(m.estSelfEmploymentTax),
               sub:
-                m.taxSetAside >= m.estSelfEmploymentTax
+                m.estimatedTaxReserve >= m.estSelfEmploymentTax
                   ? "Reserve covers estimated SE tax buffer"
                   : "Reserve is below estimated SE tax"
             },
             {
               title: "IA 3.8% Income Tax Ref.",
               value: formatExactCurrency(m.iowaIncomeRef),
-              sub: "Illustrative 3.8% on positive net profit"
+              sub: "Illustrative 3.8% on positive net cash flow"
             },
             {
-              title: "SE $400 Threshold Status",
+              title: "SE $400 Annual Net Threshold",
               value: m.positiveNet >= 400 ? "Over $400 Net" : "Under $400 Net",
-              sub: "Positive net profit: " + formatExactCurrency(m.positiveNet)
+              sub: "Period positive net: " + formatExactCurrency(m.positiveNet)
             }
           ];
 
@@ -1349,80 +3198,8 @@
           });
         }
 
-        populateRoSyncDropdown();
-        renderLedgerTable();
+        renderLedgerTable(m.periodEntries);
       }
-
-      function populateRoSyncDropdown() {
-        const selectEl = document.getElementById("finance-ro-sync-select");
-        if (!selectEl) return;
-
-        const currentVal = selectEl.value;
-        selectEl.textContent = "";
-
-        const defaultOpt = document.createElement("option");
-        defaultOpt.value = "";
-        defaultOpt.textContent = "Select Repair Order to Sync...";
-        selectEl.appendChild(defaultOpt);
-
-        state.orders.forEach(function (ord) {
-          const opt = document.createElement("option");
-          opt.value = ord.id;
-          opt.textContent =
-            ord.roNumber +
-            " • " +
-            ord.asset +
-            " (" +
-            formatExactCurrency(ord.estimatedTotal || 0) +
-            " • " +
-            ord.status +
-            ")";
-          selectEl.appendChild(opt);
-        });
-
-        if (currentVal) {
-          selectEl.value = currentVal;
-        }
-      }
-
-      window.syncSelectedOrderToLedger = function () {
-        const selectEl = document.getElementById("finance-ro-sync-select");
-        const orderId = String(selectEl?.value || "");
-        if (!orderId) {
-          showFinanceFeedback("Choose a Repair Order from the dropdown first.", true);
-          return;
-        }
-
-        const ord = state.orders.find(o => o.id === orderId);
-        if (!ord) {
-          showFinanceFeedback("Selected Repair Order could not be found.", true);
-          return;
-        }
-
-        const amt = Math.max(0, Number(ord.estimatedTotal) || 0);
-        if (amt <= 0) {
-          showFinanceFeedback(
-            ord.roNumber + " currently has a $0.00 estimate—enter the collected amount manually in Quick Entry.",
-            true
-          );
-          return;
-        }
-
-        const entry = {
-          id: "fin_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-          date: getTodayIsoDate(),
-          roRef: ord.roNumber,
-          bucket: "money_in",
-          amount: amt,
-          method: ord.contactMethod || "RO Sync",
-          description: ord.asset + " (" + ord.customerName + " • " + ord.status + ")"
-        };
-
-        state.ledgerEntries.unshift(entry);
-        writeStoredLedger(state.ledgerEntries);
-        showFinanceFeedback("Synced " + formatExactCurrency(amt) + " Money In from " + ord.roNumber + ".", false);
-        renderFinanceDashboard();
-      };
 
       function showFinanceFeedback(msg, isError) {
         const el = document.getElementById("finance-feedback");
@@ -1440,7 +3217,7 @@
         const val = parseFloat(event?.target?.value);
         if (Number.isFinite(val) && val >= 0 && val <= 75) {
           state.taxReserveRate = Math.round(val * 10) / 10;
-          writeStoredReserveRate(state.taxReserveRate);
+          safeWriteString(STORAGE_KEYS.RESERVE_RATE, state.taxReserveRate);
           renderFinanceDashboard();
         }
       };
@@ -1450,14 +3227,14 @@
         const descInput = document.getElementById("fin-desc");
         if (!descInput) return;
 
-        if (bucket === "owner_draw" && !descInput.value.trim()) {
-          descInput.placeholder = "Owner draw to personal/household account (not a business expense)";
-        } else if (bucket === "expenses_out" && !descInput.value.trim()) {
-          descInput.placeholder = "Shop consumables, gloves, cleaner, shop light/heat (Water: $0.00)";
-        } else if (bucket === "supplies_out" && !descInput.value.trim()) {
-          descInput.placeholder = "Customer-billed parts or direct job materials";
-        } else if (!descInput.value.trim()) {
-          descInput.placeholder = "e.g., 2008 Savana 6.0L brake job payment";
+        if (bucket === "owner_draw") {
+          descInput.placeholder = "Owner draw to personal account (tracked apart from expenses)";
+        } else if (bucket === "expenses_out") {
+          descInput.placeholder = "Shop consumables, gloves, cleaner, shop heat (Water: $0.00)";
+        } else if (bucket === "supplies_out") {
+          descInput.placeholder = "Job parts or direct repair materials purchased";
+        } else {
+          descInput.placeholder = "Direct customer payment collected";
         }
       };
 
@@ -1470,7 +3247,7 @@
         const roRef = String(document.getElementById("fin-ro-ref")?.value || "").trim();
         const bucket = String(document.getElementById("fin-type")?.value || "money_in");
         const amountNum = parseFloat(document.getElementById("fin-amount")?.value);
-        const method = String(document.getElementById("fin-method")?.value || "").trim();
+        const method = String(document.getElementById("fin-method")?.value || "Cash").trim();
         const desc = String(document.getElementById("fin-desc")?.value || "").trim();
 
         if (!Number.isFinite(amountNum) || amountNum <= 0) {
@@ -1489,8 +3266,9 @@
         if (state.editingEntryId) {
           const idx = state.ledgerEntries.findIndex(e => e.id === state.editingEntryId);
           if (idx !== -1) {
+            const existing = state.ledgerEntries[idx];
             state.ledgerEntries[idx] = {
-              id: state.editingEntryId,
+              ...existing,
               date: dateVal,
               roRef: roRef,
               bucket: bucket,
@@ -1509,14 +3287,15 @@
             date: dateVal,
             roRef: roRef,
             bucket: bucket,
+            status: bucket === "money_in" ? "PAID" : "RECORDED",
             amount: roundedAmt,
             method: method,
             description: desc
           });
-          showFinanceFeedback("Saved " + bucketLabel(bucket) + " entry of " + formatExactCurrency(roundedAmt) + ".", false);
+          showFinanceFeedback("Saved " + bucketLabel(bucket) + " of " + formatExactCurrency(roundedAmt) + ".", false);
         }
 
-        writeStoredLedger(state.ledgerEntries);
+        saveLedgerState();
         document.getElementById("fin-amount").value = "";
         document.getElementById("fin-desc").value = "";
         document.getElementById("fin-ro-ref").value = "";
@@ -1532,7 +3311,7 @@
         document.getElementById("fin-ro-ref").value = entry.roRef || "";
         document.getElementById("fin-type").value = entry.bucket || "money_in";
         document.getElementById("fin-amount").value = String(entry.amount || "");
-        document.getElementById("fin-method").value = entry.method || "";
+        ensureSelectOption(document.getElementById("fin-method"), entry.method || "Cash");
         document.getElementById("fin-desc").value = entry.description || "";
 
         document.getElementById("btn-save-finance-entry").textContent = "Update Entry";
@@ -1553,7 +3332,7 @@
         if (state.editingEntryId === entryId) {
           window.cancelFinanceEdit();
         }
-        writeStoredLedger(state.ledgerEntries);
+        saveLedgerState();
         showFinanceFeedback("Removed ledger entry.", false);
         renderFinanceDashboard();
       };
@@ -1565,15 +3344,19 @@
           btn.classList.toggle("text-amber-300", active);
           btn.classList.toggle("border-amber-500/50", active);
         });
-        renderLedgerTable();
+        renderFinanceDashboard();
       };
 
-      function renderLedgerTable() {
+      function renderLedgerTable(periodEntries) {
         const tbody = document.getElementById("finance-ledger-tbody");
         if (!tbody) return;
         tbody.textContent = "";
 
-        const rows = state.ledgerEntries.filter(function (entry) {
+        const baseEntries = Array.isArray(periodEntries)
+          ? periodEntries
+          : state.ledgerEntries.filter(e => isEntryInSelectedPeriod(e.date));
+
+        const rows = baseEntries.filter(function (entry) {
           return state.ledgerFilter === "all" || entry.bucket === state.ledgerFilter;
         });
 
@@ -1582,7 +3365,7 @@
           const td = document.createElement("td");
           td.colSpan = 7;
           td.className = "py-6 px-4 text-center text-xs text-gray-400";
-          td.textContent = "No ledger entries match the current filter.";
+          td.textContent = "No ledger entries match the selected reporting period and category filter.";
           tr.appendChild(td);
           tbody.appendChild(tr);
           return;
@@ -1657,147 +3440,117 @@
         });
       }
 
-      function escapeCsvCell(val) {
-        const s = String(val === undefined || val === null ? "" : val);
-        return '"' + s.replace(/"/g, '""') + '"';
+      /* --------------------------------------------------------------------
+         10. CSV EXPORT & FULL SHOP JSON BACKUP/RESTORE
+         -------------------------------------------------------------------- */
+      function downloadBlobFile(content, mimeType, fileName) {
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          return true;
+        } catch (_err) {
+          return false;
+        }
       }
 
       window.exportLedgerCsv = function () {
-        const headers = ["Date", "RO_Ref", "Bucket", "Amount", "Method", "Description"];
+        const escapeCsv = val => '"' + String(val ?? "").replace(/"/g, '""') + '"';
+        const headers = ["Date", "RO_Ref", "Payment_Ref", "Category", "Status", "Amount", "Method", "Description"];
         const lines = [headers.join(",")];
 
         state.ledgerEntries.forEach(function (e) {
           lines.push(
             [
-              escapeCsvCell(e.date),
-              escapeCsvCell(e.roRef),
-              escapeCsvCell(e.bucket),
-              escapeCsvCell(Number(e.amount || 0).toFixed(2)),
-              escapeCsvCell(e.method),
-              escapeCsvCell(e.description)
+              escapeCsv(e.date),
+              escapeCsv(e.roRef),
+              escapeCsv(e.paymentRef || ""),
+              escapeCsv(e.bucket),
+              escapeCsv(e.status || ""),
+              escapeCsv(Number(e.amount || 0).toFixed(2)),
+              escapeCsv(e.method),
+              escapeCsv(e.description)
             ].join(",")
           );
         });
 
-        try {
-          const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = "thompsons-repair-clinic-finance-" + getTodayIsoDate() + ".csv";
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          URL.revokeObjectURL(url);
-          showFinanceFeedback("Exported " + state.ledgerEntries.length + " ledger row(s) to CSV.", false);
-        } catch (_err) {
-          showFinanceFeedback("Could not download CSV in this browser context.", true);
-        }
+        const ok = downloadBlobFile(
+          lines.join("\n"),
+          "text/csv;charset=utf-8;",
+          "thompsons-repair-clinic-finance-" + getTodayIsoDate() + ".csv"
+        );
+        showFinanceFeedback(
+          ok
+            ? "Exported " + state.ledgerEntries.length + " finance row(s) to CSV."
+            : "CSV download blocked in this browser preview.",
+          !ok
+        );
       };
 
-      window.triggerLedgerCsvImport = function () {
-        document.getElementById("finance-csv-file-input")?.click();
+      window.exportFullShopBackup = function () {
+        const payload = {
+          shop: "Thompson's Repair Clinic",
+          exportedAt: new Date().toISOString(),
+          taxReserveRate: state.taxReserveRate,
+          orders: state.orders,
+          ledgerEntries: state.ledgerEntries
+        };
+        const ok = downloadBlobFile(
+          JSON.stringify(payload, null, 2),
+          "application/json",
+          "thompsons-repair-clinic-backup-" + getTodayIsoDate() + ".json"
+        );
+        showToast(ok ? "Exported full shop JSON backup." : "Backup download blocked in preview.");
       };
 
-      function parseCsvLine(line) {
-        const result = [];
-        let current = "";
-        let inQuotes = false;
+      window.triggerFullBackupImport = function () {
+        document.getElementById("full-backup-file-input")?.click();
+      };
 
-        for (let i = 0; i < line.length; i += 1) {
-          const ch = line[i];
-          if (inQuotes) {
-            if (ch === '"' && line[i + 1] === '"') {
-              current += '"';
-              i += 1;
-            } else if (ch === '"') {
-              inQuotes = false;
-            } else {
-              current += ch;
-            }
-          } else if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ",") {
-            result.push(current.trim());
-            current = "";
-          } else {
-            current += ch;
-          }
-        }
-        result.push(current.trim());
-        return result;
-      }
-
-      window.handleLedgerCsvFile = function (event) {
+      window.handleFullBackupFile = function (event) {
         const file = event?.target?.files?.[0];
         if (!file) return;
-
         const reader = new FileReader();
         reader.onload = function (ev) {
-          const text = String(ev?.target?.result || "");
-          const rawLines = text
-            .split(/\r?\n/)
-            .map(l => l.trim())
-            .filter(Boolean);
-
-          if (rawLines.length === 0) {
-            showFinanceFeedback("CSV file was empty.", true);
-            return;
-          }
-
-          let importedCount = 0;
-          rawLines.forEach(function (line, idx) {
-            const cols = parseCsvLine(line);
-            const firstLower = String(cols[0] || "").toLowerCase();
-            if (idx === 0 && (firstLower === "date" || cols[2]?.toLowerCase() === "bucket")) {
-              return;
+          try {
+            const parsed = JSON.parse(String(ev?.target?.result || "{}"));
+            if (!Array.isArray(parsed.orders) || !Array.isArray(parsed.ledgerEntries)) {
+              throw new Error("Invalid backup structure");
             }
-
-            const dateStr = cols[0] || getTodayIsoDate();
-            const roRef = cols[1] || "";
-            let bucket = String(cols[2] || "money_in").toLowerCase();
-            if (bucket === "in" || bucket === "money in") bucket = "money_in";
-            if (bucket === "supplies" || bucket === "supplies out") bucket = "supplies_out";
-            if (bucket === "expenses" || bucket === "shop expenses" || bucket === "expenses out") {
-              bucket = "expenses_out";
+            state.orders = parsed.orders;
+            state.ledgerEntries = parsed.ledgerEntries;
+            if (Number.isFinite(Number(parsed.taxReserveRate))) {
+              state.taxReserveRate = Number(parsed.taxReserveRate);
+              safeWriteString(STORAGE_KEYS.RESERVE_RATE, state.taxReserveRate);
             }
-            if (bucket === "draw" || bucket === "owner draw" || bucket === "owner draws") {
-              bucket = "owner_draw";
-            }
-            if (!["money_in", "supplies_out", "expenses_out", "owner_draw"].includes(bucket)) {
-              bucket = "money_in";
-            }
-
-            const amt = parseFloat(String(cols[3] || "0").replace(/[$,]/g, ""));
-            if (!Number.isFinite(amt) || amt <= 0) return;
-
-            const method = cols[4] || "";
-            const desc = cols[5] || "Imported CSV entry";
-
-            state.ledgerEntries.unshift({
-              id: "fin_csv_" + Date.now() + "_" + importedCount + "_" + Math.floor(Math.random() * 1000),
-              date: dateStr,
-              roRef: roRef,
-              bucket: bucket,
-              amount: Math.round(amt * 100) / 100,
-              method: method,
-              description: desc
-            });
-            importedCount += 1;
-          });
-
-          if (importedCount > 0) {
-            writeStoredLedger(state.ledgerEntries);
+            saveOrdersState();
+            saveLedgerState();
+            renderConsoleOrders();
             renderFinanceDashboard();
-            showFinanceFeedback("Imported " + importedCount + " ledger entry(ies) from CSV.", false);
-          } else {
-            showFinanceFeedback("No valid rows found in CSV.", true);
+            showToast(
+              "Restored " +
+                state.orders.length +
+                " Repair Order(s) and " +
+                state.ledgerEntries.length +
+                " Ledger row(s)."
+            );
+          } catch (_err) {
+            showToast("Could not restore backup: invalid JSON file.");
           }
           event.target.value = "";
         };
         reader.readAsText(file);
       };
 
+      /* --------------------------------------------------------------------
+         11. VIEW & TAB NAVIGATION
+         -------------------------------------------------------------------- */
       window.setConsoleTab = function (tabName) {
         state.consoleTab = tabName === "finance" ? "finance" : "orders";
         const ordersPanel = document.getElementById("console-tab-orders");
@@ -1844,16 +3597,19 @@
         }
 
         if (state.mode === "console") {
-          window.setConsoleTab(state.consoleTab);
+          updateConsoleLockUI();
         }
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
 
-      // Initial render setup
+      /* --------------------------------------------------------------------
+         12. INITIAL BOOTSTRAP
+         -------------------------------------------------------------------- */
       const defaultDateInput = document.getElementById("fin-date");
       if (defaultDateInput && !defaultDateInput.value) {
         defaultDateInput.value = getTodayIsoDate();
       }
+      initVehicleSelectors();
       updateBoardCount();
       renderSelectedServicesBar();
       renderChecklistItems();
