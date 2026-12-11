@@ -218,7 +218,7 @@
           onclick="setActiveMode('console')"
           class="btn-ghost flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-bold"
         >
-          <span>Shop RO Board</span>
+          <span>Shop Console</span>
           <span
             id="ro-board-count"
             class="inline-flex min-w-[22px] items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-xs font-black text-gray-950 tabular-nums"
@@ -707,23 +707,312 @@
          SHOP RO BOARD VIEW
          ==================================================================== -->
     <div id="view-console" class="hidden space-y-5">
-      <section class="brushed-panel p-5 sm:p-7 space-y-5">
+      <section class="brushed-panel p-5 sm:p-7 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#272a30] pb-4">
           <div>
             <p class="text-xs font-bold uppercase tracking-wider text-amber-400">1-Bay Shop Management</p>
-            <h2 class="text-xl sm:text-2xl font-black text-gray-100">Shop Repair Order Board</h2>
+            <h2 class="text-xl sm:text-2xl font-black text-gray-100">Shop Console &amp; All-in-One Finance</h2>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="seedSampleOrderIfEmpty()" class="btn-ghost px-3 py-2 text-xs font-bold">
-              + Add Sample RO
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-console-tab-orders"
+              onclick="setConsoleTab('orders')"
+              class="btn-ghost px-3.5 py-2 text-xs font-bold border-amber-500/70 text-amber-300"
+            >
+              Repair Orders
             </button>
-            <button type="button" onclick="setActiveMode('customer')" class="btn-ghost px-3 py-2 text-xs font-bold text-amber-300">
-              &larr; Back to Intake
+            <button
+              type="button"
+              id="btn-console-tab-finance"
+              onclick="setConsoleTab('finance')"
+              class="btn-ghost px-3.5 py-2 text-xs font-bold"
+            >
+              All-in-One Finance
+            </button>
+            <button type="button" onclick="setActiveMode('customer')" class="btn-ghost px-3 py-2 text-xs font-bold">
+              &larr; Intake &amp; Tracker
             </button>
           </div>
         </div>
 
-        <div id="console-orders-list" class="space-y-4"></div>
+        <!-- TAB 1: REPAIR ORDERS BOARD -->
+        <div id="console-tab-orders" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-gray-400">Manage active repair orders, statuses, and customer messages.</p>
+            <button type="button" onclick="seedSampleOrderIfEmpty()" class="btn-ghost px-3 py-2 text-xs font-bold">
+              + Add Sample RO
+            </button>
+          </div>
+          <div id="console-orders-list" class="space-y-4"></div>
+        </div>
+
+        <!-- TAB 2: ALL-IN-ONE FINANCE -->
+        <div id="console-tab-finance" class="hidden space-y-6">
+          <!-- 1. KPI Summary Cards -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">
+                1. Cash Flow, Tax &amp; Take-Home Summary
+              </h3>
+              <label class="flex items-center gap-2 text-xs font-bold text-gray-300">
+                <span>Tax Reserve Rate (%):</span>
+                <input
+                  type="number"
+                  id="finance-reserve-rate"
+                  min="0"
+                  max="75"
+                  step="0.5"
+                  value="25.0"
+                  oninput="handleReserveRateChange(event)"
+                  class="input-field w-24 min-h-[36px] py-1 px-2 text-xs font-bold text-amber-300 tabular-nums"
+                />
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Gross Money In</div>
+                <div id="kpi-gross-in" class="mt-1 text-xl font-black text-emerald-400 tabular-nums">$0.00</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">Customer payments &amp; RO collections</div>
+              </div>
+
+              <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Direct Supplies Out</div>
+                <div id="kpi-supplies-out" class="mt-1 text-xl font-black text-gray-100 tabular-nums">$0.00</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">Customer-billed parts &amp; materials</div>
+              </div>
+
+              <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Shop Expenses Out</div>
+                <div id="kpi-expenses-out" class="mt-1 text-xl font-black text-gray-100 tabular-nums">$0.00</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">Consumables &amp; shop bills (Water: $0.00)</div>
+              </div>
+
+              <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Net Before Tax</div>
+                <div id="kpi-net-before-tax" class="mt-1 text-xl font-black text-amber-300 tabular-nums">$0.00</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">Money In minus Supplies &amp; Shop Expenses</div>
+              </div>
+
+              <div class="rounded-xl border border-amber-500/40 bg-[#141310] p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Tax Set-Aside</div>
+                <div id="kpi-tax-set-aside" class="mt-1 text-xl font-black text-amber-400 tabular-nums">$0.00</div>
+                <div id="kpi-reserve-label" class="mt-0.5 text-[11px] text-gray-400 tabular-nums">25.0% of positive net profit</div>
+              </div>
+
+              <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Est. Self-Employment Tax</div>
+                <div id="kpi-est-se-tax" class="mt-1 text-xl font-black text-rose-300 tabular-nums">$0.00</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">92.35% &times; 15.3% on positive net profit</div>
+              </div>
+
+              <div class="rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">True Take-Home Pay</div>
+                <div id="kpi-true-take-home" class="mt-1 text-xl font-black text-emerald-300 tabular-nums">$0.00</div>
+                <div class="mt-0.5 text-[11px] text-gray-400">Net Before Tax minus Tax Set-Aside</div>
+              </div>
+
+              <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Owner Draws</div>
+                <div id="kpi-owner-draws" class="mt-1 text-xl font-black text-sky-300 tabular-nums">$0.00</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">Personal transfers (tracked apart from expenses)</div>
+              </div>
+
+              <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Cash on Hand After Draws</div>
+                <div id="kpi-cash-after-draws" class="mt-1 text-xl font-black text-gray-100 tabular-nums">$0.00</div>
+                <div class="mt-0.5 text-[11px] text-gray-500">(Money In &minus; Supplies &minus; Expenses) &minus; Draws</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Quick Ledger Entry Form & RO Quick-Sync -->
+          <div class="rounded-xl border border-[#272a30] bg-[#101218] p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#272a30] pb-3">
+              <div>
+                <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">
+                  2. Quick Ledger Entry &amp; RO Sync
+                </h3>
+                <p class="text-xs text-gray-400 mt-0.5">
+                  Owner Draws are logged separately from Shop Expenses. Garage has no running water ($0.00 water).
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select
+                  id="finance-ro-sync-select"
+                  class="input-field w-auto min-w-[210px] min-h-[38px] text-xs"
+                >
+                  <option value="">Select Repair Order to Sync...</option>
+                </select>
+                <button
+                  type="button"
+                  onclick="syncSelectedOrderToLedger()"
+                  class="btn-ghost px-3 py-2 text-xs font-bold text-amber-300"
+                >
+                  + Sync RO Money In
+                </button>
+              </div>
+            </div>
+
+            <form id="finance-entry-form" onsubmit="handleFinanceEntrySubmit(event)" class="space-y-3" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div>
+                  <label for="fin-date" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Date
+                  </label>
+                  <input type="date" id="fin-date" required class="input-field tabular-nums" />
+                </div>
+
+                <div>
+                  <label for="fin-ro-ref" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    RO / Ref #
+                  </label>
+                  <input type="text" id="fin-ro-ref" placeholder="RO-1001 or RCPT-12" class="input-field" />
+                </div>
+
+                <div>
+                  <label for="fin-type" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Entry Bucket
+                  </label>
+                  <select id="fin-type" onchange="handleFinanceBucketChange()" class="input-field">
+                    <option value="money_in">Money In (Customer RO)</option>
+                    <option value="supplies_out">Direct Supplies Out (Billed Parts)</option>
+                    <option value="expenses_out">Shop Expenses Out (Consumables/Shop)</option>
+                    <option value="owner_draw">Owner Draw (Personal Transfer)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="fin-amount" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Amount ($)
+                  </label>
+                  <input
+                    type="number"
+                    id="fin-amount"
+                    step="0.01"
+                    min="0.01"
+                    required
+                    placeholder="0.00"
+                    class="input-field tabular-nums"
+                  />
+                </div>
+
+                <div>
+                  <label for="fin-method" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Payment / Method
+                  </label>
+                  <input type="text" id="fin-method" placeholder="Cash, Card, Transfer" class="input-field" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label for="fin-desc" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Description / Vehicle or Equipment
+                  </label>
+                  <input
+                    type="text"
+                    id="fin-desc"
+                    required
+                    placeholder="e.g., 2008 Savana 6.0L brake job or brake cleaner & gloves"
+                    class="input-field"
+                  />
+                </div>
+
+                <div class="flex items-end gap-2">
+                  <button
+                    type="submit"
+                    id="btn-save-finance-entry"
+                    class="btn-amber flex-1 min-h-[44px] px-4 py-2 text-xs font-black uppercase tracking-wider"
+                  >
+                    Save Entry
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-cancel-finance-edit"
+                    onclick="cancelFinanceEdit()"
+                    class="hidden btn-ghost min-h-[44px] px-3 py-2 text-xs font-bold"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div id="finance-feedback" class="hidden rounded-lg border p-3 text-xs font-medium"></div>
+          </div>
+
+          <!-- 3. Tax & Shop Bucket Planner -->
+          <div class="rounded-xl border border-amber-500/40 bg-[#141310] p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">
+              3. Tax &amp; Shop Bucket Planner
+            </h3>
+            <div id="tax-planner-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+            <p class="text-xs text-gray-300 leading-relaxed">
+              <strong>Threshold &amp; State Notes:</strong> Self-employment tax generally kicks in at <strong>$400 or more</strong> in annual net self-employment earnings. Iowa's individual income tax flat reference rate is <strong>3.8%</strong>, and your detached garage has <strong>no running water ($0.00 water expense)</strong>.
+            </p>
+            <p class="text-[11px] text-amber-200/85">
+              Planning Note: Tax figures and percentages shown here are rough planning estimates only—confirm exact filing rules, deductions, sales tax, and quarterly estimates with a qualified tax preparer or CPA.
+            </p>
+          </div>
+
+          <!-- 4. Filterable Ledger Table + CSV Export / Import -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5" id="ledger-filter-buttons">
+                <button type="button" data-filter="all" onclick="setLedgerFilter('all')" class="btn-ghost px-3 py-1.5 text-xs font-bold text-amber-300 border-amber-500/50">
+                  All
+                </button>
+                <button type="button" data-filter="money_in" onclick="setLedgerFilter('money_in')" class="btn-ghost px-3 py-1.5 text-xs font-bold">
+                  Money In
+                </button>
+                <button type="button" data-filter="supplies_out" onclick="setLedgerFilter('supplies_out')" class="btn-ghost px-3 py-1.5 text-xs font-bold">
+                  Supplies Out
+                </button>
+                <button type="button" data-filter="expenses_out" onclick="setLedgerFilter('expenses_out')" class="btn-ghost px-3 py-1.5 text-xs font-bold">
+                  Shop Expenses
+                </button>
+                <button type="button" data-filter="owner_draw" onclick="setLedgerFilter('owner_draw')" class="btn-ghost px-3 py-1.5 text-xs font-bold">
+                  Owner Draws
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportLedgerCsv()" class="btn-ghost px-3 py-1.5 text-xs font-bold text-emerald-300">
+                  Export CSV
+                </button>
+                <button type="button" onclick="triggerLedgerCsvImport()" class="btn-ghost px-3 py-1.5 text-xs font-bold text-amber-300">
+                  Import CSV
+                </button>
+                <input
+                  type="file"
+                  id="finance-csv-file-input"
+                  accept=".csv,text/csv"
+                  onchange="handleLedgerCsvFile(event)"
+                  class="hidden"
+                />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-[#272a30] bg-[#101218]">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-[#272a30] bg-[#151821] text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                    <th class="py-3 px-3">Date</th>
+                    <th class="py-3 px-3">RO / Ref</th>
+                    <th class="py-3 px-3">Bucket</th>
+                    <th class="py-3 px-3">Description</th>
+                    <th class="py-3 px-3">Method</th>
+                    <th class="py-3 px-3 text-right">Amount</th>
+                    <th class="py-3 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="finance-ledger-tbody" class="divide-y divide-[#272a30]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -740,6 +1029,8 @@
       "use strict";
 
       const STORAGE_KEY = "thompsons_repair_clinic_orders_v1";
+      const LEDGER_STORAGE_KEY = "thompsons_repair_clinic_finance_ledger_v1";
+      const RESERVE_RATE_STORAGE_KEY = "thompsons_repair_clinic_tax_reserve_rate_v1";
       const HOURLY_RATE = 80;
       const RO_STATUSES = [
         "Pending Review",
@@ -827,6 +1118,8 @@
 
       // Safe in-memory fallback when localStorage is unavailable or blocked
       let memoryOrders = [];
+      let memoryLedger = [];
+      let memoryReserveRate = 25.0;
       let storageAvailable = true;
 
       function readStoredOrders() {
@@ -851,9 +1144,56 @@
         }
       }
 
+      function readStoredLedger() {
+        try {
+          const raw = window.localStorage.getItem(LEDGER_STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_err) {
+          storageAvailable = false;
+          return memoryLedger.slice();
+        }
+      }
+
+      function writeStoredLedger(entries) {
+        memoryLedger = entries.slice();
+        try {
+          window.localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(entries));
+          storageAvailable = true;
+        } catch (_err) {
+          storageAvailable = false;
+        }
+      }
+
+      function readStoredReserveRate() {
+        try {
+          const raw = window.localStorage.getItem(RESERVE_RATE_STORAGE_KEY);
+          if (raw === null || raw === "") return 25.0;
+          const parsed = parseFloat(raw);
+          return Number.isFinite(parsed) && parsed >= 0 && parsed <= 75 ? parsed : 25.0;
+        } catch (_err) {
+          return memoryReserveRate;
+        }
+      }
+
+      function writeStoredReserveRate(rate) {
+        memoryReserveRate = rate;
+        try {
+          window.localStorage.setItem(RESERVE_RATE_STORAGE_KEY, String(rate));
+        } catch (_err) {
+          // Ignore storage restrictions
+        }
+      }
+
       const state = {
         mode: "customer",
+        consoleTab: "orders",
         orders: readStoredOrders(),
+        ledgerEntries: readStoredLedger(),
+        taxReserveRate: readStoredReserveRate(),
+        ledgerFilter: "all",
+        editingEntryId: null,
         selectedQuantities: {},
         diagnoseFirst: false,
         checklistOpen: false,
@@ -867,940 +1207,621 @@
 
       function formatCurrency(amount) {
         const num = Number(amount) || 0;
-        return "$" + num.toLocaleString("en-US", { maximumFractionDigits: 0 });
+        return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
       }
 
-      function normalizeLiters(rawValue) {
-        const trimmed = String(rawValue || "").trim();
-        if (!trimmed) return "";
-        const match = trimmed.match(/(\d+(?:\.\d+)?)/);
-        if (!match) return trimmed;
-        return match[1] + "L";
+      function formatExactCurrency(amount) {
+        const num = Number(amount) || 0;
+        return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
 
-      function generateRoNumber() {
-        const existingNums = state.orders
-          .map(o => parseInt(String(o.roNumber || "").replace(/\D+/g, ""), 10))
-          .filter(n => !Number.isNaN(n));
-        const maxNum = existingNums.length ? Math.max.apply(null, existingNums) : 1000;
-        return "RO-" + (maxNum + 1);
+      function getTodayIsoDate() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return yyyy + "-" + mm + "-" + dd;
       }
 
-      function generateSixDigitPin() {
-        try {
-          if (window.crypto && typeof window.crypto.getRandomValues === "function") {
-            const arr = new Uint32Array(1);
-            window.crypto.getRandomValues(arr);
-            return String(100000 + (arr[0] % 900000));
-          }
-        } catch (_err) {
-          // Fallback to Math.random if crypto is restricted
+      function bucketLabel(bucket) {
+        switch (bucket) {
+          case "money_in":
+            return "Money In";
+          case "supplies_out":
+            return "Supplies Out";
+          case "expenses_out":
+            return "Shop Expenses";
+          case "owner_draw":
+            return "Owner Draw";
+          default:
+            return "Entry";
         }
-        return String(Math.floor(100000 + Math.random() * 900000));
       }
 
-      function calculateEstimate() {
-        let servicesTotal = 0;
-        const lineItems = [];
+      function computeFinanceMetrics() {
+        let grossMoneyIn = 0;
+        let directSuppliesOut = 0;
+        let shopExpensesOut = 0;
+        let ownerDraws = 0;
 
-        for (let i = 0; i < SERVICES.length; i += 1) {
-          const svc = SERVICES[i];
-          const qty = Number(state.selectedQuantities[svc.id] || 0);
-          if (qty > 0) {
-            const sub = qty * svc.price;
-            servicesTotal += sub;
-            lineItems.push({
-              id: svc.id,
-              name: svc.name,
-              qty: qty,
-              unitLabel: svc.unitLabel,
-              unitPrice: svc.price,
-              subtotal: sub
-            });
+        for (let i = 0; i < state.ledgerEntries.length; i += 1) {
+          const entry = state.ledgerEntries[i];
+          const amt = Math.max(0, Number(entry.amount) || 0);
+          if (entry.bucket === "money_in") {
+            grossMoneyIn += amt;
+          } else if (entry.bucket === "supplies_out") {
+            directSuppliesOut += amt;
+          } else if (entry.bucket === "expenses_out") {
+            shopExpensesOut += amt;
+          } else if (entry.bucket === "owner_draw") {
+            ownerDraws += amt;
           }
         }
 
-        const customHours = Math.max(0, Number(state.customLaborHours) || 0);
-        const customTotal = customHours * HOURLY_RATE;
-        const total = servicesTotal + customTotal;
+        const netBeforeTax = grossMoneyIn - directSuppliesOut - shopExpensesOut;
+        const positiveNet = Math.max(0, netBeforeTax);
+        const reserveRateDecimal = (Number(state.taxReserveRate) || 0) / 100;
+        const taxSetAside = positiveNet * reserveRateDecimal;
+        const estSelfEmploymentTax = positiveNet * 0.9235 * 0.153;
+        const trueTakeHomePay = netBeforeTax - taxSetAside;
+        const cashOnHandAfterDraws = netBeforeTax - ownerDraws;
+        const iowaIncomeRef = positiveNet * 0.038;
 
         return {
-          lineItems: lineItems,
-          servicesTotal: servicesTotal,
-          customHours: customHours,
-          customTotal: customTotal,
-          total: total
+          grossMoneyIn: grossMoneyIn,
+          directSuppliesOut: directSuppliesOut,
+          shopExpensesOut: shopExpensesOut,
+          netBeforeTax: netBeforeTax,
+          positiveNet: positiveNet,
+          taxSetAside: taxSetAside,
+          estSelfEmploymentTax: estSelfEmploymentTax,
+          trueTakeHomePay: trueTakeHomePay,
+          ownerDraws: ownerDraws,
+          cashOnHandAfterDraws: cashOnHandAfterDraws,
+          iowaIncomeRef: iowaIncomeRef
         };
       }
 
-      function updateEstimateUI() {
-        const est = calculateEstimate();
-        const totalEl = document.getElementById("estimate-total");
-        const breakdownEl = document.getElementById("estimate-breakdown");
-        const customDisplayEl = document.getElementById("custom-hours-display");
-
-        if (customDisplayEl) {
-          customDisplayEl.textContent =
-            est.customHours.toFixed(1) + " hrs (" + formatCurrency(est.customTotal) + ")";
+      function renderFinanceDashboard() {
+        const m = computeFinanceMetrics();
+        const rateInput = document.getElementById("finance-reserve-rate");
+        if (rateInput && document.activeElement !== rateInput) {
+          rateInput.value = Number(state.taxReserveRate).toFixed(1);
         }
 
-        if (totalEl) {
-          totalEl.textContent = formatCurrency(est.total);
-        }
+        const setText = function (id, val) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
 
-        if (breakdownEl) {
-          const parts = [];
-          if (est.lineItems.length > 0) {
-            parts.push(
-              est.lineItems.length +
-                (est.lineItems.length === 1 ? " flat-rate service" : " flat-rate services") +
-                " (" +
-                formatCurrency(est.servicesTotal) +
-                ")"
-            );
-          }
-          if (est.customHours > 0) {
-            parts.push(
-              est.customHours.toFixed(1) + "h @ $80/hr (" + formatCurrency(est.customTotal) + ")"
-            );
-          }
-          if (state.diagnoseFirst && parts.length === 0) {
-            parts.push("Not sure / Diagnose first selected");
-          }
-          breakdownEl.textContent =
-            parts.length > 0
-              ? parts.join(" + ")
-              : "Select services or add $80/hr custom labor to see an estimate.";
-        }
-      }
+        setText("kpi-gross-in", formatExactCurrency(m.grossMoneyIn));
+        setText("kpi-supplies-out", formatExactCurrency(m.directSuppliesOut));
+        setText("kpi-expenses-out", formatExactCurrency(m.shopExpensesOut));
+        setText("kpi-net-before-tax", formatExactCurrency(m.netBeforeTax));
+        setText("kpi-tax-set-aside", formatExactCurrency(m.taxSetAside));
+        setText("kpi-reserve-label", Number(state.taxReserveRate).toFixed(1) + "% of positive net profit");
+        setText("kpi-est-se-tax", formatExactCurrency(m.estSelfEmploymentTax));
+        setText("kpi-true-take-home", formatExactCurrency(m.trueTakeHomePay));
+        setText("kpi-owner-draws", formatExactCurrency(m.ownerDraws));
+        setText("kpi-cash-after-draws", formatExactCurrency(m.cashOnHandAfterDraws));
 
-      function renderSelectedServicesBar() {
-        const bar = document.getElementById("selected-services-bar");
-        if (!bar) return;
+        const plannerEl = document.getElementById("tax-planner-summary");
+        if (plannerEl) {
+          plannerEl.textContent = "";
 
-        bar.textContent = "";
-
-        const activeIds = Object.keys(state.selectedQuantities).filter(
-          id => Number(state.selectedQuantities[id]) > 0
-        );
-
-        if (activeIds.length === 0) {
-          const span = document.createElement("span");
-          span.textContent = state.diagnoseFirst
-            ? "Marked as: Not sure / Diagnose first."
-            : "No flat-rate services selected yet.";
-          bar.appendChild(span);
-          return;
-        }
-
-        activeIds.forEach(function (svcId) {
-          const svc = SERVICES.find(s => s.id === svcId);
-          if (!svc) return;
-          const qty = Number(state.selectedQuantities[svcId]);
-
-          const chip = document.createElement("span");
-          chip.className =
-            "inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-200 tabular-nums";
-
-          const label = document.createElement("span");
-          label.textContent =
-            svc.name + (qty > 1 ? " x" + qty : "") + " (" + formatCurrency(svc.price * qty) + ")";
-
-          const removeBtn = document.createElement("button");
-          removeBtn.type = "button";
-          removeBtn.textContent = "x";
-          removeBtn.setAttribute("aria-label", "Remove " + svc.name);
-          removeBtn.className = "ml-1 font-black text-amber-300 hover:text-white cursor-pointer";
-          removeBtn.onclick = function () {
-            setServiceQuantity(svc.id, 0);
-          };
-
-          chip.appendChild(label);
-          chip.appendChild(removeBtn);
-          bar.appendChild(chip);
-        });
-      }
-
-      function renderChecklistItems() {
-        const container = document.getElementById("service-checklist-items");
-        if (!container) return;
-
-        container.textContent = "";
-
-        const filtered = SERVICES.filter(function (s) {
-          return state.checklistFilter === "all" || s.category === state.checklistFilter;
-        });
-
-        filtered.forEach(function (svc) {
-          const qty = Number(state.selectedQuantities[svc.id] || 0);
-          const isSelected = qty > 0;
-
-          const card = document.createElement("div");
-          card.className =
-            "flex items-center justify-between gap-3 rounded-xl border p-3 " +
-            (isSelected
-              ? "border-amber-500/60 bg-amber-500/10"
-              : "border-[#272a30] bg-[#14171f]");
-
-          const left = document.createElement("div");
-          left.className = "min-w-0";
-
-          const title = document.createElement("div");
-          title.className = "text-sm font-bold text-gray-100";
-          title.textContent = svc.name;
-
-          const meta = document.createElement("div");
-          meta.className = "text-xs text-gray-400 mt-0.5";
-          meta.textContent = formatCurrency(svc.price) + " / " + svc.unitLabel + " • " + svc.detail;
-
-          left.appendChild(title);
-          left.appendChild(meta);
-
-          const stepper = document.createElement("div");
-          stepper.className = "flex items-center gap-1.5 shrink-0 tabular-nums";
-
-          const minusBtn = document.createElement("button");
-          minusBtn.type = "button";
-          minusBtn.textContent = "-";
-          minusBtn.setAttribute("aria-label", "Decrease quantity for " + svc.name);
-          minusBtn.className = "btn-ghost h-8 w-8 text-sm font-black";
-          minusBtn.onclick = function () {
-            setServiceQuantity(svc.id, Math.max(0, qty - 1));
-          };
-
-          const qtyText = document.createElement("span");
-          qtyText.className = "w-6 text-center text-sm font-bold text-gray-100";
-          qtyText.textContent = String(qty);
-
-          const plusBtn = document.createElement("button");
-          plusBtn.type = "button";
-          plusBtn.textContent = "+";
-          plusBtn.setAttribute("aria-label", "Increase quantity for " + svc.name);
-          plusBtn.className = "btn-ghost h-8 w-8 text-sm font-black text-amber-300";
-          plusBtn.onclick = function () {
-            setServiceQuantity(svc.id, Math.min(svc.maxQty || 4, qty + 1));
-          };
-
-          stepper.appendChild(minusBtn);
-          stepper.appendChild(qtyText);
-          stepper.appendChild(plusBtn);
-
-          card.appendChild(left);
-          card.appendChild(stepper);
-          container.appendChild(card);
-        });
-      }
-
-      function syncChecklistVisibility() {
-        const hasSelected = Object.keys(state.selectedQuantities).some(
-          id => Number(state.selectedQuantities[id]) > 0
-        );
-        const shouldShow = state.checklistOpen || hasSelected;
-        const drawer = document.getElementById("service-checklist-drawer");
-        if (drawer) {
-          drawer.classList.toggle("hidden", !shouldShow);
-        }
-      }
-
-      function setServiceQuantity(serviceId, nextQty) {
-        const svc = SERVICES.find(s => s.id === serviceId);
-        if (!svc) return;
-
-        const clamped = Math.max(0, Math.min(svc.maxQty || 4, Number(nextQty) || 0));
-        if (clamped === 0) {
-          delete state.selectedQuantities[serviceId];
-        } else {
-          state.selectedQuantities[serviceId] = clamped;
-          state.diagnoseFirst = false;
-          updateDiagnoseFirstButton();
-        }
-
-        syncChecklistVisibility();
-        renderSelectedServicesBar();
-        renderChecklistItems();
-        updateEstimateUI();
-      }
-
-      function updateDiagnoseFirstButton() {
-        const btn = document.getElementById("btn-diagnose-first");
-        if (!btn) return;
-        btn.classList.toggle("border-amber-500", state.diagnoseFirst);
-        btn.classList.toggle("text-amber-300", state.diagnoseFirst);
-      }
-
-      window.toggleDiagnoseFirst = function () {
-        state.diagnoseFirst = !state.diagnoseFirst;
-        updateDiagnoseFirstButton();
-        renderSelectedServicesBar();
-        updateEstimateUI();
-      };
-
-      window.toggleChecklistDrawer = function () {
-        state.checklistOpen = !state.checklistOpen;
-        syncChecklistVisibility();
-        renderChecklistItems();
-      };
-
-      window.setChecklistFilter = function (category) {
-        state.checklistFilter = category;
-        const tabs = document.querySelectorAll("#checklist-category-tabs button");
-        tabs.forEach(function (tab) {
-          const active = tab.getAttribute("data-cat") === category;
-          tab.classList.toggle("text-amber-300", active);
-          tab.classList.toggle("border-amber-500/50", active);
-        });
-        renderChecklistItems();
-      };
-
-      window.selectCategoryTile = function (category) {
-        document.querySelectorAll(".category-tile").forEach(function (tile) {
-          tile.classList.toggle("active", tile.id === "tile-" + category);
-        });
-
-        state.checklistOpen = true;
-        window.setChecklistFilter(category);
-        syncChecklistVisibility();
-
-        const firstInCategory = SERVICES.find(s => s.category === category);
-        if (firstInCategory && !state.selectedQuantities[firstInCategory.id]) {
-          setServiceQuantity(firstInCategory.id, 1);
-        }
-
-        const intakeEl = document.getElementById("intake-section");
-        if (intakeEl) {
-          intakeEl.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      };
-
-      window.focusIntakeForm = function () {
-        const intakeEl = document.getElementById("intake-section");
-        if (intakeEl) {
-          intakeEl.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-        const assetInput = document.getElementById("intake-asset");
-        if (assetInput) {
-          assetInput.focus();
-        }
-      };
-
-      window.toggleMoreOptions = function () {
-        state.moreOptionsOpen = !state.moreOptionsOpen;
-        const drawer = document.getElementById("more-options-drawer");
-        const icon = document.getElementById("more-options-icon");
-        const btn = document.getElementById("btn-more-options");
-
-        if (drawer) drawer.classList.toggle("hidden", !state.moreOptionsOpen);
-        if (icon) icon.textContent = state.moreOptionsOpen ? "−" : "+";
-        if (btn) btn.setAttribute("aria-expanded", String(state.moreOptionsOpen));
-      };
-
-      window.adjustCustomHours = function (delta) {
-        const next = Math.max(0, Math.min(24, (Number(state.customLaborHours) || 0) + delta));
-        state.customLaborHours = Math.round(next * 2) / 2;
-        updateEstimateUI();
-      };
-
-      window.handleEmailInput = function () {
-        if (state.userManuallyChoseContact) return;
-        const emailVal = String(document.getElementById("intake-email")?.value || "").trim();
-        const phoneVal = String(document.getElementById("intake-phone")?.value || "").trim();
-        const methodSelect = document.getElementById("intake-contact-method");
-        if (emailVal && !phoneVal && methodSelect) {
-          methodSelect.value = "Email";
-        }
-      };
-
-      window.handleContactMethodChange = function () {
-        state.userManuallyChoseContact = true;
-      };
-
-      window.lookupVinSpecs = function () {
-        const vinInput = document.getElementById("opt-vin");
-        const statusEl = document.getElementById("vin-status-msg");
-        const vin = String(vinInput?.value || "").trim().toUpperCase();
-
-        if (!statusEl) return;
-
-        if (vin.length < 11) {
-          statusEl.textContent = "Enter at least an 11-character VIN to query NHTSA vPIC (or enter specs manually in liters).";
-          return;
-        }
-
-        statusEl.textContent = "Looking up VIN with NHTSA vPIC...";
-
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = controller
-          ? window.setTimeout(function () {
-              controller.abort();
-            }, 6000)
-          : null;
-
-        fetch(
-          "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/" +
-            encodeURIComponent(vin) +
-            "?format=json",
-          controller ? { signal: controller.signal } : undefined
-        )
-          .then(function (resp) {
-            if (!resp.ok) throw new Error("Network response was not ok");
-            return resp.json();
-          })
-          .then(function (data) {
-            if (timer) window.clearTimeout(timer);
-            const row = data && Array.isArray(data.Results) ? data.Results[0] : null;
-            if (!row) {
-              statusEl.textContent = "No VIN details returned. You can enter Year, Make, Model, and Engine (L) manually.";
-              return;
+          const cards = [
+            {
+              title: "Reserve vs. Est. SE Tax",
+              value: formatExactCurrency(m.taxSetAside) + " / " + formatExactCurrency(m.estSelfEmploymentTax),
+              sub:
+                m.taxSetAside >= m.estSelfEmploymentTax
+                  ? "Reserve covers estimated SE tax buffer"
+                  : "Reserve is below estimated SE tax"
+            },
+            {
+              title: "IA 3.8% Income Tax Ref.",
+              value: formatExactCurrency(m.iowaIncomeRef),
+              sub: "Illustrative 3.8% on positive net profit"
+            },
+            {
+              title: "SE $400 Threshold Status",
+              value: m.positiveNet >= 400 ? "Over $400 Net" : "Under $400 Net",
+              sub: "Positive net profit: " + formatExactCurrency(m.positiveNet)
             }
+          ];
 
-            if (row.ModelYear) document.getElementById("opt-year").value = row.ModelYear;
-            if (row.Make) document.getElementById("opt-make").value = row.Make;
-            if (row.Model) document.getElementById("opt-model").value = row.Model;
-            if (row.Trim) document.getElementById("opt-trim").value = row.Trim;
-            if (row.DisplacementL) {
-              document.getElementById("opt-engine").value = normalizeLiters(row.DisplacementL);
-            }
-
-            const assetEl = document.getElementById("intake-asset");
-            if (assetEl && !String(assetEl.value || "").trim()) {
-              const summaryParts = [
-                row.ModelYear,
-                row.Make,
-                row.Model,
-                row.DisplacementL ? normalizeLiters(row.DisplacementL) : ""
-              ].filter(Boolean);
-              if (summaryParts.length > 0) {
-                assetEl.value = summaryParts.join(" ");
-              }
-            }
-
-            statusEl.textContent = "VIN specs populated (displacement formatted in liters).";
-          })
-          .catch(function () {
-            if (timer) window.clearTimeout(timer);
-            statusEl.textContent =
-              "VIN lookup unavailable right now—you can still submit your request or type Year/Make/Model/Liters manually.";
+          cards.forEach(function (c) {
+            const box = document.createElement("div");
+            box.className = "rounded-lg border border-[#272a30] bg-[#101218] p-3";
+            const t = document.createElement("div");
+            t.className = "text-[11px] font-bold uppercase text-gray-400";
+            t.textContent = c.title;
+            const v = document.createElement("div");
+            v.className = "mt-1 text-sm font-black text-gray-100 tabular-nums";
+            v.textContent = c.value;
+            const s = document.createElement("div");
+            s.className = "mt-0.5 text-[11px] text-gray-500 tabular-nums";
+            s.textContent = c.sub;
+            box.appendChild(t);
+            box.appendChild(v);
+            box.appendChild(s);
+            plannerEl.appendChild(box);
           });
+        }
+
+        populateRoSyncDropdown();
+        renderLedgerTable();
+      }
+
+      function populateRoSyncDropdown() {
+        const selectEl = document.getElementById("finance-ro-sync-select");
+        if (!selectEl) return;
+
+        const currentVal = selectEl.value;
+        selectEl.textContent = "";
+
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "Select Repair Order to Sync...";
+        selectEl.appendChild(defaultOpt);
+
+        state.orders.forEach(function (ord) {
+          const opt = document.createElement("option");
+          opt.value = ord.id;
+          opt.textContent =
+            ord.roNumber +
+            " • " +
+            ord.asset +
+            " (" +
+            formatExactCurrency(ord.estimatedTotal || 0) +
+            " • " +
+            ord.status +
+            ")";
+          selectEl.appendChild(opt);
+        });
+
+        if (currentVal) {
+          selectEl.value = currentVal;
+        }
+      }
+
+      window.syncSelectedOrderToLedger = function () {
+        const selectEl = document.getElementById("finance-ro-sync-select");
+        const orderId = String(selectEl?.value || "");
+        if (!orderId) {
+          showFinanceFeedback("Choose a Repair Order from the dropdown first.", true);
+          return;
+        }
+
+        const ord = state.orders.find(o => o.id === orderId);
+        if (!ord) {
+          showFinanceFeedback("Selected Repair Order could not be found.", true);
+          return;
+        }
+
+        const amt = Math.max(0, Number(ord.estimatedTotal) || 0);
+        if (amt <= 0) {
+          showFinanceFeedback(
+            ord.roNumber + " currently has a $0.00 estimate—enter the collected amount manually in Quick Entry.",
+            true
+          );
+          return;
+        }
+
+        const entry = {
+          id: "fin_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          date: getTodayIsoDate(),
+          roRef: ord.roNumber,
+          bucket: "money_in",
+          amount: amt,
+          method: ord.contactMethod || "RO Sync",
+          description: ord.asset + " (" + ord.customerName + " • " + ord.status + ")"
+        };
+
+        state.ledgerEntries.unshift(entry);
+        writeStoredLedger(state.ledgerEntries);
+        showFinanceFeedback("Synced " + formatExactCurrency(amt) + " Money In from " + ord.roNumber + ".", false);
+        renderFinanceDashboard();
       };
 
-      function showIntakeFeedback(message, isError) {
-        const box = document.getElementById("intake-feedback");
-        if (!box) return;
-        box.textContent = message;
-        box.classList.remove("hidden");
-        box.className =
-          "rounded-xl border p-3.5 text-sm font-medium " +
+      function showFinanceFeedback(msg, isError) {
+        const el = document.getElementById("finance-feedback");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        el.className =
+          "rounded-lg border p-3 text-xs font-medium " +
           (isError
             ? "border-rose-500/60 bg-rose-950/35 text-rose-200"
             : "border-emerald-500/50 bg-emerald-950/30 text-emerald-200");
       }
 
-      function hideIntakeFeedback() {
-        const box = document.getElementById("intake-feedback");
-        if (box) {
-          box.classList.add("hidden");
-          box.textContent = "";
+      window.handleReserveRateChange = function (event) {
+        const val = parseFloat(event?.target?.value);
+        if (Number.isFinite(val) && val >= 0 && val <= 75) {
+          state.taxReserveRate = Math.round(val * 10) / 10;
+          writeStoredReserveRate(state.taxReserveRate);
+          renderFinanceDashboard();
         }
-      }
+      };
 
-      window.handleIntakeSubmit = function (event) {
+      window.handleFinanceBucketChange = function () {
+        const bucket = String(document.getElementById("fin-type")?.value || "money_in");
+        const descInput = document.getElementById("fin-desc");
+        if (!descInput) return;
+
+        if (bucket === "owner_draw" && !descInput.value.trim()) {
+          descInput.placeholder = "Owner draw to personal/household account (not a business expense)";
+        } else if (bucket === "expenses_out" && !descInput.value.trim()) {
+          descInput.placeholder = "Shop consumables, gloves, cleaner, shop light/heat (Water: $0.00)";
+        } else if (bucket === "supplies_out" && !descInput.value.trim()) {
+          descInput.placeholder = "Customer-billed parts or direct job materials";
+        } else if (!descInput.value.trim()) {
+          descInput.placeholder = "e.g., 2008 Savana 6.0L brake job payment";
+        }
+      };
+
+      window.handleFinanceEntrySubmit = function (event) {
         if (event && typeof event.preventDefault === "function") {
           event.preventDefault();
         }
-        hideIntakeFeedback();
 
-        const asset = String(document.getElementById("intake-asset")?.value || "").trim();
-        const customerName = String(document.getElementById("intake-name")?.value || "").trim();
-        const phone = String(document.getElementById("intake-phone")?.value || "").trim();
-        const email = String(document.getElementById("intake-email")?.value || "").trim();
-        const contactMethod = String(document.getElementById("intake-contact-method")?.value || "Phone Call");
+        const dateVal = String(document.getElementById("fin-date")?.value || getTodayIsoDate()).trim();
+        const roRef = String(document.getElementById("fin-ro-ref")?.value || "").trim();
+        const bucket = String(document.getElementById("fin-type")?.value || "money_in");
+        const amountNum = parseFloat(document.getElementById("fin-amount")?.value);
+        const method = String(document.getElementById("fin-method")?.value || "").trim();
+        const desc = String(document.getElementById("fin-desc")?.value || "").trim();
 
-        if (!asset) {
-          showIntakeFeedback("Please enter your vehicle or equipment.", true);
-          document.getElementById("intake-asset")?.focus();
+        if (!Number.isFinite(amountNum) || amountNum <= 0) {
+          showFinanceFeedback("Please enter a valid dollar amount greater than $0.00.", true);
+          document.getElementById("fin-amount")?.focus();
           return;
         }
-        if (!customerName) {
-          showIntakeFeedback("Please enter your name.", true);
-          document.getElementById("intake-name")?.focus();
-          return;
-        }
-        if (!phone) {
-          showIntakeFeedback("Please enter a phone number so we can coordinate drop-off.", true);
-          document.getElementById("intake-phone")?.focus();
+        if (!desc) {
+          showFinanceFeedback("Please enter a short description for this ledger entry.", true);
+          document.getElementById("fin-desc")?.focus();
           return;
         }
 
-        if (contactMethod === "Email") {
-          const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          if (!email || !emailPattern.test(email)) {
-            showIntakeFeedback("Please enter a valid email address when Email is selected as your preferred contact method.", true);
-            document.getElementById("intake-email")?.focus();
+        const roundedAmt = Math.round(amountNum * 100) / 100;
+
+        if (state.editingEntryId) {
+          const idx = state.ledgerEntries.findIndex(e => e.id === state.editingEntryId);
+          if (idx !== -1) {
+            state.ledgerEntries[idx] = {
+              id: state.editingEntryId,
+              date: dateVal,
+              roRef: roRef,
+              bucket: bucket,
+              amount: roundedAmt,
+              method: method,
+              description: desc
+            };
+          }
+          state.editingEntryId = null;
+          document.getElementById("btn-save-finance-entry").textContent = "Save Entry";
+          document.getElementById("btn-cancel-finance-edit").classList.add("hidden");
+          showFinanceFeedback("Updated ledger entry.", false);
+        } else {
+          state.ledgerEntries.unshift({
+            id: "fin_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+            date: dateVal,
+            roRef: roRef,
+            bucket: bucket,
+            amount: roundedAmt,
+            method: method,
+            description: desc
+          });
+          showFinanceFeedback("Saved " + bucketLabel(bucket) + " entry of " + formatExactCurrency(roundedAmt) + ".", false);
+        }
+
+        writeStoredLedger(state.ledgerEntries);
+        document.getElementById("fin-amount").value = "";
+        document.getElementById("fin-desc").value = "";
+        document.getElementById("fin-ro-ref").value = "";
+        renderFinanceDashboard();
+      };
+
+      window.startEditFinanceEntry = function (entryId) {
+        const entry = state.ledgerEntries.find(e => e.id === entryId);
+        if (!entry) return;
+
+        state.editingEntryId = entry.id;
+        document.getElementById("fin-date").value = entry.date || getTodayIsoDate();
+        document.getElementById("fin-ro-ref").value = entry.roRef || "";
+        document.getElementById("fin-type").value = entry.bucket || "money_in";
+        document.getElementById("fin-amount").value = String(entry.amount || "");
+        document.getElementById("fin-method").value = entry.method || "";
+        document.getElementById("fin-desc").value = entry.description || "";
+
+        document.getElementById("btn-save-finance-entry").textContent = "Update Entry";
+        document.getElementById("btn-cancel-finance-edit").classList.remove("hidden");
+        document.getElementById("fin-amount")?.focus();
+      };
+
+      window.cancelFinanceEdit = function () {
+        state.editingEntryId = null;
+        document.getElementById("btn-save-finance-entry").textContent = "Save Entry";
+        document.getElementById("btn-cancel-finance-edit").classList.add("hidden");
+        document.getElementById("finance-entry-form")?.reset();
+        document.getElementById("fin-date").value = getTodayIsoDate();
+      };
+
+      window.deleteFinanceEntry = function (entryId) {
+        state.ledgerEntries = state.ledgerEntries.filter(e => e.id !== entryId);
+        if (state.editingEntryId === entryId) {
+          window.cancelFinanceEdit();
+        }
+        writeStoredLedger(state.ledgerEntries);
+        showFinanceFeedback("Removed ledger entry.", false);
+        renderFinanceDashboard();
+      };
+
+      window.setLedgerFilter = function (filterKey) {
+        state.ledgerFilter = filterKey;
+        document.querySelectorAll("#ledger-filter-buttons button").forEach(function (btn) {
+          const active = btn.getAttribute("data-filter") === filterKey;
+          btn.classList.toggle("text-amber-300", active);
+          btn.classList.toggle("border-amber-500/50", active);
+        });
+        renderLedgerTable();
+      };
+
+      function renderLedgerTable() {
+        const tbody = document.getElementById("finance-ledger-tbody");
+        if (!tbody) return;
+        tbody.textContent = "";
+
+        const rows = state.ledgerEntries.filter(function (entry) {
+          return state.ledgerFilter === "all" || entry.bucket === state.ledgerFilter;
+        });
+
+        if (rows.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 7;
+          td.className = "py-6 px-4 text-center text-xs text-gray-400";
+          td.textContent = "No ledger entries match the current filter.";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+
+        rows.forEach(function (entry) {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-[#151822]/70";
+
+          const addCell = function (text, extraClass) {
+            const td = document.createElement("td");
+            td.className = "py-3 px-3 " + (extraClass || "");
+            td.textContent = text;
+            tr.appendChild(td);
+            return td;
+          };
+
+          addCell(entry.date || "", "text-xs text-gray-300 tabular-nums whitespace-nowrap");
+          addCell(entry.roRef || "—", "text-xs font-bold text-amber-300 tabular-nums whitespace-nowrap");
+
+          const bucketTd = document.createElement("td");
+          bucketTd.className = "py-3 px-3 whitespace-nowrap";
+          const badge = document.createElement("span");
+          let badgeClass = "border-[#272a30] bg-[#181b24] text-gray-200";
+          if (entry.bucket === "money_in") {
+            badgeClass = "border-emerald-500/40 bg-emerald-950/40 text-emerald-300";
+          } else if (entry.bucket === "owner_draw") {
+            badgeClass = "border-sky-500/40 bg-sky-950/40 text-sky-300";
+          } else if (entry.bucket === "supplies_out" || entry.bucket === "expenses_out") {
+            badgeClass = "border-amber-500/40 bg-amber-950/35 text-amber-300";
+          }
+          badge.className = "inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold " + badgeClass;
+          badge.textContent = bucketLabel(entry.bucket);
+          bucketTd.appendChild(badge);
+          tr.appendChild(bucketTd);
+
+          addCell(entry.description || "", "text-xs sm:text-sm text-gray-200");
+          addCell(entry.method || "—", "text-xs text-gray-400 whitespace-nowrap");
+
+          const amtClass =
+            entry.bucket === "money_in"
+              ? "text-emerald-300 font-bold tabular-nums text-right whitespace-nowrap"
+              : entry.bucket === "owner_draw"
+                ? "text-sky-300 font-bold tabular-nums text-right whitespace-nowrap"
+                : "text-gray-100 font-bold tabular-nums text-right whitespace-nowrap";
+          addCell(formatExactCurrency(entry.amount || 0), amtClass);
+
+          const actionsTd = document.createElement("td");
+          actionsTd.className = "py-3 px-3 text-right whitespace-nowrap";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.textContent = "Edit";
+          editBtn.className = "btn-ghost px-2.5 py-1 text-xs font-bold text-amber-300 mr-1.5";
+          editBtn.onclick = function () {
+            window.startEditFinanceEntry(entry.id);
+          };
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.textContent = "Delete";
+          delBtn.className = "btn-ghost px-2.5 py-1 text-xs font-bold text-rose-300";
+          delBtn.onclick = function () {
+            window.deleteFinanceEntry(entry.id);
+          };
+
+          actionsTd.appendChild(editBtn);
+          actionsTd.appendChild(delBtn);
+          tr.appendChild(actionsTd);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function escapeCsvCell(val) {
+        const s = String(val === undefined || val === null ? "" : val);
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      window.exportLedgerCsv = function () {
+        const headers = ["Date", "RO_Ref", "Bucket", "Amount", "Method", "Description"];
+        const lines = [headers.join(",")];
+
+        state.ledgerEntries.forEach(function (e) {
+          lines.push(
+            [
+              escapeCsvCell(e.date),
+              escapeCsvCell(e.roRef),
+              escapeCsvCell(e.bucket),
+              escapeCsvCell(Number(e.amount || 0).toFixed(2)),
+              escapeCsvCell(e.method),
+              escapeCsvCell(e.description)
+            ].join(",")
+          );
+        });
+
+        try {
+          const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "thompsons-repair-clinic-finance-" + getTodayIsoDate() + ".csv";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showFinanceFeedback("Exported " + state.ledgerEntries.length + " ledger row(s) to CSV.", false);
+        } catch (_err) {
+          showFinanceFeedback("Could not download CSV in this browser context.", true);
+        }
+      };
+
+      window.triggerLedgerCsvImport = function () {
+        document.getElementById("finance-csv-file-input")?.click();
+      };
+
+      function parseCsvLine(line) {
+        const result = [];
+        let current = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < line.length; i += 1) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') {
+              current += '"';
+              i += 1;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              current += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            result.push(current.trim());
+            current = "";
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      }
+
+      window.handleLedgerCsvFile = function (event) {
+        const file = event?.target?.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const text = String(ev?.target?.result || "");
+          const rawLines = text
+            .split(/\r?\n/)
+            .map(l => l.trim())
+            .filter(Boolean);
+
+          if (rawLines.length === 0) {
+            showFinanceFeedback("CSV file was empty.", true);
             return;
           }
-        }
 
-        const est = calculateEstimate();
-        const hasServices = est.lineItems.length > 0 || est.customHours > 0;
-        if (!hasServices && !state.diagnoseFirst) {
-          showIntakeFeedback('Please select a repair/service or choose "Not sure / Diagnose first".', true);
-          return;
-        }
+          let importedCount = 0;
+          rawLines.forEach(function (line, idx) {
+            const cols = parseCsvLine(line);
+            const firstLower = String(cols[0] || "").toLowerCase();
+            if (idx === 0 && (firstLower === "date" || cols[2]?.toLowerCase() === "bucket")) {
+              return;
+            }
 
-        const roNumber = generateRoNumber();
-        const pin = generateSixDigitPin();
-        const engineLiters = normalizeLiters(document.getElementById("opt-engine")?.value || "");
-        const partsPref = String(document.getElementById("opt-parts")?.value || "Customer-supplied parts welcome");
-        const dropoffWindow = String(
-          document.getElementById("opt-dropoff")?.value || "Mon–Fri Evening (4:00 PM – 7:30 PM)"
-        );
-        const notes = String(document.getElementById("opt-notes")?.value || "").trim();
-        const vin = String(document.getElementById("opt-vin")?.value || "").trim().toUpperCase();
-        const year = String(document.getElementById("opt-year")?.value || "").trim();
-        const make = String(document.getElementById("opt-make")?.value || "").trim();
-        const model = String(document.getElementById("opt-model")?.value || "").trim();
-        const trim = String(document.getElementById("opt-trim")?.value || "").trim();
+            const dateStr = cols[0] || getTodayIsoDate();
+            const roRef = cols[1] || "";
+            let bucket = String(cols[2] || "money_in").toLowerCase();
+            if (bucket === "in" || bucket === "money in") bucket = "money_in";
+            if (bucket === "supplies" || bucket === "supplies out") bucket = "supplies_out";
+            if (bucket === "expenses" || bucket === "shop expenses" || bucket === "expenses out") {
+              bucket = "expenses_out";
+            }
+            if (bucket === "draw" || bucket === "owner draw" || bucket === "owner draws") {
+              bucket = "owner_draw";
+            }
+            if (!["money_in", "supplies_out", "expenses_out", "owner_draw"].includes(bucket)) {
+              bucket = "money_in";
+            }
 
-        const initialMessages = [];
-        if (notes) {
-          initialMessages.push({
-            sender: "Customer (" + customerName + ")",
-            text: notes,
-            timestamp: new Date().toLocaleString()
+            const amt = parseFloat(String(cols[3] || "0").replace(/[$,]/g, ""));
+            if (!Number.isFinite(amt) || amt <= 0) return;
+
+            const method = cols[4] || "";
+            const desc = cols[5] || "Imported CSV entry";
+
+            state.ledgerEntries.unshift({
+              id: "fin_csv_" + Date.now() + "_" + importedCount + "_" + Math.floor(Math.random() * 1000),
+              date: dateStr,
+              roRef: roRef,
+              bucket: bucket,
+              amount: Math.round(amt * 100) / 100,
+              method: method,
+              description: desc
+            });
+            importedCount += 1;
           });
+
+          if (importedCount > 0) {
+            writeStoredLedger(state.ledgerEntries);
+            renderFinanceDashboard();
+            showFinanceFeedback("Imported " + importedCount + " ledger entry(ies) from CSV.", false);
+          } else {
+            showFinanceFeedback("No valid rows found in CSV.", true);
+          }
+          event.target.value = "";
+        };
+        reader.readAsText(file);
+      };
+
+      window.setConsoleTab = function (tabName) {
+        state.consoleTab = tabName === "finance" ? "finance" : "orders";
+        const ordersPanel = document.getElementById("console-tab-orders");
+        const financePanel = document.getElementById("console-tab-finance");
+        const btnOrders = document.getElementById("btn-console-tab-orders");
+        const btnFinance = document.getElementById("btn-console-tab-finance");
+
+        if (ordersPanel) ordersPanel.classList.toggle("hidden", state.consoleTab !== "orders");
+        if (financePanel) financePanel.classList.toggle("hidden", state.consoleTab !== "finance");
+
+        if (btnOrders) {
+          btnOrders.classList.toggle("border-amber-500/70", state.consoleTab === "orders");
+          btnOrders.classList.toggle("text-amber-300", state.consoleTab === "orders");
+        }
+        if (btnFinance) {
+          btnFinance.classList.toggle("border-amber-500/70", state.consoleTab === "finance");
+          btnFinance.classList.toggle("text-amber-300", state.consoleTab === "finance");
+        }
+
+        if (state.consoleTab === "orders") {
+          renderConsoleOrders();
         } else {
-          initialMessages.push({
-            sender: "Shop System",
-            text: "Repair request received for " + asset + ". Preferred contact: " + contactMethod + ".",
-            timestamp: new Date().toLocaleString()
-          });
+          renderFinanceDashboard();
         }
-
-        const newOrder = {
-          id: "ord_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-          roNumber: roNumber,
-          pin: pin,
-          status: "Pending Review",
-          createdAt: new Date().toLocaleString(),
-          asset: asset,
-          customerName: customerName,
-          phone: phone,
-          email: email,
-          contactMethod: contactMethod,
-          diagnoseFirst: state.diagnoseFirst,
-          lineItems: est.lineItems,
-          customLaborHours: est.customHours,
-          estimatedTotal: est.total,
-          partsPreference: partsPref,
-          dropoffWindow: dropoffWindow,
-          notes: notes,
-          specs: {
-            vin: vin,
-            year: year,
-            make: make,
-            model: model,
-            trim: trim,
-            engineLiters: engineLiters
-          },
-          messages: initialMessages
-        };
-
-        state.orders.unshift(newOrder);
-        writeStoredOrders(state.orders);
-        state.lastCreatedOrder = newOrder;
-        updateBoardCount();
-
-        // Display confirmation card
-        const confBox = document.getElementById("intake-confirmation");
-        if (confBox) {
-          confBox.classList.remove("hidden");
-          document.getElementById("conf-ro-number").textContent = newOrder.roNumber;
-          document.getElementById("conf-pin").textContent = newOrder.pin;
-          document.getElementById("conf-estimate").textContent = formatCurrency(newOrder.estimatedTotal);
-
-          const summaryParts = [
-            newOrder.asset,
-            "Contact via " + newOrder.contactMethod,
-            newOrder.dropoffWindow
-          ];
-          if (!storageAvailable) {
-            summaryParts.push("(Saved in session memory)");
-          }
-          document.getElementById("conf-summary").textContent = summaryParts.join(" • ");
-          confBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-
-        // Reset form selections cleanly for next intake
-        document.getElementById("intake-form")?.reset();
-        state.selectedQuantities = {};
-        state.diagnoseFirst = false;
-        state.customLaborHours = 0;
-        state.userManuallyChoseContact = false;
-        updateDiagnoseFirstButton();
-        syncChecklistVisibility();
-        renderSelectedServicesBar();
-        renderChecklistItems();
-        updateEstimateUI();
-      };
-
-      window.jumpToSubmittedOrderInTracker = function () {
-        if (!state.lastCreatedOrder) return;
-        const roInput = document.getElementById("tracker-ro");
-        const pinInput = document.getElementById("tracker-pin");
-        if (roInput) roInput.value = state.lastCreatedOrder.roNumber;
-        if (pinInput) pinInput.value = state.lastCreatedOrder.pin;
-        renderTrackedOrder(state.lastCreatedOrder);
-        document.getElementById("tracker-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      };
-
-      function renderTrackedOrder(order) {
-        const resultEl = document.getElementById("tracker-result");
-        const errorEl = document.getElementById("tracker-error");
-        if (!resultEl) return;
-        if (errorEl) errorEl.classList.add("hidden");
-
-        state.activeTrackedOrderId = order.id;
-        resultEl.textContent = "";
-        resultEl.classList.remove("hidden");
-
-        const headerRow = document.createElement("div");
-        headerRow.className = "flex flex-wrap items-center justify-between gap-2 border-b border-[#272a30] pb-3";
-
-        const titleWrap = document.createElement("div");
-        const roTitle = document.createElement("div");
-        roTitle.className = "text-lg font-black text-amber-400 tabular-nums";
-        roTitle.textContent = order.roNumber + " — " + order.asset;
-
-        const metaLine = document.createElement("div");
-        metaLine.className = "text-xs text-gray-400 mt-0.5";
-        metaLine.textContent =
-          "Customer: " + order.customerName + " • Preferred Contact: " + order.contactMethod;
-
-        titleWrap.appendChild(roTitle);
-        titleWrap.appendChild(metaLine);
-
-        const statusBadge = document.createElement("span");
-        statusBadge.className =
-          "rounded-full border border-amber-500/50 bg-amber-500/15 px-3 py-1 text-xs font-black uppercase tracking-wider text-amber-300";
-        statusBadge.textContent = order.status;
-
-        headerRow.appendChild(titleWrap);
-        headerRow.appendChild(statusBadge);
-
-        const statsRow = document.createElement("div");
-        statsRow.className = "grid grid-cols-1 sm:grid-cols-3 gap-3";
-
-        const estCard = document.createElement("div");
-        estCard.className = "rounded-lg border border-[#272a30] bg-[#141720] p-3";
-        estCard.innerHTML = '<div class="text-[11px] uppercase text-gray-400">Estimated Labor</div>';
-        const estVal = document.createElement("div");
-        estVal.className = "text-base font-black text-gray-100 tabular-nums mt-0.5";
-        estVal.textContent = formatCurrency(order.estimatedTotal);
-        estCard.appendChild(estVal);
-
-        const dropCard = document.createElement("div");
-        dropCard.className = "rounded-lg border border-[#272a30] bg-[#141720] p-3";
-        dropCard.innerHTML = '<div class="text-[11px] uppercase text-gray-400">Drop-Off Window</div>';
-        const dropVal = document.createElement("div");
-        dropVal.className = "text-sm font-bold text-gray-100 mt-0.5";
-        dropVal.textContent = order.dropoffWindow || "Mon–Fri Evening";
-        dropCard.appendChild(dropVal);
-
-        const partsCard = document.createElement("div");
-        partsCard.className = "rounded-lg border border-[#272a30] bg-[#141720] p-3";
-        partsCard.innerHTML = '<div class="text-[11px] uppercase text-gray-400">Parts Preference</div>';
-        const partsVal = document.createElement("div");
-        partsVal.className = "text-sm font-bold text-gray-100 mt-0.5";
-        partsVal.textContent = order.partsPreference || "Customer-supplied parts welcome";
-        partsCard.appendChild(partsVal);
-
-        statsRow.appendChild(estCard);
-        statsRow.appendChild(dropCard);
-        statsRow.appendChild(partsCard);
-
-        // Message Thread
-        const threadWrap = document.createElement("div");
-        threadWrap.className = "space-y-2.5 pt-1";
-
-        const threadLabel = document.createElement("div");
-        threadLabel.className = "text-xs font-bold uppercase tracking-wider text-gray-300";
-        threadLabel.textContent = "Order Messages & Updates";
-        threadWrap.appendChild(threadLabel);
-
-        const listBox = document.createElement("div");
-        listBox.className = "space-y-2 max-h-60 overflow-y-auto pr-1";
-
-        (order.messages || []).forEach(function (msg) {
-          const item = document.createElement("div");
-          item.className = "rounded-lg border border-[#272a30] bg-[#141720] p-3 text-xs sm:text-sm";
-
-          const top = document.createElement("div");
-          top.className = "flex items-center justify-between gap-2 text-[11px] text-gray-400 mb-1";
-
-          const sender = document.createElement("span");
-          sender.className = "font-bold text-amber-300";
-          sender.textContent = msg.sender;
-
-          const time = document.createElement("span");
-          time.className = "tabular-nums";
-          time.textContent = msg.timestamp;
-
-          top.appendChild(sender);
-          top.appendChild(time);
-
-          const body = document.createElement("div");
-          body.className = "text-gray-200";
-          body.textContent = msg.text;
-
-          item.appendChild(top);
-          item.appendChild(body);
-          listBox.appendChild(item);
-        });
-
-        threadWrap.appendChild(listBox);
-
-        // Customer Reply Form
-        const replyForm = document.createElement("form");
-        replyForm.className = "flex flex-col sm:flex-row gap-2 pt-2";
-        replyForm.onsubmit = function (ev) {
-          ev.preventDefault();
-          const input = replyForm.querySelector("input");
-          const text = String(input?.value || "").trim();
-          if (!text) return;
-
-          order.messages = order.messages || [];
-          order.messages.push({
-            sender: "Customer (" + order.customerName + ")",
-            text: text,
-            timestamp: new Date().toLocaleString()
-          });
-          writeStoredOrders(state.orders);
-          renderTrackedOrder(order);
-          if (state.mode === "console") renderConsoleOrders();
-        };
-
-        const replyInput = document.createElement("input");
-        replyInput.type = "text";
-        replyInput.placeholder = "Send a message or update to the shop...";
-        replyInput.className = "input-field flex-1";
-
-        const replyBtn = document.createElement("button");
-        replyBtn.type = "submit";
-        replyBtn.className = "btn-ghost px-4 py-2 text-xs sm:text-sm font-bold text-amber-300 shrink-0";
-        replyBtn.textContent = "Send Message";
-
-        replyForm.appendChild(replyInput);
-        replyForm.appendChild(replyBtn);
-        threadWrap.appendChild(replyForm);
-
-        resultEl.appendChild(headerRow);
-        resultEl.appendChild(statsRow);
-        resultEl.appendChild(threadWrap);
-      }
-
-      window.handleTrackerLookup = function (event) {
-        if (event && typeof event.preventDefault === "function") {
-          event.preventDefault();
-        }
-        const roQuery = String(document.getElementById("tracker-ro")?.value || "")
-          .trim()
-          .toUpperCase();
-        const pinQuery = String(document.getElementById("tracker-pin")?.value || "").trim();
-        const errorEl = document.getElementById("tracker-error");
-        const resultEl = document.getElementById("tracker-result");
-
-        const matched = state.orders.find(function (o) {
-          return String(o.roNumber || "").toUpperCase() === roQuery && String(o.pin || "") === pinQuery;
-        });
-
-        if (!matched) {
-          if (resultEl) resultEl.classList.add("hidden");
-          if (errorEl) {
-            errorEl.textContent = "No matching Repair Order found. Check your RO # and 6-digit PIN.";
-            errorEl.classList.remove("hidden");
-          }
-          return;
-        }
-
-        renderTrackedOrder(matched);
-      };
-
-      function updateBoardCount() {
-        const badge = document.getElementById("ro-board-count");
-        if (badge) {
-          badge.textContent = String(state.orders.length);
-        }
-      }
-
-      function renderConsoleOrders() {
-        const listEl = document.getElementById("console-orders-list");
-        if (!listEl) return;
-
-        listEl.textContent = "";
-
-        if (state.orders.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "rounded-xl border border-[#272a30] bg-[#101218] p-6 text-center space-y-3";
-          const p = document.createElement("p");
-          p.className = "text-sm text-gray-400";
-          p.textContent = "No Repair Orders yet. Submit a service request or add a sample order.";
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "btn-amber px-4 py-2 text-xs uppercase tracking-wider";
-          btn.textContent = "Add Sample RO";
-          btn.onclick = window.seedSampleOrderIfEmpty;
-          empty.appendChild(p);
-          empty.appendChild(btn);
-          listEl.appendChild(empty);
-          return;
-        }
-
-        state.orders.forEach(function (order) {
-          const card = document.createElement("div");
-          card.className = "rounded-xl border border-[#272a30] bg-[#101218] p-4 sm:p-5 space-y-3";
-
-          const top = document.createElement("div");
-          top.className = "flex flex-wrap items-start justify-between gap-3";
-
-          const info = document.createElement("div");
-          const heading = document.createElement("div");
-          heading.className = "text-base sm:text-lg font-black text-amber-400 tabular-nums";
-          heading.textContent = order.roNumber + " • " + order.asset;
-
-          const sub = document.createElement("div");
-          sub.className = "text-xs text-gray-300 mt-0.5";
-          sub.textContent =
-            order.customerName +
-            " • " +
-            order.phone +
-            (order.email ? " • " + order.email : "") +
-            " • Prefers: " +
-            order.contactMethod;
-
-          const pinLine = document.createElement("div");
-          pinLine.className = "text-xs text-gray-400 mt-0.5 tabular-nums";
-          pinLine.textContent =
-            "PIN: " + order.pin + " • Estimate: " + formatCurrency(order.estimatedTotal) + " • " + order.dropoffWindow;
-
-          info.appendChild(heading);
-          info.appendChild(sub);
-          info.appendChild(pinLine);
-
-          const statusSelect = document.createElement("select");
-          statusSelect.className = "input-field w-auto min-w-[180px] text-xs font-bold";
-          RO_STATUSES.forEach(function (st) {
-            const opt = document.createElement("option");
-            opt.value = st;
-            opt.textContent = st;
-            if (st === order.status) opt.selected = true;
-            statusSelect.appendChild(opt);
-          });
-          statusSelect.onchange = function () {
-            order.status = statusSelect.value;
-            order.messages = order.messages || [];
-            order.messages.push({
-              sender: "Thompson's Repair Clinic",
-              text: "Status updated to: " + order.status,
-              timestamp: new Date().toLocaleString()
-            });
-            writeStoredOrders(state.orders);
-            if (state.activeTrackedOrderId === order.id) {
-              renderTrackedOrder(order);
-            }
-          };
-
-          top.appendChild(info);
-          top.appendChild(statusSelect);
-          card.appendChild(top);
-
-          // Shop Note Form
-          const noteForm = document.createElement("form");
-          noteForm.className = "flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#272a30]";
-          noteForm.onsubmit = function (ev) {
-            ev.preventDefault();
-            const input = noteForm.querySelector("input");
-            const txt = String(input?.value || "").trim();
-            if (!txt) return;
-            order.messages = order.messages || [];
-            order.messages.push({
-              sender: "Thompson's Repair Clinic",
-              text: txt,
-              timestamp: new Date().toLocaleString()
-            });
-            writeStoredOrders(state.orders);
-            input.value = "";
-            if (state.activeTrackedOrderId === order.id) {
-              renderTrackedOrder(order);
-            }
-            renderConsoleOrders();
-          };
-
-          const noteInput = document.createElement("input");
-          noteInput.type = "text";
-          noteInput.placeholder = "Add shop note / customer update...";
-          noteInput.className = "input-field flex-1 text-xs sm:text-sm";
-
-          const noteBtn = document.createElement("button");
-          noteBtn.type = "submit";
-          noteBtn.className = "btn-amber px-4 py-2 text-xs font-black uppercase tracking-wider shrink-0";
-          noteBtn.textContent = "Post Update";
-
-          noteForm.appendChild(noteInput);
-          noteForm.appendChild(noteBtn);
-          card.appendChild(noteForm);
-
-          listEl.appendChild(card);
-        });
-      }
-
-      window.seedSampleOrderIfEmpty = function () {
-        const sample = {
-          id: "ord_sample_" + Date.now(),
-          roNumber: generateRoNumber(),
-          pin: generateSixDigitPin(),
-          status: "Scheduled",
-          createdAt: new Date().toLocaleString(),
-          asset: "2008 GMC Savana 2500 6.0L",
-          customerName: "Alex Thompson",
-          phone: "(641) 555-0192",
-          email: "alex@example.com",
-          contactMethod: "Text / SMS",
-          diagnoseFirst: false,
-          lineItems: [
-            {
-              id: "brake-pads-axle",
-              name: "Brake Pad Replacement (Per Axle)",
-              qty: 1,
-              unitLabel: "axle",
-              unitPrice: 120,
-              subtotal: 120
-            }
-          ],
-          customLaborHours: 0,
-          estimatedTotal: 120,
-          partsPreference: "Customer-supplied parts welcome",
-          dropoffWindow: "Mon–Fri Evening (4:00 PM – 7:30 PM)",
-          notes: "Front brake squeak; pads already on hand.",
-          specs: {
-            vin: "",
-            year: "2008",
-            make: "GMC",
-            model: "Savana 2500",
-            trim: "",
-            engineLiters: "6.0L"
-          },
-          messages: [
-            {
-              sender: "Thompson's Repair Clinic",
-              text: "Scheduled for evening drop-off in Charles City.",
-              timestamp: new Date().toLocaleString()
-            }
-          ]
-        };
-        state.orders.unshift(sample);
-        writeStoredOrders(state.orders);
-        updateBoardCount();
-        renderConsoleOrders();
       };
 
       window.setActiveMode = function (nextMode) {
@@ -1823,16 +1844,21 @@
         }
 
         if (state.mode === "console") {
-          renderConsoleOrders();
+          window.setConsoleTab(state.consoleTab);
         }
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
 
       // Initial render setup
+      const defaultDateInput = document.getElementById("fin-date");
+      if (defaultDateInput && !defaultDateInput.value) {
+        defaultDateInput.value = getTodayIsoDate();
+      }
       updateBoardCount();
       renderSelectedServicesBar();
       renderChecklistItems();
       updateEstimateUI();
+      renderFinanceDashboard();
     })();
   </script>
 </body>
