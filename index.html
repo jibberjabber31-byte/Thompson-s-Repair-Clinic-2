@@ -8,13 +8,12 @@
   <style>
     /* ======================================================================
        EMBEDDED DARK BRUSHED-METAL & AMBER DESIGN SYSTEM
-       Zero external CSS dependencies; prevents unstyled/white-page rendering.
+       Zero external CSS dependencies.
        ====================================================================== */
     :root {
       --bg-base: #0b0d10;
       --bg-elevated: #13171d;
       --bg-card: #181d25;
-      --bg-card-hover: #1e242e;
       --bg-input: #0e1116;
       --border-subtle: #28303d;
       --border-strong: #374151;
@@ -38,11 +37,7 @@
       --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html {
       scroll-behavior: smooth;
@@ -58,74 +53,50 @@
       min-height: 100vh;
       background-color: var(--bg-base);
       background-image:
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 255, 255, 0.014) 0px,
-          rgba(255, 255, 255, 0.014) 1px,
-          transparent 1px,
-          transparent 4px
-        ),
-        repeating-linear-gradient(
-          0deg,
-          rgba(255, 255, 255, 0.01) 0px,
-          rgba(255, 255, 255, 0.01) 1px,
-          transparent 1px,
-          transparent 3px
-        ),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 1px, transparent 1px, transparent 3px),
         radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.11), transparent 58%);
       color: var(--text-primary);
       overflow-x: hidden;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    .font-mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    }
-
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Layout & Spacing Helpers */
-    .container {
-      width: 100%;
-      max-width: 1040px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
+    .container { width: 100%; max-width: 1040px; margin: 0 auto; }
     .mx-auto { margin-left: auto; margin-right: auto; }
     .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
     .px-4 { padding-left: 1rem; padding-right: 1rem; }
     .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
-    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
     .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
     .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
     .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
     .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-    .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
     .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
     .p-4 { padding: 1rem; }
     .p-5 { padding: 1.25rem; }
     .p-6 { padding: 1.5rem; }
     .mt-0\.5 { margin-top: 0.125rem; }
     .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
     .mt-2 { margin-top: 0.5rem; }
-    .mt-3 { margin-top: 0.75rem; }
-    .mt-4 { margin-top: 1rem; }
     .mb-1 { margin-bottom: 0.25rem; }
-    .mb-2 { margin-bottom: 0.5rem; }
-    .mb-3 { margin-bottom: 0.75rem; }
+    .pb-2\.5 { padding-bottom: 0.625rem; }
     .pb-3 { padding-bottom: 0.75rem; }
+    .pb-4 { padding-bottom: 1rem; }
     .pt-1 { padding-top: 0.25rem; }
     .pt-2 { padding-top: 0.5rem; }
     .pt-3 { padding-top: 0.75rem; }
+    .mr-1 { margin-right: 0.25rem; }
 
-    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
     .space-y-2 > * + * { margin-top: 0.5rem; }
     .space-y-3 > * + * { margin-top: 0.75rem; }
     .space-y-4 > * + * { margin-top: 1rem; }
@@ -133,13 +104,11 @@
     .space-y-6 > * + * { margin-top: 1.5rem; }
 
     .flex { display: flex; }
-    .inline-flex { display: inline-flex; }
     .flex-1 { flex: 1 1 0%; }
     .flex-wrap { flex-wrap: wrap; }
     .items-center { align-items: center; }
     .items-start { align-items: flex-start; }
     .justify-between { justify-content: space-between; }
-    .justify-center { justify-content: center; }
     .gap-1\.5 { gap: 0.375rem; }
     .gap-2 { gap: 0.5rem; }
     .gap-2\.5 { gap: 0.625rem; }
@@ -151,18 +120,20 @@
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
     @media (min-width: 640px) {
-      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
       .sm\:py-8 { padding-top: 2rem; padding-bottom: 2rem; }
       .sm\:p-5 { padding: 1.25rem; }
       .sm\:p-6 { padding: 1.5rem; }
       .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
     }
 
     @media (min-width: 768px) {
-      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .md\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
 
@@ -172,30 +143,28 @@
       .lg\:col-span-5 { grid-column: span 5 / span 5; }
     }
 
-    /* Typography */
     .text-xs { font-size: 0.75rem; line-height: 1rem; }
     .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
     .text-base { font-size: 1rem; line-height: 1.5rem; }
     .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
     .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
     .text-2xl { font-size: 1.5rem; line-height: 2rem; }
-    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
-    @media (min-width: 640px) {
-      .sm\:text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
-    }
-    .font-medium { font-weight: 500; }
+    .font-normal { font-weight: 400; }
     .font-semibold { font-weight: 600; }
     .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
     .font-black { font-weight: 900; }
     .uppercase { text-transform: uppercase; }
     .tracking-wider { letter-spacing: 0.05em; }
     .tracking-wide { letter-spacing: 0.025em; }
     .text-center { text-align: center; }
-    .text-left { text-align: left; }
     .text-right { text-align: right; }
     .whitespace-nowrap { white-space: nowrap; }
+    .cursor-pointer { cursor: pointer; }
+    .max-w-lg { max-width: 32rem; }
+    .w-6 { width: 1.5rem; }
+    .w-full { width: 100%; }
 
-    /* Colors */
     .text-white { color: #ffffff; }
     .text-gray-100 { color: #f3f4f6; }
     .text-gray-200 { color: #e2e8f0; }
@@ -204,13 +173,11 @@
     .text-gray-500 { color: #64748b; }
     .text-amber-300 { color: #fcd34d; }
     .text-amber-400 { color: #fbbf24; }
-    .text-amber-500 { color: #f59e0b; }
     .text-emerald-300 { color: #6ee7b7; }
     .text-emerald-400 { color: #34d399; }
     .text-rose-300 { color: #fda4af; }
     .text-sky-300 { color: #7dd3fc; }
 
-    /* Surfaces & Borders */
     .sticky-header {
       position: sticky;
       top: 0;
@@ -237,9 +204,6 @@
     .border-t { border-top: 1px solid var(--border-subtle); }
     .border { border: 1px solid var(--border-subtle); }
     .rounded-lg { border-radius: var(--radius-sm); }
-    .rounded-xl { border-radius: var(--radius-md); }
-    .rounded-2xl { border-radius: var(--radius-lg); }
-    .rounded-full { border-radius: 9999px; }
 
     .callout-amber {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(18, 22, 29, 0.96) 65%);
@@ -250,12 +214,6 @@
     .callout-emerald {
       background-color: var(--emerald-tint);
       border: 1px solid rgba(16, 185, 129, 0.4);
-      border-radius: var(--radius-md);
-    }
-
-    .callout-rose {
-      background-color: var(--rose-tint);
-      border: 1px solid rgba(244, 63, 94, 0.4);
       border-radius: var(--radius-md);
     }
 
@@ -286,7 +244,6 @@
       font-weight: 900;
     }
 
-    /* Hexagonal Crossed-Wrench Emblem */
     .hex-badge {
       width: 48px;
       height: 52px;
@@ -297,7 +254,6 @@
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
     }
 
-    /* Category Tiles */
     .category-tile {
       display: flex;
       flex-direction: column;
@@ -310,13 +266,12 @@
       border-radius: var(--radius-md);
       color: var(--text-primary);
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
 
     .category-tile:hover {
       transform: translateY(-2px);
       border-color: var(--amber-border);
-      background: linear-gradient(180deg, #202733 0%, #151921 100%);
     }
 
     .category-tile.is-selected {
@@ -324,7 +279,6 @@
       box-shadow: 0 0 0 1px var(--amber), 0 8px 20px rgba(245, 158, 11, 0.16);
     }
 
-    /* Inputs & Buttons */
     .input-field {
       width: 100%;
       background-color: var(--bg-input);
@@ -342,9 +296,7 @@
       box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
     }
 
-    .input-field::placeholder {
-      color: var(--text-faint);
-    }
+    .input-field::placeholder { color: var(--text-faint); }
 
     .btn-amber {
       display: inline-flex;
@@ -360,13 +312,9 @@
       transition: filter 0.14s ease, transform 0.12s ease;
     }
 
-    .btn-amber:hover {
-      filter: brightness(1.06);
-    }
-
-    .btn-amber:active {
-      transform: translateY(1px);
-    }
+    .btn-amber:hover { filter: brightness(1.06); }
+    .btn-amber:active { transform: translateY(1px); }
+    .btn-amber:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-ghost {
       display: inline-flex;
@@ -393,7 +341,6 @@
       background-color: rgba(245, 158, 11, 0.12) !important;
     }
 
-    /* Tables */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -402,13 +349,7 @@
       background-color: var(--bg-input);
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.78rem;
-    }
-
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.78rem; }
     th {
       background-color: #151921;
       color: var(--text-muted);
@@ -419,18 +360,13 @@
       padding: 0.625rem 0.75rem;
       border-bottom: 1px solid var(--border-subtle);
     }
-
     td {
       padding: 0.625rem 0.75rem;
       border-bottom: 1px solid rgba(40, 48, 61, 0.65);
       vertical-align: top;
     }
+    tr:last-child td { border-bottom: none; }
 
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    /* Toast Notification */
     #app-toast {
       position: fixed;
       bottom: 1.25rem;
@@ -456,37 +392,12 @@
   <header class="sticky-header">
     <div class="container px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <!-- Hexagonal Crossed-Wrench Emblem -->
         <div class="hex-badge" aria-hidden="true">
           <svg viewBox="0 0 64 70" width="48" height="52" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <polygon
-              points="32,2 61,18.5 61,51.5 32,68 3,51.5 3,18.5"
-              fill="#151921"
-              stroke="#f59e0b"
-              stroke-width="3"
-            />
-            <polygon
-              points="32,7 56.5,21 56.5,49 32,63 7.5,49 7.5,21"
-              fill="none"
-              stroke="rgba(251, 191, 36, 0.35)"
-              stroke-width="1.25"
-            />
-            <!-- Wrench 1 (Upper-Left to Lower-Right) -->
-            <path
-              d="M17 21.5C17 18.2 20.6 16.2 23.4 17.9L21.2 20.1C20.2 21.1 20.2 22.7 21.2 23.7L22.3 24.8C23.3 25.8 24.9 25.8 25.9 24.8L28.1 22.6C29.8 25.4 27.8 29 24.5 29C23.5 29 22.7 28.7 22 28.2L15.6 34.6C14.8 35.4 14.8 36.7 15.6 37.5L41.5 52.4C42.8 53.1 44.4 52.2 44.4 50.7V49.2L26.2 26.8L22 28.2"
-              stroke="#f3f4f6"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <!-- Wrench 2 (Upper-Right to Lower-Left) -->
-            <path
-              d="M47 21.5C47 18.2 43.4 16.2 40.6 17.9L42.8 20.1C43.8 21.1 43.8 22.7 42.8 23.7L41.7 24.8C40.7 25.8 39.1 25.8 38.1 24.8L35.9 22.6C34.2 25.4 36.2 29 39.5 29C40.5 29 41.3 28.7 42 28.2L48.4 34.6C49.2 35.4 49.2 36.7 48.4 37.5L22.5 52.4C21.2 53.1 19.6 52.2 19.6 50.7V49.2L37.8 26.8L42 28.2"
-              stroke="#fbbf24"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
+            <polygon points="32,2 61,18.5 61,51.5 32,68 3,51.5 3,18.5" fill="#151921" stroke="#f59e0b" stroke-width="3" />
+            <polygon points="32,7 56.5,21 56.5,49 32,63 7.5,49 7.5,21" fill="none" stroke="rgba(251, 191, 36, 0.35)" stroke-width="1.25" />
+            <path d="M17 21.5C17 18.2 20.6 16.2 23.4 17.9L21.2 20.1C20.2 21.1 20.2 22.7 21.2 23.7L22.3 24.8C23.3 25.8 24.9 25.8 25.9 24.8L28.1 22.6C29.8 25.4 27.8 29 24.5 29C23.5 29 22.7 28.7 22 28.2L15.6 34.6C14.8 35.4 14.8 36.7 15.6 37.5L41.5 52.4C42.8 53.1 44.4 52.2 44.4 50.7V49.2L26.2 26.8L22 28.2" stroke="#f3f4f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M47 21.5C47 18.2 43.4 16.2 40.6 17.9L42.8 20.1C43.8 21.1 43.8 22.7 42.8 23.7L41.7 24.8C40.7 25.8 39.1 25.8 38.1 24.8L35.9 22.6C34.2 25.4 36.2 29 39.5 29C40.5 29 41.3 28.7 42 28.2L48.4 34.6C49.2 35.4 49.2 36.7 48.4 37.5L22.5 52.4C21.2 53.1 19.6 52.2 19.6 50.7V49.2L37.8 26.8L42 28.2" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
             <circle cx="32" cy="35" r="3" fill="#f59e0b" />
           </svg>
         </div>
@@ -502,20 +413,10 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button
-          type="button"
-          id="btn-mode-customer"
-          onclick="setActiveMode('customer')"
-          class="btn-amber px-3.5 py-2 text-xs uppercase tracking-wider"
-        >
+        <button type="button" id="btn-mode-customer" onclick="setActiveMode('customer')" class="btn-amber px-3.5 py-2 text-xs uppercase tracking-wider">
           Customer &amp; Tracker
         </button>
-        <button
-          type="button"
-          id="btn-mode-console"
-          onclick="setActiveMode('console')"
-          class="btn-ghost px-3.5 py-2 text-xs font-bold uppercase tracking-wider"
-        >
+        <button type="button" id="btn-mode-console" onclick="setActiveMode('console')" class="btn-ghost px-3.5 py-2 text-xs font-bold uppercase tracking-wider">
           <span>Shop Console</span>
           <span id="header-ro-count" class="count-badge tabular-nums">0</span>
         </button>
@@ -527,18 +428,14 @@
        MAIN APPLICATION CONTAINER
        ====================================================================== -->
   <main class="container px-4 py-6 sm:py-8 space-y-6">
-
-    <!-- Compact Local-Browser Storage Notice -->
     <p class="text-xs text-gray-400">
-      <span class="font-semibold text-gray-300">Local browser mode:</span> Records stay in this browser unless a remote backend endpoint is configured; export JSON/CSV backups regularly and avoid sensitive IDs or payment card numbers.
+      <span class="font-semibold text-gray-300">Local browser mode:</span> Records stay in this browser unless a remote backend endpoint is configured; export JSON/CSV backups regularly and avoid sensitive IDs or card numbers.
     </p>
 
     <!-- ====================================================================
          CUSTOMER INTAKE & RO TRACKER VIEW
          ==================================================================== -->
     <div id="view-customer" class="space-y-6">
-
-      <!-- HERO SHOWCASE + CATEGORY TILES + APPOINTMENT EXPECTATIONS -->
       <section class="surface-card p-5 sm:p-6 space-y-5">
         <div class="space-y-2">
           <div class="pill-amber">
@@ -555,7 +452,6 @@
           </p>
         </div>
 
-        <!-- Quick-Select Category Tiles -->
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
           <button type="button" data-category-tile="Brakes" onclick="selectCategoryTile('Brakes')" class="category-tile">
             <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">01</span>
@@ -579,7 +475,6 @@
           </button>
         </div>
 
-        <!-- Shop Hours & Clear Expectations Callout -->
         <div class="callout-amber p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -590,11 +485,7 @@
                 Mon&ndash;Fri: 4:00 PM &ndash; 10:00 PM &bull; Sat after 4:00 PM &bull; Sun upon request
               </div>
             </div>
-            <button
-              type="button"
-              onclick="focusIntakeForm()"
-              class="btn-amber px-4 py-2.5 text-xs uppercase tracking-wider"
-            >
+            <button type="button" onclick="focusIntakeForm()" class="btn-amber px-4 py-2.5 text-xs uppercase tracking-wider">
               Request Service
             </button>
           </div>
@@ -605,9 +496,7 @@
         </div>
       </section>
 
-      <!-- TWO-COLUMN WORKSPACE: STREAMLINED INTAKE + PIN-GATED RO TRACKER -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
         <!-- FAST INTAKE FORM (7 COLS) -->
         <div id="intake-section" class="lg:col-span-7 surface-card p-5 sm:p-6 space-y-5">
           <div class="border-b pb-3">
@@ -619,52 +508,24 @@
           </div>
 
           <form id="intake-form" onsubmit="handleIntakeSubmit(event)" class="space-y-4" novalidate>
-            <!-- Customer Contact Row -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="cust-name" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                  Your Name *
-                </label>
-                <input
-                  type="text"
-                  id="cust-name"
-                  required
-                  placeholder="e.g., Jordan Miller"
-                  class="input-field"
-                />
+                <label for="cust-name" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Your Name *</label>
+                <input type="text" id="cust-name" required placeholder="e.g., Jordan Miller" class="input-field" />
               </div>
               <div>
-                <label for="cust-phone" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                  Phone Number *
-                </label>
-                <input
-                  type="tel"
-                  id="cust-phone"
-                  required
-                  oninput="autoSelectContactMethodIfNeeded()"
-                  placeholder="(641) 555-0194"
-                  class="input-field"
-                />
+                <label for="cust-phone" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Phone Number *</label>
+                <input type="tel" id="cust-phone" required oninput="autoSelectContactMethodIfNeeded()" placeholder="(641) 555-0194" class="input-field" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="cust-email" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                  Email (Optional)
-                </label>
-                <input
-                  type="email"
-                  id="cust-email"
-                  oninput="autoSelectContactMethodIfNeeded()"
-                  placeholder="jordan@example.com"
-                  class="input-field"
-                />
+                <label for="cust-email" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Email (Optional)</label>
+                <input type="email" id="cust-email" oninput="autoSelectContactMethodIfNeeded()" placeholder="jordan@example.com" class="input-field" />
               </div>
               <div>
-                <label for="cust-contact-method" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                  Preferred Contact Method
-                </label>
+                <label for="cust-contact-method" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Preferred Contact Method</label>
                 <select id="cust-contact-method" onchange="markManualContactChoice()" class="input-field">
                   <option value="Text / SMS">Text / SMS</option>
                   <option value="Phone Call">Phone Call</option>
@@ -673,22 +534,18 @@
               </div>
             </div>
 
-            <!-- Vehicle / Equipment Details (Displacements strictly in Liters L) -->
+            <!-- VEHICLE / EQUIPMENT SELECTOR (31 MAJOR U.S. MAKES 1985-2026 + LITERS) -->
             <div class="surface-panel p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-amber-400">
-                  Vehicle / Equipment (Displacements in Liters)
+                  Vehicle / Equipment (1985&ndash;2026 U.S. Market &bull; Liters)
                 </span>
-                <button
-                  type="button"
-                  onclick="toggleMoreVehicleOptions()"
-                  class="text-xs font-bold text-amber-300"
-                >
-                  <span id="more-options-toggle-label">+ Trim, Engine (L) &amp; VIN</span>
+                <button type="button" onclick="toggleMoreVehicleOptions()" class="text-xs font-bold text-amber-300">
+                  <span id="more-options-toggle-label">+ Trim &amp; Optional VIN</span>
                 </button>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label for="veh-year" class="block text-xs font-semibold text-gray-400 mb-1">Year</label>
                   <select id="veh-year" onchange="handleYearChange()" class="input-field"></select>
@@ -696,43 +553,31 @@
                 <div>
                   <label for="veh-make" class="block text-xs font-semibold text-gray-400 mb-1">Make</label>
                   <select id="veh-make" onchange="handleMakeChange()" class="input-field"></select>
+                  <input type="text" id="veh-make-custom" placeholder="Enter Make (e.g., Bad Boy, John Deere)" class="input-field mt-1.5 hidden" />
                 </div>
                 <div>
                   <label for="veh-model" class="block text-xs font-semibold text-gray-400 mb-1">Model</label>
                   <select id="veh-model" onchange="handleModelChange()" class="input-field"></select>
+                  <input type="text" id="veh-model-custom" placeholder="Enter Model (e.g., ZT Elite, Classic)" class="input-field mt-1.5 hidden" />
+                </div>
+                <div>
+                  <label for="veh-engine" class="block text-xs font-semibold text-gray-400 mb-1">Engine (Liters)</label>
+                  <select id="veh-engine" onchange="handleEngineChange()" class="input-field"></select>
+                  <input type="text" id="veh-engine-custom" placeholder="Enter Engine in Liters (e.g., 5.7L V8)" class="input-field mt-1.5 hidden" />
                 </div>
               </div>
 
               <div id="more-vehicle-options" class="hidden space-y-3 pt-2 border-t">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label for="veh-trim" class="block text-xs font-semibold text-gray-400 mb-1">Trim / Submodel</label>
-                    <select id="veh-trim" class="input-field"></select>
-                  </div>
-                  <div>
-                    <label for="veh-engine" class="block text-xs font-semibold text-gray-400 mb-1">Engine (Liters)</label>
-                    <select id="veh-engine" class="input-field"></select>
-                  </div>
+                <div>
+                  <label for="veh-trim" class="block text-xs font-semibold text-gray-400 mb-1">Trim / Submodel (Optional)</label>
+                  <select id="veh-trim" class="input-field"></select>
                 </div>
 
-                <!-- Optional VIN with Explicit Privacy Disclosure & Confirmation before NHTSA vPIC lookup -->
                 <div class="space-y-2">
-                  <label for="veh-vin" class="block text-xs font-semibold text-gray-400">
-                    VIN (Optional &bull; 17 Chars)
-                  </label>
+                  <label for="veh-vin" class="block text-xs font-semibold text-gray-400">VIN (Optional &bull; 17 Chars)</label>
                   <div class="flex flex-wrap gap-2">
-                    <input
-                      type="text"
-                      id="veh-vin"
-                      maxlength="17"
-                      placeholder="1GCHK23K88F123456"
-                      class="input-field font-mono uppercase flex-1"
-                    />
-                    <button
-                      type="button"
-                      onclick="lookupVinWithDisclosure()"
-                      class="btn-ghost px-3.5 py-2 text-xs font-bold text-amber-300"
-                    >
+                    <input type="text" id="veh-vin" maxlength="17" placeholder="1GCHK23K88F123456" class="input-field font-mono uppercase flex-1" />
+                    <button type="button" onclick="lookupVinWithDisclosure()" class="btn-ghost px-3.5 py-2 text-xs font-bold text-amber-300">
                       Decode VIN
                     </button>
                   </div>
@@ -752,29 +597,19 @@
             <div class="surface-panel p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="flex items-center gap-2 text-xs font-bold text-gray-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    id="diagnose-first-checkbox"
-                    onchange="toggleDiagnoseFirst(this.checked)"
-                  />
+                  <input type="checkbox" id="diagnose-first-checkbox" onchange="toggleDiagnoseFirst(this.checked)" />
                   <span>Not sure / Diagnose first ($65 diagnostic triage)</span>
                 </label>
 
-                <button
-                  type="button"
-                  onclick="toggleRepairChecklist()"
-                  class="btn-ghost px-3 py-1.5 text-xs font-bold text-amber-300"
-                >
+                <button type="button" onclick="toggleRepairChecklist()" class="btn-ghost px-3 py-1.5 text-xs font-bold text-amber-300">
                   <span id="checklist-toggle-btn-text">Browse Repair Checklist</span>
                 </button>
               </div>
 
-              <!-- Selected Services Summary Chips -->
               <div id="selected-services-bar" class="flex flex-wrap gap-1.5 text-xs text-gray-400">
                 No specific menu items selected yet.
               </div>
 
-              <!-- Checklist stays hidden until opened or a category tile is clicked -->
               <div id="repair-checklist-drawer" class="hidden pt-3 border-t space-y-3">
                 <div class="flex flex-wrap gap-1.5">
                   <button type="button" onclick="setChecklistFilter('all')" class="btn-ghost px-2.5 py-1 text-xs font-bold">All</button>
@@ -792,16 +627,7 @@
                   <label for="custom-labor-hours" class="block text-xs font-semibold text-gray-400 mb-1">
                     Extra Custom Labor ($80.00/hr)
                   </label>
-                  <input
-                    type="number"
-                    id="custom-labor-hours"
-                    min="0"
-                    max="24"
-                    step="0.5"
-                    value="0"
-                    oninput="updateEstimateUI()"
-                    class="input-field tabular-nums"
-                  />
+                  <input type="number" id="custom-labor-hours" min="0" max="24" step="0.5" value="0" oninput="updateEstimateUI()" class="input-field tabular-nums" />
                 </div>
                 <div>
                   <label for="parts-supply-mode" class="block text-xs font-semibold text-gray-400 mb-1">
@@ -815,18 +641,11 @@
               </div>
             </div>
 
-            <!-- Symptoms & Requested Drop-Off Window -->
             <div>
               <label for="issue-symptoms" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
                 Symptoms, Noises or Work Notes *
               </label>
-              <textarea
-                id="issue-symptoms"
-                rows="3"
-                required
-                placeholder="Describe grinding/pulsing, warning lights, starting trouble, rough idle, or small-engine issues..."
-                class="input-field"
-              ></textarea>
+              <textarea id="issue-symptoms" rows="3" required placeholder="Describe grinding/pulsing, warning lights, starting trouble, rough idle, or small-engine issues..." class="input-field"></textarea>
             </div>
 
             <div>
@@ -841,19 +660,14 @@
               </select>
             </div>
 
-            <!-- Live Estimate Preview Box -->
             <div class="surface-panel p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-amber-400">
-                  Preliminary Estimate Preview
-                </div>
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Preliminary Estimate Preview</div>
                 <div id="estimate-breakdown-text" class="text-xs text-gray-400 mt-0.5">
                   Select services or check "Diagnose first" to preview labor &amp; parts.
                 </div>
               </div>
-              <div id="estimate-total-display" class="text-xl font-black text-amber-400 tabular-nums">
-                $0.00
-              </div>
+              <div id="estimate-total-display" class="text-xl font-black text-amber-400 tabular-nums">$0.00</div>
             </div>
 
             <p id="intake-error" class="hidden text-xs font-bold text-rose-300"></p>
@@ -863,7 +677,6 @@
             </button>
           </form>
 
-          <!-- Confirmation Card After Submission -->
           <div id="intake-confirmation" class="hidden callout-emerald p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -902,28 +715,12 @@
           <form onsubmit="lookupRepairOrder(event)" class="space-y-3" novalidate>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label for="tracker-ro" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                  Repair Order #
-                </label>
-                <input
-                  type="text"
-                  id="tracker-ro"
-                  placeholder="RO-1042"
-                  class="input-field font-mono uppercase"
-                />
+                <label for="tracker-ro" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Repair Order #</label>
+                <input type="text" id="tracker-ro" placeholder="RO-1042" class="input-field font-mono uppercase" />
               </div>
               <div>
-                <label for="tracker-pin" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                  4-Digit PIN
-                </label>
-                <input
-                  type="password"
-                  id="tracker-pin"
-                  maxlength="4"
-                  inputmode="numeric"
-                  placeholder="••••"
-                  class="input-field font-mono"
-                />
+                <label for="tracker-pin" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">4-Digit PIN</label>
+                <input type="password" id="tracker-pin" maxlength="4" inputmode="numeric" placeholder="••••" class="input-field font-mono" />
               </div>
             </div>
 
@@ -934,7 +731,6 @@
             </button>
           </form>
 
-          <!-- Isolated Single-Order View Container -->
           <div id="tracker-result" class="hidden space-y-3 pt-2"></div>
         </div>
       </section>
@@ -944,8 +740,6 @@
          SHOP CONSOLE VIEW (PBKDF2-SHA256 PIN + SESSION AUTHORIZATION)
          ==================================================================== -->
     <div id="view-console" class="hidden space-y-6">
-
-      <!-- LOCK SCREEN (No Default PIN Hint Exposed) -->
       <section id="console-lock-card" class="surface-card p-6 max-w-lg mx-auto space-y-4">
         <div>
           <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Admin Access</p>
@@ -957,17 +751,8 @@
 
         <form onsubmit="handleConsoleUnlock(event)" class="space-y-4" novalidate>
           <div>
-            <label for="console-pin-input" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-              Shop Admin PIN
-            </label>
-            <input
-              type="password"
-              id="console-pin-input"
-              inputmode="numeric"
-              autocomplete="current-password"
-              placeholder="Enter Shop PIN"
-              class="input-field font-mono text-base"
-            />
+            <label for="console-pin-input" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Shop Admin PIN</label>
+            <input type="password" id="console-pin-input" inputmode="numeric" autocomplete="current-password" placeholder="Enter Shop PIN" class="input-field font-mono text-base" />
           </div>
 
           <p id="console-lock-error" class="hidden text-xs font-bold text-rose-300"></p>
@@ -978,7 +763,6 @@
         </form>
       </section>
 
-      <!-- UNLOCKED CONSOLE WORKSPACE -->
       <section id="console-workspace" class="hidden surface-card p-5 sm:p-6 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
           <div>
@@ -987,64 +771,33 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              id="btn-console-tab-orders"
-              onclick="setConsoleTab('orders')"
-              class="btn-ghost tab-btn-active px-3.5 py-2 text-xs font-bold"
-            >
+            <button type="button" id="btn-console-tab-orders" onclick="setConsoleTab('orders')" class="btn-ghost tab-btn-active px-3.5 py-2 text-xs font-bold">
               Repair Orders
             </button>
-            <button
-              type="button"
-              id="btn-console-tab-finance"
-              onclick="setConsoleTab('finance')"
-              class="btn-ghost px-3.5 py-2 text-xs font-bold"
-            >
+            <button type="button" id="btn-console-tab-finance" onclick="setConsoleTab('finance')" class="btn-ghost px-3.5 py-2 text-xs font-bold">
               All-in-One Finance
             </button>
-            <button
-              type="button"
-              id="btn-console-tab-audit"
-              onclick="setConsoleTab('audit')"
-              class="btn-ghost px-3.5 py-2 text-xs font-bold"
-            >
+            <button type="button" id="btn-console-tab-audit" onclick="setConsoleTab('audit')" class="btn-ghost px-3.5 py-2 text-xs font-bold">
               Sync &amp; Audit Log
             </button>
-            <button
-              type="button"
-              onclick="togglePinSettingsDrawer()"
-              class="btn-ghost px-3.5 py-2 text-xs font-bold"
-            >
+            <button type="button" onclick="togglePinSettingsDrawer()" class="btn-ghost px-3.5 py-2 text-xs font-bold">
               PIN / Backup
             </button>
-            <button
-              type="button"
-              onclick="lockShopConsole()"
-              class="btn-ghost px-3.5 py-2 text-xs font-bold text-rose-300"
-            >
+            <button type="button" onclick="lockShopConsole()" class="btn-ghost px-3.5 py-2 text-xs font-bold text-rose-300">
               Lock Console
             </button>
           </div>
         </div>
 
-        <!-- COLLAPSIBLE ADMIN PIN & SCHEMA-VALIDATED BACKUP DRAWER -->
         <div id="console-pin-drawer" class="hidden surface-panel p-4 space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-2">
               <div class="text-xs font-black uppercase tracking-wider text-amber-400">Change Admin PIN</div>
               <p class="text-xs text-gray-400">
-                Sets a new 4–8 digit PIN stored as a random-salt PBKDF2-SHA256 verifier.
+                Sets a new 4&ndash;8 digit PIN stored as a random-salt PBKDF2-SHA256 verifier.
               </p>
               <div class="flex gap-2">
-                <input
-                  type="password"
-                  id="new-admin-pin-input"
-                  maxlength="8"
-                  inputmode="numeric"
-                  placeholder="New 4-8 digit PIN"
-                  class="input-field font-mono"
-                />
+                <input type="password" id="new-admin-pin-input" maxlength="8" inputmode="numeric" placeholder="New 4-8 digit PIN" class="input-field font-mono" />
                 <button type="button" onclick="handleAdminPinChange()" class="btn-amber px-4 py-2 text-xs uppercase tracking-wider">
                   Save PIN
                 </button>
@@ -1069,13 +822,11 @@
           </div>
         </div>
 
-        <!-- TAB 1: SHARED 7-STAGE REPAIR ORDER LIFECYCLE BOARD -->
+        <!-- TAB 1: 7-STAGE REPAIR ORDER LIFECYCLE BOARD -->
         <div id="console-tab-orders" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">
-                7-Stage Repair Order Board
-              </h3>
+              <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">7-Stage Repair Order Board</h3>
               <p class="text-xs text-gray-400">
                 Requested &rarr; Triage / Diag &rarr; Estimate Sent &rarr; Approved &amp; Scheduled &rarr; In Bay / Work Started &rarr; Ready for Pickup &rarr; Paid &amp; Closed
               </p>
@@ -1104,9 +855,7 @@
         <div id="console-tab-finance" class="hidden space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">
-                All-in-One Payment-Based Finance
-              </h3>
+              <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">All-in-One Payment-Based Finance</h3>
               <p class="text-xs text-gray-400">
                 Gross revenue counts actual recorded <strong>PAID</strong> payments only (never unpaid estimates). Garage water is kept at $0.00; owner draws are tracked separately from business expenses.
               </p>
@@ -1124,7 +873,6 @@
             </div>
           </div>
 
-          <!-- KPI Cards Grid -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="surface-panel p-3.5">
               <div class="text-xs font-bold text-gray-400">Paid Money In</div>
@@ -1151,7 +899,7 @@
               <div id="kpi-est-se-tax" class="text-lg font-black text-amber-300 tabular-nums mt-1">$0.00</div>
             </div>
             <div class="surface-panel p-3.5">
-              <div class="text-xs font-bold text-gray-400">Net After Tax Reserve</div>
+              <div class="text-xs font-bold text-gray-400">True Take-Home (Net - Reserve)</div>
               <div id="kpi-after-reserve" class="text-lg font-black text-emerald-300 tabular-nums mt-1">$0.00</div>
             </div>
             <div class="surface-panel p-3.5">
@@ -1160,7 +908,6 @@
             </div>
           </div>
 
-          <!-- Reserve Rate & Tax Context Note -->
           <div class="surface-panel p-4 flex flex-wrap items-center justify-between gap-4">
             <div class="space-y-1">
               <div class="text-xs font-bold uppercase tracking-wider text-amber-400">
@@ -1171,34 +918,17 @@
               </p>
             </div>
             <div class="flex items-center gap-2">
-              <label for="finance-reserve-rate" class="text-xs font-bold text-gray-300 whitespace-nowrap">
-                Reserve Rate (%):
-              </label>
-              <input
-                type="number"
-                id="finance-reserve-rate"
-                min="0"
-                max="75"
-                step="0.5"
-                value="25.0"
-                onchange="updateTaxReserveRate(this.value)"
-                class="input-field font-mono tabular-nums"
-              />
+              <label for="finance-reserve-rate" class="text-xs font-bold text-gray-300 whitespace-nowrap">Reserve Rate (%):</label>
+              <input type="number" id="finance-reserve-rate" min="0" max="75" step="0.5" value="25.0" onchange="updateTaxReserveRate(this.value)" class="input-field font-mono tabular-nums" />
             </div>
           </div>
 
-          <!-- Manual Ledger Entry Form (Supplies, Shop Expenses, Owner Draws, Manual Paid In) -->
           <form id="finance-entry-form" onsubmit="handleFinanceEntrySubmit(event)" class="surface-panel p-4 space-y-3" novalidate>
             <div class="flex items-center justify-between">
               <div id="finance-form-title" class="text-xs font-black uppercase tracking-wider text-amber-400">
                 Log Expense, Supply, Owner Draw or Paid Entry
               </div>
-              <button
-                type="button"
-                id="finance-cancel-edit-btn"
-                onclick="cancelFinanceEdit()"
-                class="hidden btn-ghost px-2.5 py-1 text-xs font-bold"
-              >
+              <button type="button" id="finance-cancel-edit-btn" onclick="cancelFinanceEdit()" class="hidden btn-ghost px-2.5 py-1 text-xs font-bold">
                 Cancel Edit
               </button>
             </div>
@@ -1262,7 +992,6 @@
             </div>
           </form>
 
-          <!-- Filter Tabs & Ledger Table -->
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap gap-1.5">
@@ -1299,9 +1028,7 @@
           <div class="surface-panel p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
               <div>
-                <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">
-                  Remote Backend &amp; Sync Queue
-                </h3>
+                <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">Remote Backend &amp; Sync Queue</h3>
                 <p class="text-xs text-gray-400 mt-0.5">
                   Configure an optional HTTPS endpoint for REST, Supabase, or Firebase sync. Mutations queue offline and retry when online; without an endpoint, data remains in this browser.
                 </p>
@@ -1312,9 +1039,7 @@
             <form onsubmit="handleBackendConfigSave(event)" class="space-y-3" novalidate>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label for="backend-provider" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Backend Mode
-                  </label>
+                  <label for="backend-provider" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Backend Mode</label>
                   <select id="backend-provider" class="input-field text-xs">
                     <option value="local">Local Browser Only</option>
                     <option value="rest">Custom REST API</option>
@@ -1323,48 +1048,24 @@
                   </select>
                 </div>
                 <div class="sm:col-span-2">
-                  <label for="backend-endpoint-url" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Endpoint URL (HTTPS)
-                  </label>
-                  <input
-                    type="url"
-                    id="backend-endpoint-url"
-                    placeholder="https://your-shop-endpoint.example.com/sync"
-                    class="input-field text-xs font-mono"
-                  />
+                  <label for="backend-endpoint-url" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Endpoint URL (HTTPS)</label>
+                  <input type="url" id="backend-endpoint-url" placeholder="https://your-shop-endpoint.example.com/sync" class="input-field text-xs font-mono" />
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label for="backend-auth-token" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Bearer / API Token (Current Session Only)
-                  </label>
-                  <input
-                    type="password"
-                    id="backend-auth-token"
-                    autocomplete="off"
-                    placeholder="Optional session token"
-                    class="input-field text-xs font-mono"
-                  />
+                  <label for="backend-auth-token" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Bearer / API Token (Current Session Only)</label>
+                  <input type="password" id="backend-auth-token" autocomplete="off" placeholder="Optional session token" class="input-field text-xs font-mono" />
                 </div>
                 <div>
-                  <label for="backend-shop-id" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                    Shop Namespace
-                  </label>
-                  <input
-                    type="text"
-                    id="backend-shop-id"
-                    value="thompsons-repair-clinic-ia"
-                    class="input-field text-xs font-mono"
-                  />
+                  <label for="backend-shop-id" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Shop Namespace</label>
+                  <input type="text" id="backend-shop-id" value="thompsons-repair-clinic-ia" class="input-field text-xs font-mono" />
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center gap-2 pt-1">
-                <button type="submit" class="btn-amber px-4 py-2 text-xs uppercase tracking-wider">
-                  Save Sync Config
-                </button>
+                <button type="submit" class="btn-amber px-4 py-2 text-xs uppercase tracking-wider">Save Sync Config</button>
                 <button type="button" onclick="flushBackendSyncQueue(true)" class="btn-ghost px-3.5 py-2 text-xs font-bold text-amber-300">
                   Sync Now / Retry Queue
                 </button>
@@ -1376,9 +1077,7 @@
           <div class="surface-panel p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
               <div>
-                <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">
-                  Append-Only Shop Audit Log
-                </h3>
+                <h3 class="text-sm font-black uppercase tracking-wider text-amber-400">Append-Only Shop Audit Log</h3>
                 <p class="text-xs text-gray-400 mt-0.5">
                   Chronological log of order creations, stage/field/item updates, recorded payments, backups, sync events, and PIN changes.
                 </p>
@@ -1413,33 +1112,38 @@
   <div id="app-toast" class="hidden" role="status" aria-live="polite"></div>
 
   <!-- ======================================================================
-       COMPLETE SELF-CONTAINED APPLICATION LOGIC
+       COMPLETE SELF-CONTAINED APPLICATION LOGIC & VERIFIED 1985–2026 VEHICLE_DB
        ====================================================================== -->
   <script>
     (function () {
       "use strict";
 
       /* --------------------------------------------------------------------
-         1. CONSTANTS, STORAGE KEYS & MENU DATA (LITER DISPLACEMENTS)
+         1. CONSTANTS, STORAGE KEYS & MENU DATA
          -------------------------------------------------------------------- */
       const STORAGE_KEYS = {
-        ORDERS: "trc_orders_v4",
-        LEDGER: "trc_finance_ledger_v4",
-        RESERVE_RATE: "trc_tax_reserve_rate_v4",
-        ADMIN_CREDENTIAL: "trc_admin_cred_v4",
-        THROTTLE_STATE: "trc_pin_throttle_v4",
-        AUDIT_LOG: "trc_audit_log_v4",
-        BACKEND_CONFIG: "trc_backend_config_v4",
-        SYNC_QUEUE: "trc_sync_queue_v4"
+        ORDERS: "trc_orders_v5",
+        LEDGER: "trc_finance_ledger_v5",
+        RESERVE_RATE: "trc_tax_reserve_rate_v5",
+        ADMIN_CREDENTIAL: "trc_admin_cred_v5",
+        THROTTLE_STATE: "trc_pin_throttle_v5",
+        AUDIT_LOG: "trc_audit_log_v5",
+        BACKEND_CONFIG: "trc_backend_config_v5",
+        SYNC_QUEUE: "trc_sync_queue_v5"
       };
-      const SESSION_UNLOCK_KEY = "trc_console_unlocked_v4";
-      const SESSION_TOKEN_KEY = "trc_backend_session_token_v4";
+      const SESSION_UNLOCK_KEY = "trc_console_unlocked_v5";
+      const SESSION_TOKEN_KEY = "trc_backend_session_token_v5";
       const DEFAULT_PIN = "0189";
       const PBKDF2_ITERATIONS = 100000;
       const MAX_FAILED_ATTEMPTS = 5;
       const LOCKOUT_BASE_MS = 15000;
       const HOURLY_RATE = 80;
       const DIAG_RATE = 65;
+
+      const MANUAL_OPTION_VALUE = "__OTHER_MANUAL__";
+      const CHECK_AT_SHOP_ENGINE = "Not Sure / Check at Shop";
+      const YEAR_CLASSIC_VALUE = "Pre-1985 / Classic";
+      const YEAR_EQUIPMENT_VALUE = "Equipment / Small Engine";
 
       const LIFECYCLE_STAGES = [
         "Requested",
@@ -1474,217 +1178,737 @@
         { id: "sml-tune", category: "Small Engines", name: "Small Engine Oil, Plug, Blade & Start Tune", laborEst: 80, partsEst: 30 }
       ];
 
-      const VEHICLE_CATALOG = {
-        years: ["2024", "2022", "2019", "2016", "2012", "2008", "2004", "1999"],
-        makesByYear: {
-          "2024": ["Chevrolet", "Ford", "Toyota", "Honda", "Bad Boy"],
-          "2022": ["Chevrolet", "Ford", "Ram", "Subaru", "John Deere"],
-          "2019": ["Chevrolet", "GMC", "Ford", "Toyota", "Honda"],
-          "2016": ["Chevrolet", "Ford", "Nissan", "Hyundai", "Jeep"],
-          "2012": ["Chevrolet", "GMC", "Ford", "Honda", "Toyota"],
-          "2008": ["Chevrolet", "GMC", "Ford", "Dodge", "Toyota"],
-          "2004": ["Chevrolet", "Ford", "Dodge", "Honda"],
-          "1999": ["Chevrolet", "Ford", "Dodge", "Toyota"]
-        },
-        modelsByMake: {
-          "Chevrolet": ["Silverado 1500", "Equinox", "Malibu", "Tahoe", "Express 2500"],
-          "GMC": ["Sierra 1500", "Terrain", "Savana 2500", "Yukon"],
-          "Ford": ["F-150", "Escape", "Fusion", "Explorer", "Ranger"],
-          "Toyota": ["Camry", "RAV4", "Tacoma", "Corolla"],
-          "Honda": ["Civic", "Accord", "CR-V", "Pilot"],
-          "Ram": ["1500", "2500"],
-          "Dodge": ["Ram 1500", "Grand Caravan", "Dakota"],
-          "Nissan": ["Rogue", "Altima", "Frontier"],
-          "Hyundai": ["Elantra", "Santa Fe", "Sonata"],
-          "Jeep": ["Grand Cherokee", "Wrangler", "Cherokee"],
-          "Subaru": ["Outback", "Forester"],
-          "Bad Boy": ["ZT Elite Zero-Turn"],
-          "John Deere": ["X300 Lawn Tractor"]
-        },
-        trims: ["Base", "LT / SE / SR", "Z71 / Sport / EX", "Limited / Denali / Lariat"],
-        enginesLiters: [
-          "1.5L 4-Cyl",
-          "2.0L Turbo 4-Cyl",
-          "2.4L 4-Cyl",
-          "2.5L 4-Cyl",
-          "3.5L V6",
-          "3.6L V6",
-          "4.3L V6",
-          "5.0L V8",
-          "5.3L V8",
-          "5.7L HEMI V8",
-          "6.0L Vortec V8",
-          "0.7L V-Twin Small Engine",
-          "0.5L Single Small Engine"
-        ]
+      /* --------------------------------------------------------------------
+         2. VERIFIED 1985–2026 MAJOR U.S. MARKET VEHICLE DATABASE (31 MAKES)
+         All displacements strictly in Liters (L).
+         -------------------------------------------------------------------- */
+      const VEHICLE_DB = {
+        years: (function () {
+          const list = [];
+          for (let y = 2026; y >= 1985; y -= 1) {
+            list.push(String(y));
+          }
+          list.push(YEAR_CLASSIC_VALUE);
+          list.push(YEAR_EQUIPMENT_VALUE);
+          return list;
+        })(),
+        trims: [
+          "Not Specified",
+          "Base / Work / Fleet",
+          "LT / SE / SR / XLT / SLE",
+          "EX / Sport / SEL / SLT / Z71",
+          "Limited / Denali / Lariat / Touring / Platinum"
+        ],
+        brands: {
+          "Ford": [
+            ["F-150", 1985, 2026, [
+              [1985, 1996, ["4.9L I6", "5.0L V8", "5.8L V8", "7.5L V8"]],
+              [1997, 2003, ["4.2L V6", "4.6L V8", "5.4L V8"]],
+              [2004, 2010, ["4.2L V6", "4.6L V8", "5.4L V8", "6.2L V8"]],
+              [2011, 2014, ["3.5L V6 EcoBoost", "3.7L V6", "5.0L V8", "6.2L V8"]],
+              [2015, 2020, ["2.7L V6 EcoBoost", "3.0L V6 Power Stroke", "3.3L V6", "3.5L V6", "3.5L V6 EcoBoost", "5.0L V8"]],
+              [2021, 2026, ["2.7L V6 EcoBoost", "3.3L V6", "3.5L V6 EcoBoost", "3.5L V6 PowerBoost Hybrid", "5.0L V8", "5.2L V8 Supercharged"]]
+            ]],
+            ["F-250 / F-350 Super Duty", 1985, 2026, [
+              [1985, 1997, ["4.9L I6", "5.8L V8", "6.9L V8 IDI Diesel", "7.3L V8 IDI Diesel", "7.3L V8 Power Stroke", "7.5L V8"]],
+              [1998, 2007, ["5.4L V8", "6.0L V8 Power Stroke", "6.8L V10", "7.3L V8 Power Stroke"]],
+              [2008, 2010, ["5.4L V8", "6.4L V8 Power Stroke", "6.8L V10"]],
+              [2011, 2019, ["6.2L V8", "6.7L V8 Power Stroke", "6.8L V10"]],
+              [2020, 2026, ["6.2L V8", "6.7L V8 Power Stroke", "6.8L V8", "7.3L V8 Godzilla"]]
+            ]],
+            ["Ranger", 1985, 2026, [
+              [1985, 1994, ["2.0L I4", "2.3L I4", "2.8L V6", "2.9L V6", "3.0L V6", "4.0L V6"]],
+              [1995, 2011, ["2.3L I4", "2.5L I4", "3.0L V6", "4.0L V6"]],
+              [2019, 2023, ["2.3L I4 EcoBoost"]],
+              [2024, 2026, ["2.3L I4 EcoBoost", "2.7L V6 EcoBoost", "3.0L V6 EcoBoost"]]
+            ]],
+            ["Maverick", 2022, 2026, [
+              [2022, 2026, ["2.0L I4 EcoBoost", "2.5L I4 Hybrid"]]
+            ]],
+            ["Explorer", 1991, 2026, [
+              [1991, 2001, ["4.0L V6 OHV", "4.0L V6 SOHC", "5.0L V8"]],
+              [2002, 2010, ["4.0L V6", "4.6L V8"]],
+              [2011, 2019, ["2.0L I4 EcoBoost", "2.3L I4 EcoBoost", "3.5L V6", "3.5L V6 EcoBoost"]],
+              [2020, 2026, ["2.3L I4 EcoBoost", "3.0L V6 EcoBoost", "3.3L V6 Hybrid"]]
+            ]],
+            ["Escape", 2001, 2026, [
+              [2001, 2008, ["2.0L I4", "2.3L I4", "2.3L I4 Hybrid", "3.0L V6"]],
+              [2009, 2012, ["2.5L I4", "2.5L I4 Hybrid", "3.0L V6"]],
+              [2013, 2019, ["1.5L I4 EcoBoost", "1.6L I4 EcoBoost", "2.0L I4 EcoBoost", "2.5L I4"]],
+              [2020, 2026, ["1.5L I3 EcoBoost", "2.0L I4 EcoBoost", "2.5L I4 Hybrid"]]
+            ]],
+            ["Edge", 2007, 2024, [
+              [2007, 2014, ["2.0L I4 EcoBoost", "3.5L V6", "3.7L V6"]],
+              [2015, 2024, ["2.0L I4 EcoBoost", "2.7L V6 EcoBoost", "3.5L V6"]]
+            ]],
+            ["Expedition", 1997, 2026, [
+              [1997, 2014, ["4.6L V8", "5.4L V8"]],
+              [2015, 2026, ["3.5L V6 EcoBoost"]]
+            ]],
+            ["Bronco / Bronco Sport", 1985, 2026, [
+              [1985, 1996, ["4.9L I6", "5.0L V8", "5.8L V8"]],
+              [2021, 2026, ["1.5L I3 EcoBoost", "2.0L I4 EcoBoost", "2.3L I4 EcoBoost", "2.7L V6 EcoBoost", "3.0L V6 EcoBoost"]]
+            ]],
+            ["Fusion", 2006, 2020, [
+              [2006, 2012, ["2.3L I4", "2.5L I4", "2.5L I4 Hybrid", "3.0L V6", "3.5L V6"]],
+              [2013, 2020, ["1.5L I4 EcoBoost", "1.6L I4 EcoBoost", "2.0L I4 EcoBoost", "2.0L I4 Hybrid", "2.5L I4", "2.7L V6 EcoBoost"]]
+            ]],
+            ["Focus", 2000, 2018, [
+              [2000, 2011, ["2.0L I4", "2.3L I4"]],
+              [2012, 2018, ["1.0L I3 EcoBoost", "2.0L I4", "2.0L I4 Turbo ST", "2.3L I4 Turbo RS"]]
+            ]],
+            ["Taurus", 1986, 2019, [
+              [1986, 2007, ["2.5L I4", "3.0L V6", "3.2L V6", "3.4L V8", "3.8L V6"]],
+              [2008, 2019, ["2.0L I4 EcoBoost", "3.5L V6", "3.5L V6 EcoBoost"]]
+            ]],
+            ["Mustang", 1985, 2026, [
+              [1985, 1995, ["2.3L I4", "3.8L V6", "5.0L V8"]],
+              [1996, 2004, ["3.8L V6", "3.9L V6", "4.6L V8"]],
+              [2005, 2010, ["4.0L V6", "4.6L V8", "5.4L V8"]],
+              [2011, 2026, ["2.3L I4 EcoBoost", "3.7L V6", "5.0L V8", "5.2L V8"]]
+            ]],
+            ["E-Series Van (E-150 / E-250 / E-350)", 1985, 2026, [
+              [1985, 1996, ["4.9L I6", "5.0L V8", "5.8L V8", "7.3L V8 Diesel", "7.5L V8"]],
+              [1997, 2014, ["4.2L V6", "4.6L V8", "5.4L V8", "6.0L V8 Power Stroke", "6.8L V10"]],
+              [2015, 2026, ["5.4L V8", "6.2L V8", "6.8L V10", "7.3L V8"]]
+            ]],
+            ["Transit / Transit Connect", 2010, 2026, [
+              [2010, 2026, ["1.6L I4 EcoBoost", "2.0L I4", "2.5L I4", "3.5L V6", "3.5L V6 EcoBoost", "3.7L V6"]]
+            ]]
+          ],
+          "Chevrolet": [
+            ["Silverado 1500 / C/K 1500", 1985, 2026, [
+              [1985, 1995, ["4.3L V6", "5.0L V8", "5.7L V8", "6.2L V8 Diesel", "6.5L V8 Turbo Diesel", "7.4L V8"]],
+              [1996, 1998, ["4.3L V6", "5.0L V8 Vortec", "5.7L V8 Vortec", "6.5L V8 Turbo Diesel"]],
+              [1999, 2006, ["4.3L V6", "4.8L V8", "5.3L V8", "6.0L V8"]],
+              [2007, 2013, ["4.3L V6", "4.8L V8", "5.3L V8", "6.0L V8", "6.2L V8"]],
+              [2014, 2018, ["4.3L V6", "5.3L V8", "6.2L V8"]],
+              [2019, 2026, ["2.7L I4 Turbo", "3.0L I6 Duramax Diesel", "4.3L V6", "5.3L V8", "6.2L V8"]]
+            ]],
+            ["Silverado 2500HD / 3500HD", 1988, 2026, [
+              [1988, 2000, ["5.7L V8", "6.5L V8 Turbo Diesel", "7.4L V8"]],
+              [2001, 2007, ["6.0L V8", "6.6L V8 Duramax Diesel", "8.1L V8"]],
+              [2008, 2019, ["6.0L V8", "6.6L V8 Duramax Diesel"]],
+              [2020, 2026, ["6.6L V8 Gas", "6.6L V8 Duramax Diesel"]]
+            ]],
+            ["Colorado / S-10", 1985, 2026, [
+              [1985, 2003, ["2.2L I4", "2.5L I4", "2.8L V6", "4.3L V6"]],
+              [2004, 2012, ["2.8L I4", "2.9L I4", "3.5L I5", "3.7L I5", "5.3L V8"]],
+              [2015, 2022, ["2.5L I4", "2.8L I4 Duramax Diesel", "3.6L V6"]],
+              [2023, 2026, ["2.7L I4 Turbo"]]
+            ]],
+            ["Tahoe / Suburban", 1985, 2026, [
+              [1985, 1999, ["5.7L V8", "6.2L V8 Diesel", "6.5L V8 Turbo Diesel", "7.4L V8"]],
+              [2000, 2006, ["4.8L V8", "5.3L V8", "6.0L V8", "8.1L V8"]],
+              [2007, 2014, ["4.8L V8", "5.3L V8", "6.0L V8", "6.2L V8"]],
+              [2015, 2020, ["5.3L V8", "6.2L V8"]],
+              [2021, 2026, ["3.0L I6 Duramax Diesel", "5.3L V8", "6.2L V8"]]
+            ]],
+            ["Equinox", 2005, 2026, [
+              [2005, 2009, ["3.4L V6", "3.6L V6"]],
+              [2010, 2017, ["2.4L I4", "3.0L V6", "3.6L V6"]],
+              [2018, 2026, ["1.5L I4 Turbo", "1.6L I4 Diesel", "2.0L I4 Turbo"]]
+            ]],
+            ["Traverse", 2009, 2026, [
+              [2009, 2023, ["2.0L I4 Turbo", "3.6L V6"]],
+              [2024, 2026, ["2.5L I4 Turbo"]]
+            ]],
+            ["Trailblazer / Blazer", 1985, 2026, [
+              [1985, 2001, ["2.8L V6", "4.3L V6", "5.7L V8"]],
+              [2002, 2009, ["4.2L I6", "5.3L V8", "6.0L V8"]],
+              [2019, 2026, ["1.2L I3 Turbo", "1.3L I3 Turbo", "2.0L I4 Turbo", "2.5L I4", "3.6L V6"]]
+            ]],
+            ["Malibu", 1997, 2025, [
+              [1997, 2007, ["2.2L I4", "2.4L I4", "3.1L V6", "3.5L V6", "3.9L V6"]],
+              [2008, 2012, ["2.4L I4", "3.5L V6", "3.6L V6"]],
+              [2013, 2015, ["2.0L I4 Turbo", "2.4L I4 Hybrid", "2.5L I4"]],
+              [2016, 2025, ["1.5L I4 Turbo", "1.8L I4 Hybrid", "2.0L I4 Turbo"]]
+            ]],
+            ["Impala", 1985, 2020, [
+              [1985, 1996, ["4.3L V6", "5.0L V8", "5.7L V8"]],
+              [2000, 2005, ["3.4L V6", "3.8L V6", "3.8L V6 Supercharged"]],
+              [2006, 2011, ["3.5L V6", "3.9L V6", "5.3L V8"]],
+              [2012, 2020, ["2.4L I4", "2.5L I4", "3.6L V6"]]
+            ]],
+            ["Cruze / Cobalt / Cavalier", 1985, 2019, [
+              [1985, 2004, ["2.0L I4", "2.2L I4", "2.3L I4", "2.4L I4", "2.8L V6", "3.1L V6"]],
+              [2005, 2010, ["2.0L I4 Supercharged", "2.0L I4 Turbo", "2.2L I4", "2.4L I4"]],
+              [2011, 2019, ["1.4L I4 Turbo", "1.6L I4 Diesel", "1.8L I4", "2.0L I4 Diesel"]]
+            ]],
+            ["Camaro / Corvette", 1985, 2026, [
+              [1985, 1997, ["2.8L V6", "3.1L V6", "3.4L V6", "3.8L V6", "5.0L V8", "5.7L V8"]],
+              [1998, 2004, ["3.8L V6", "5.7L V8 LS1/LS6"]],
+              [2005, 2015, ["3.6L V6", "6.0L V8", "6.2L V8", "7.0L V8"]],
+              [2016, 2026, ["2.0L I4 Turbo", "3.6L V6", "5.5L V8", "6.2L V8"]]
+            ]],
+            ["Express 1500 / 2500 / 3500", 1996, 2026, [
+              [1996, 2002, ["4.3L V6", "5.0L V8", "5.7L V8", "6.5L V8 Diesel", "7.4L V8"]],
+              [2003, 2017, ["4.3L V6", "4.8L V8", "5.3L V8", "6.0L V8", "6.6L V8 Duramax Diesel"]],
+              [2018, 2026, ["2.8L I4 Duramax Diesel", "4.3L V6", "6.0L V8", "6.6L V8 Gas"]]
+            ]]
+          ],
+          "GMC": [
+            ["Sierra 1500", 1985, 2026, [
+              [1985, 1998, ["4.3L V6", "5.0L V8", "5.7L V8", "6.2L V8 Diesel", "6.5L V8 Turbo Diesel"]],
+              [1999, 2013, ["4.3L V6", "4.8L V8", "5.3L V8", "6.0L V8", "6.2L V8"]],
+              [2014, 2018, ["4.3L V6", "5.3L V8", "6.2L V8"]],
+              [2019, 2026, ["2.7L I4 Turbo", "3.0L I6 Duramax Diesel", "4.3L V6", "5.3L V8", "6.2L V8"]]
+            ]],
+            ["Sierra 2500HD / 3500HD", 1988, 2026, [
+              [1988, 2000, ["5.7L V8", "6.5L V8 Turbo Diesel", "7.4L V8"]],
+              [2001, 2019, ["6.0L V8", "6.6L V8 Duramax Diesel", "8.1L V8"]],
+              [2020, 2026, ["6.6L V8 Gas", "6.6L V8 Duramax Diesel"]]
+            ]],
+            ["Canyon / Sonoma", 1985, 2026, [
+              [1985, 2003, ["2.2L I4", "2.5L I4", "2.8L V6", "4.3L V6"]],
+              [2004, 2012, ["2.8L I4", "2.9L I4", "3.5L I5", "3.7L I5", "5.3L V8"]],
+              [2015, 2022, ["2.5L I4", "2.8L I4 Duramax Diesel", "3.6L V6"]],
+              [2023, 2026, ["2.7L I4 Turbo"]]
+            ]],
+            ["Yukon / Yukon XL", 1992, 2026, [
+              [1992, 1999, ["5.7L V8", "6.5L V8 Turbo Diesel"]],
+              [2000, 2014, ["4.8L V8", "5.3L V8", "6.0L V8", "6.2L V8", "8.1L V8"]],
+              [2015, 2020, ["5.3L V8", "6.2L V8"]],
+              [2021, 2026, ["3.0L I6 Duramax Diesel", "5.3L V8", "6.2L V8"]]
+            ]],
+            ["Terrain", 2010, 2026, [
+              [2010, 2017, ["2.4L I4", "3.0L V6", "3.6L V6"]],
+              [2018, 2026, ["1.5L I4 Turbo", "1.6L I4 Diesel", "2.0L I4 Turbo"]]
+            ]],
+            ["Acadia / Envoy", 2002, 2026, [
+              [2002, 2009, ["3.6L V6", "4.2L I6", "5.3L V8"]],
+              [2010, 2023, ["2.0L I4 Turbo", "2.5L I4", "3.6L V6"]],
+              [2024, 2026, ["2.5L I4 Turbo"]]
+            ]],
+            ["Savana 1500 / 2500 / 3500", 1996, 2026, [
+              [1996, 2002, ["4.3L V6", "5.0L V8", "5.7L V8", "6.5L V8 Diesel", "7.4L V8"]],
+              [2003, 2017, ["4.3L V6", "4.8L V8", "5.3L V8", "6.0L V8", "6.6L V8 Duramax Diesel"]],
+              [2018, 2026, ["2.8L I4 Duramax Diesel", "4.3L V6", "6.0L V8", "6.6L V8 Gas"]]
+            ]]
+          ],
+          "Ram": [
+            ["1500", 2011, 2026, [
+              [2011, 2018, ["3.0L V6 EcoDiesel", "3.6L V6 Pentastar", "3.7L V6", "4.7L V8", "5.7L V8 HEMI"]],
+              [2019, 2024, ["3.0L V6 EcoDiesel", "3.6L V6 eTorque", "5.7L V8 HEMI", "6.2L V8 Supercharged"]],
+              [2025, 2026, ["3.0L I6 Hurricane Twin-Turbo", "3.6L V6 eTorque"]]
+            ]],
+            ["2500 / 3500 Heavy Duty", 2011, 2026, [
+              [2011, 2013, ["5.7L V8 HEMI", "6.7L I6 Cummins Diesel"]],
+              [2014, 2026, ["5.7L V8 HEMI", "6.4L V8 HEMI", "6.7L I6 Cummins Diesel"]]
+            ]],
+            ["ProMaster / ProMaster City", 2014, 2026, [
+              [2014, 2026, ["2.4L I4", "3.0L I4 EcoDiesel", "3.6L V6 Pentastar"]]
+            ]]
+          ],
+          "Dodge": [
+            ["Ram 1500 / 2500 / 3500", 1985, 2010, [
+              [1985, 1993, ["3.7L I6", "3.9L V6", "5.2L V8", "5.9L V8", "5.9L I6 Cummins Diesel"]],
+              [1994, 2001, ["3.9L V6", "5.2L V8", "5.9L V8", "5.9L I6 Cummins Diesel", "8.0L V10"]],
+              [2002, 2010, ["3.7L V6", "4.7L V8", "5.7L V8 HEMI", "5.9L V8", "5.9L I6 Cummins Diesel", "6.7L I6 Cummins Diesel", "8.3L V10"]]
+            ]],
+            ["Dakota", 1987, 2011, [
+              [1987, 2003, ["2.2L I4", "2.5L I4", "3.9L V6", "4.7L V8", "5.2L V8", "5.9L V8"]],
+              [2004, 2011, ["3.7L V6", "4.7L V8"]]
+            ]],
+            ["Durango", 1998, 2026, [
+              [1998, 2003, ["3.9L V6", "4.7L V8", "5.2L V8", "5.9L V8"]],
+              [2004, 2009, ["3.7L V6", "4.7L V8", "5.7L V8 HEMI"]],
+              [2011, 2026, ["3.6L V6 Pentastar", "5.7L V8 HEMI", "6.2L V8 Supercharged", "6.4L V8 HEMI"]]
+            ]],
+            ["Grand Caravan / Caravan", 1985, 2020, [
+              [1985, 2000, ["2.2L I4", "2.4L I4", "2.5L I4", "3.0L V6", "3.3L V6", "3.8L V6"]],
+              [2001, 2010, ["2.4L I4", "3.3L V6", "3.8L V6", "4.0L V6"]],
+              [2011, 2020, ["3.6L V6 Pentastar"]]
+            ]],
+            ["Journey", 2009, 2020, [
+              [2009, 2020, ["2.4L I4", "3.5L V6", "3.6L V6 Pentastar"]]
+            ]],
+            ["Charger / Challenger", 1985, 2026, [
+              [1985, 1987, ["2.2L I4", "2.2L I4 Turbo"]],
+              [2006, 2010, ["2.7L V6", "3.5L V6", "5.7L V8 HEMI", "6.1L V8 HEMI"]],
+              [2011, 2023, ["3.6L V6 Pentastar", "5.7L V8 HEMI", "6.2L V8 Supercharged", "6.4L V8 HEMI"]],
+              [2024, 2026, ["3.0L I6 Hurricane Twin-Turbo"]]
+            ]],
+            ["Avenger / Dart / Neon", 1995, 2016, [
+              [1995, 2005, ["2.0L I4", "2.4L I4 Turbo SRT-4", "2.5L V6"]],
+              [2008, 2016, ["1.4L I4 Turbo", "2.0L I4", "2.4L I4", "2.7L V6", "3.5L V6", "3.6L V6"]]
+            ]]
+          ],
+          "Jeep": [
+            ["Wrangler", 1987, 2026, [
+              [1987, 2006, ["2.4L I4", "2.5L I4", "4.0L I6", "4.2L I6"]],
+              [2007, 2011, ["3.8L V6"]],
+              [2012, 2017, ["3.6L V6 Pentastar"]],
+              [2018, 2026, ["2.0L I4 Turbo", "2.0L I4 4xe Plug-In Hybrid", "3.0L V6 EcoDiesel", "3.6L V6 Pentastar", "6.4L V8 HEMI"]]
+            ]],
+            ["Grand Cherokee", 1993, 2026, [
+              [1993, 1998, ["4.0L I6", "5.2L V8", "5.9L V8"]],
+              [1999, 2004, ["4.0L I6", "4.7L V8"]],
+              [2005, 2010, ["3.0L V6 Diesel", "3.7L V6", "4.7L V8", "5.7L V8 HEMI", "6.1L V8 HEMI"]],
+              [2011, 2021, ["3.0L V6 EcoDiesel", "3.6L V6 Pentastar", "5.7L V8 HEMI", "6.2L V8 Supercharged", "6.4L V8 HEMI"]],
+              [2022, 2026, ["2.0L I4 4xe Plug-In Hybrid", "3.6L V6 Pentastar", "5.7L V8 HEMI"]]
+            ]],
+            ["Cherokee", 1985, 2023, [
+              [1985, 2001, ["2.1L I4 Diesel", "2.5L I4", "2.8L V6", "4.0L I6"]],
+              [2014, 2023, ["2.0L I4 Turbo", "2.4L I4", "3.2L V6 Pentastar"]]
+            ]],
+            ["Liberty", 2002, 2012, [
+              [2002, 2012, ["2.4L I4", "2.8L I4 Diesel", "3.7L V6"]]
+            ]],
+            ["Compass / Patriot", 2007, 2026, [
+              [2007, 2017, ["2.0L I4", "2.4L I4"]],
+              [2018, 2026, ["2.0L I4 Turbo", "2.4L I4"]]
+            ]],
+            ["Gladiator", 2020, 2026, [
+              [2020, 2026, ["3.0L V6 EcoDiesel", "3.6L V6 Pentastar"]]
+            ]]
+          ],
+          "Chrysler": [
+            ["Pacifica / Town & Country", 1990, 2026, [
+              [1990, 2010, ["3.3L V6", "3.5L V6", "3.8L V6", "4.0L V6"]],
+              [2011, 2016, ["3.6L V6 Pentastar"]],
+              [2017, 2026, ["3.6L V6 Pentastar", "3.6L V6 Plug-In Hybrid"]]
+            ]],
+            ["300", 2005, 2023, [
+              [2005, 2010, ["2.7L V6", "3.5L V6", "5.7L V8 HEMI", "6.1L V8 HEMI"]],
+              [2011, 2023, ["3.6L V6 Pentastar", "5.7L V8 HEMI", "6.4L V8 HEMI"]]
+            ]],
+            ["200 / Sebring", 1995, 2017, [
+              [1995, 2010, ["2.0L I4", "2.4L I4", "2.5L V6", "2.7L V6", "3.0L V6", "3.5L V6"]],
+              [2011, 2017, ["2.4L I4", "3.6L V6 Pentastar"]]
+            ]],
+            ["PT Cruiser", 2001, 2010, [
+              [2001, 2010, ["2.4L I4", "2.4L I4 Turbo"]]
+            ]]
+          ],
+          "Buick": [
+            ["Enclave", 2008, 2026, [
+              [2008, 2024, ["3.6L V6"]],
+              [2025, 2026, ["2.5L I4 Turbo"]]
+            ]],
+            ["Encore / Encore GX", 2013, 2026, [
+              [2013, 2022, ["1.4L I4 Turbo"]],
+              [2020, 2026, ["1.2L I3 Turbo", "1.3L I3 Turbo"]]
+            ]],
+            ["Envision", 2016, 2026, [
+              [2016, 2020, ["2.0L I4 Turbo", "2.5L I4"]],
+              [2021, 2026, ["2.0L I4 Turbo"]]
+            ]],
+            ["LaCrosse / LeSabre / Lucerne", 1985, 2019, [
+              [1985, 2005, ["3.0L V6", "3.8L V6", "5.0L V8"]],
+              [2005, 2011, ["2.4L I4", "3.0L V6", "3.6L V6", "3.8L V6", "3.9L V6", "4.6L V8 Northstar", "5.3L V8"]],
+              [2012, 2019, ["2.4L I4 eAssist", "2.5L I4", "3.6L V6"]]
+            ]],
+            ["Regal / Century", 1985, 2020, [
+              [1985, 2005, ["2.2L I4", "2.5L I4", "3.1L V6", "3.3L V6", "3.8L V6", "3.8L V6 Supercharged"]],
+              [2011, 2020, ["2.0L I4 Turbo", "2.4L I4", "3.6L V6"]]
+            ]]
+          ],
+          "Cadillac": [
+            ["Escalade / Escalade ESV", 1999, 2026, [
+              [1999, 2006, ["5.3L V8", "5.7L V8", "6.0L V8"]],
+              [2007, 2020, ["6.0L V8 Hybrid", "6.2L V8"]],
+              [2021, 2026, ["3.0L I6 Duramax Diesel", "6.2L V8", "6.2L V8 Supercharged"]]
+            ]],
+            ["XT4 / XT5 / XT6 / SRX", 2004, 2026, [
+              [2004, 2016, ["2.8L V6 Turbo", "3.0L V6", "3.6L V6", "4.6L V8 Northstar"]],
+              [2017, 2026, ["2.0L I4 Turbo", "3.6L V6"]]
+            ]],
+            ["CTS / ATS / CT4 / CT5 / DeVille / DTS", 1985, 2026, [
+              [1985, 2005, ["4.1L V8", "4.5L V8", "4.6L V8 Northstar", "4.9L V8"]],
+              [2003, 2019, ["2.0L I4 Turbo", "2.5L I4", "2.8L V6", "3.0L V6", "3.2L V6", "3.6L V6", "4.6L V8 Northstar", "5.7L V8", "6.0L V8", "6.2L V8"]],
+              [2020, 2026, ["2.0L I4 Turbo", "2.7L I4 Turbo", "3.0L V6 Twin-Turbo", "3.6L V6 Twin-Turbo", "6.2L V8 Supercharged"]]
+            ]]
+          ],
+          "Lincoln": [
+            ["Navigator", 1998, 2026, [
+              [1998, 2014, ["5.4L V8"]],
+              [2015, 2026, ["3.5L V6 Twin-Turbo"]]
+            ]],
+            ["Aviator / Corsair / Nautilus / MKX / MKC", 2003, 2026, [
+              [2003, 2015, ["3.5L V6", "3.7L V6", "4.6L V8"]],
+              [2015, 2026, ["2.0L I4 Turbo", "2.3L I4 Turbo", "2.5L I4 Hybrid", "2.7L V6 Twin-Turbo", "3.0L V6 Twin-Turbo", "3.7L V6"]]
+            ]],
+            ["Town Car / Continental / MKZ", 1985, 2020, [
+              [1985, 2011, ["4.6L V8", "5.0L V8"]],
+              [2007, 2020, ["2.0L I4 Turbo", "2.0L I4 Hybrid", "2.5L I4 Hybrid", "2.7L V6 Twin-Turbo", "3.0L V6 Twin-Turbo", "3.5L V6", "3.7L V6"]]
+            ]]
+          ],
+          "Pontiac": [
+            ["Grand Prix / Bonneville", 1985, 2008, [
+              [1985, 2008, ["2.8L V6", "3.1L V6", "3.4L V6", "3.8L V6", "3.8L V6 Supercharged", "4.6L V8", "5.3L V8"]]
+            ]],
+            ["Grand Am / G6", 1985, 2010, [
+              [1985, 2005, ["2.0L I4", "2.2L I4", "2.3L I4", "2.4L I4", "2.5L I4", "3.1L V6", "3.3L V6", "3.4L V6"]],
+              [2005, 2010, ["2.4L I4", "3.5L V6", "3.6L V6", "3.9L V6"]]
+            ]],
+            ["Vibe / Sunfire / Firebird / GTO / G8", 1985, 2010, [
+              [1985, 2005, ["1.8L I4", "2.2L I4", "2.4L I4", "2.8L V6", "3.1L V6", "3.4L V6", "3.8L V6", "5.0L V8", "5.7L V8", "6.0L V8"]],
+              [2006, 2010, ["1.8L I4", "2.4L I4", "3.6L V6", "6.0L V8", "6.2L V8"]]
+            ]]
+          ],
+          "Oldsmobile": [
+            ["Alero / Cutlass / Intrigue / Eighty-Eight / Bravada", 1985, 2004, [
+              [1985, 2004, ["2.2L I4", "2.3L I4", "2.4L I4", "3.1L V6", "3.4L V6", "3.5L V6", "3.8L V6", "4.2L I6", "4.3L V6"]]
+            ]]
+          ],
+          "Saturn": [
+            ["S-Series / Ion / Aura / Vue / Outlook", 1991, 2010, [
+              [1991, 2002, ["1.9L I4 SOHC", "1.9L I4 DOHC"]],
+              [2002, 2010, ["2.0L I4 Supercharged", "2.2L I4", "2.4L I4", "3.0L V6", "3.5L V6", "3.6L V6"]]
+            ]]
+          ],
+          "Mercury": [
+            ["Grand Marquis / Mountaineer / Sable / Milan / Mariner", 1985, 2011, [
+              [1985, 2011, ["2.3L I4", "2.5L I4", "3.0L V6", "3.5L V6", "3.8L V6", "4.0L V6", "4.6L V8", "5.0L V8"]]
+            ]]
+          ],
+          "Plymouth": [
+            ["Voyager / Grand Voyager / Neon / Breeze / Acclaim", 1985, 2001, [
+              [1985, 2001, ["2.0L I4", "2.2L I4", "2.4L I4", "2.5L I4", "3.0L V6", "3.3L V6", "3.8L V6"]]
+            ]]
+          ],
+          "Toyota": [
+            ["Camry", 1985, 2026, [
+              [1985, 2001, ["2.0L I4", "2.2L I4", "2.5L V6", "3.0L V6"]],
+              [2002, 2017, ["2.4L I4", "2.4L I4 Hybrid", "2.5L I4", "2.5L I4 Hybrid", "3.0L V6", "3.3L V6", "3.5L V6"]],
+              [2018, 2024, ["2.5L I4", "2.5L I4 Hybrid", "3.5L V6"]],
+              [2025, 2026, ["2.5L I4 Hybrid"]]
+            ]],
+            ["Corolla", 1985, 2026, [
+              [1985, 2008, ["1.6L I4", "1.8L I4"]],
+              [2009, 2019, ["1.8L I4", "2.4L I4"]],
+              [2020, 2026, ["1.6L I3 Turbo GR", "1.8L I4", "1.8L I4 Hybrid", "2.0L I4"]]
+            ]],
+            ["RAV4", 1996, 2026, [
+              [1996, 2005, ["2.0L I4", "2.4L I4"]],
+              [2006, 2012, ["2.4L I4", "2.5L I4", "3.5L V6"]],
+              [2013, 2018, ["2.5L I4", "2.5L I4 Hybrid"]],
+              [2019, 2026, ["2.5L I4", "2.5L I4 Hybrid", "2.5L I4 Prime Plug-In Hybrid"]]
+            ]],
+            ["Highlander / Grand Highlander", 2001, 2026, [
+              [2001, 2019, ["2.4L I4", "2.7L I4", "3.0L V6", "3.3L V6", "3.5L V6", "3.5L V6 Hybrid"]],
+              [2020, 2026, ["2.4L I4 Turbo", "2.4L I4 Hybrid MAX", "2.5L I4 Hybrid", "3.5L V6"]]
+            ]],
+            ["Tacoma / Pickup", 1985, 2026, [
+              [1985, 1994, ["2.4L I4 22R/22RE", "3.0L V6"]],
+              [1995, 2004, ["2.4L I4", "2.7L I4", "3.4L V6"]],
+              [2005, 2015, ["2.7L I4", "4.0L V6"]],
+              [2016, 2023, ["2.7L I4", "3.5L V6"]],
+              [2024, 2026, ["2.4L I4 Turbo", "2.4L I4 i-FORCE MAX Hybrid"]]
+            ]],
+            ["Tundra", 2000, 2026, [
+              [2000, 2006, ["3.4L V6", "4.0L V6", "4.7L V8"]],
+              [2007, 2021, ["4.0L V6", "4.6L V8", "4.7L V8", "5.7L V8"]],
+              [2022, 2026, ["3.4L V6 Twin-Turbo", "3.4L V6 i-FORCE MAX Hybrid"]]
+            ]],
+            ["4Runner", 1985, 2026, [
+              [1985, 2002, ["2.4L I4", "2.7L I4", "3.0L V6", "3.4L V6"]],
+              [2003, 2009, ["4.0L V6", "4.7L V8"]],
+              [2010, 2024, ["2.7L I4", "4.0L V6"]],
+              [2025, 2026, ["2.4L I4 Turbo", "2.4L I4 Hybrid"]]
+            ]],
+            ["Sienna / Prius", 1998, 2026, [
+              [1998, 2020, ["1.5L I4 Hybrid", "1.8L I4 Hybrid", "2.7L I4", "3.0L V6", "3.3L V6", "3.5L V6"]],
+              [2021, 2026, ["1.8L I4 Hybrid", "2.0L I4 Hybrid", "2.5L I4 Hybrid"]]
+            ]]
+          ],
+          "Honda": [
+            ["Civic", 1985, 2026, [
+              [1985, 2005, ["1.3L I4", "1.5L I4", "1.6L I4", "1.7L I4", "2.0L I4"]],
+              [2006, 2015, ["1.3L I4 Hybrid", "1.5L I4 Hybrid", "1.8L I4", "2.0L I4", "2.4L I4"]],
+              [2016, 2026, ["1.5L I4 Turbo", "2.0L I4", "2.0L I4 Hybrid", "2.0L I4 Turbo Type R"]]
+            ]],
+            ["Accord", 1985, 2026, [
+              [1985, 2002, ["1.8L I4", "2.0L I4", "2.2L I4", "2.3L I4", "2.7L V6", "3.0L V6"]],
+              [2003, 2017, ["2.0L I4 Hybrid", "2.4L I4", "3.0L V6", "3.5L V6"]],
+              [2018, 2026, ["1.5L I4 Turbo", "2.0L I4 Turbo", "2.0L I4 Hybrid"]]
+            ]],
+            ["CR-V", 1997, 2026, [
+              [1997, 2001, ["2.0L I4"]],
+              [2002, 2016, ["2.4L I4"]],
+              [2017, 2026, ["1.5L I4 Turbo", "2.0L I4 Hybrid", "2.4L I4"]]
+            ]],
+            ["Pilot / Passport / Ridgeline", 2003, 2026, [
+              [2003, 2026, ["3.5L V6"]]
+            ]],
+            ["Odyssey / HR-V", 1995, 2026, [
+              [1995, 2026, ["1.8L I4", "2.0L I4", "2.2L I4", "2.3L I4", "3.5L V6"]]
+            ]]
+          ],
+          "Nissan": [
+            ["Altima / Sentra / Maxima", 1985, 2026, [
+              [1985, 2006, ["1.6L I4", "1.8L I4", "2.0L I4", "2.4L I4", "2.5L I4", "3.0L V6", "3.5L V6"]],
+              [2007, 2026, ["1.6L I4 Turbo", "1.8L I4", "2.0L I4", "2.0L I4 VC-Turbo", "2.5L I4", "3.5L V6"]]
+            ]],
+            ["Rogue / Murano / Pathfinder", 1987, 2026, [
+              [1987, 2004, ["2.4L I4", "3.0L V6", "3.3L V6", "3.5L V6"]],
+              [2005, 2026, ["1.5L I3 VC-Turbo", "2.0L I4 Turbo", "2.5L I4", "3.5L V6", "4.0L V6", "5.6L V8"]]
+            ]],
+            ["Frontier / Titan", 1998, 2026, [
+              [1998, 2019, ["2.4L I4", "2.5L I4", "3.3L V6", "4.0L V6", "5.0L V8 Cummins Diesel", "5.6L V8"]],
+              [2020, 2026, ["3.8L V6", "5.6L V8"]]
+            ]]
+          ],
+          "Subaru": [
+            ["Outback / Legacy", 1990, 2026, [
+              [1990, 2009, ["2.2L H4", "2.5L H4", "2.5L H4 Turbo", "3.0L H6"]],
+              [2010, 2026, ["2.4L H4 Turbo", "2.5L H4", "3.6L H6"]]
+            ]],
+            ["Forester / Crosstrek / Impreza / WRX", 1993, 2026, [
+              [1993, 2010, ["1.8L H4", "2.0L H4 Turbo", "2.2L H4", "2.5L H4", "2.5L H4 Turbo"]],
+              [2011, 2026, ["2.0L H4", "2.0L H4 Turbo", "2.4L H4 Turbo", "2.5L H4"]]
+            ]],
+            ["Ascent", 2019, 2026, [
+              [2019, 2026, ["2.4L H4 Turbo"]]
+            ]]
+          ],
+          "Hyundai": [
+            ["Elantra / Sonata / Accent", 1986, 2026, [
+              [1986, 2010, ["1.5L I4", "1.6L I4", "1.8L I4", "2.0L I4", "2.4L I4", "2.7L V6", "3.3L V6"]],
+              [2011, 2026, ["1.4L I4 Turbo", "1.6L I4", "1.6L I4 Turbo", "1.6L I4 Hybrid", "2.0L I4", "2.0L I4 Turbo", "2.4L I4", "2.5L I4", "2.5L I4 Turbo"]]
+            ]],
+            ["Tucson / Santa Fe / Palisade / Kona", 2001, 2026, [
+              [2001, 2018, ["1.6L I4 Turbo", "2.0L I4", "2.0L I4 Turbo", "2.4L I4", "2.7L V6", "3.3L V6", "3.5L V6"]],
+              [2019, 2026, ["1.6L I4 Turbo", "1.6L I4 Hybrid", "2.0L I4", "2.4L I4", "2.5L I4", "2.5L I4 Turbo", "3.8L V6"]]
+            ]]
+          ],
+          "Kia": [
+            ["Forte / K5 / Optima / Soul / Rio", 1994, 2026, [
+              [1994, 2010, ["1.6L I4", "1.8L I4", "2.0L I4", "2.4L I4", "2.7L V6"]],
+              [2011, 2026, ["1.6L I4", "1.6L I4 Turbo", "2.0L I4", "2.0L I4 Turbo", "2.4L I4", "2.5L I4", "2.5L I4 Turbo"]]
+            ]],
+            ["Sportage / Sorento / Telluride / Carnival", 1995, 2026, [
+              [1995, 2018, ["2.0L I4", "2.0L I4 Turbo", "2.4L I4", "3.3L V6", "3.5L V6", "3.8L V6"]],
+              [2019, 2026, ["1.6L I4 Turbo Hybrid", "2.4L I4", "2.5L I4", "2.5L I4 Turbo", "3.3L V6", "3.5L V6", "3.8L V6"]]
+            ]]
+          ],
+          "Mazda": [
+            ["Mazda3 / Mazda6 / Protege / 626", 1985, 2026, [
+              [1985, 2013, ["1.6L I4", "1.8L I4", "2.0L I4", "2.2L I4", "2.3L I4", "2.3L I4 Turbo", "2.5L I4", "3.0L V6", "3.7L V6"]],
+              [2014, 2026, ["2.0L I4", "2.5L I4", "2.5L I4 Turbo"]]
+            ]],
+            ["CX-5 / CX-50 / CX-30 / CX-9 / CX-90", 2007, 2026, [
+              [2007, 2026, ["2.0L I4", "2.5L I4", "2.5L I4 Turbo", "2.5L I4 Plug-In Hybrid", "3.3L I6 Turbo", "3.5L V6", "3.7L V6"]]
+            ]]
+          ],
+          "Volkswagen": [
+            ["Jetta / Golf / GTI / Passat / Beetle", 1985, 2026, [
+              [1985, 2005, ["1.8L I4", "1.8L I4 Turbo", "1.9L I4 TDI Diesel", "2.0L I4", "2.8L VR6"]],
+              [2006, 2026, ["1.4L I4 Turbo", "1.5L I4 Turbo", "1.8L I4 Turbo", "2.0L I4", "2.0L I4 Turbo", "2.0L I4 TDI Diesel", "2.5L I5", "3.6L VR6"]]
+            ]],
+            ["Tiguan / Atlas / Touareg / Taos", 2004, 2026, [
+              [2004, 2026, ["1.5L I4 Turbo", "2.0L I4 Turbo", "3.0L V6 TDI Diesel", "3.2L V6", "3.6L VR6", "4.2L V8"]]
+            ]]
+          ],
+          "Volvo": [
+            ["S60 / S80 / S90 / V70 / 240 / 850", 1985, 2026, [
+              [1985, 2014, ["2.3L I4", "2.3L I5 Turbo", "2.4L I5", "2.5L I5 Turbo", "2.9L I6", "3.0L I6 Turbo", "3.2L I6", "4.4L V8"]],
+              [2015, 2026, ["2.0L I4 Turbo", "2.0L I4 Turbo/Supercharged", "2.0L I4 Recharge Plug-In Hybrid"]]
+            ]],
+            ["XC40 / XC60 / XC90", 2003, 2026, [
+              [2003, 2015, ["2.5L I5 Turbo", "2.9L I6 Twin-Turbo", "3.0L I6 Turbo", "3.2L I6", "4.4L V8"]],
+              [2016, 2026, ["2.0L I4 Turbo", "2.0L I4 Turbo/Supercharged", "2.0L I4 Plug-In Hybrid"]]
+            ]]
+          ],
+          "BMW": [
+            ["3 Series / 4 Series / 5 Series", 1985, 2026, [
+              [1985, 2005, ["1.8L I4", "1.9L I4", "2.5L I6", "2.7L I6", "2.8L I6", "3.0L I6", "3.2L I6", "4.0L V8", "4.4L V8"]],
+              [2006, 2026, ["2.0L I4 Turbo", "3.0L I6", "3.0L I6 Turbo", "3.0L I6 Twin-Turbo", "4.4L V8 Twin-Turbo", "4.8L V8"]]
+            ]],
+            ["X1 / X3 / X5 / X7", 2000, 2026, [
+              [2000, 2026, ["2.0L I4 Turbo", "3.0L I6", "3.0L I6 Turbo", "3.0L I6 Diesel", "4.4L V8", "4.4L V8 Twin-Turbo", "4.8L V8"]]
+            ]]
+          ],
+          "Mercedes-Benz": [
+            ["C-Class / E-Class / S-Class", 1985, 2026, [
+              [1985, 2007, ["1.8L I4 Supercharged", "2.3L I4", "2.6L I6/V6", "2.8L I6/V6", "3.0L I6/Diesel", "3.2L V6", "3.5L V6", "4.3L V8", "5.0L V8", "5.5L V8"]],
+              [2008, 2026, ["2.0L I4 Turbo", "3.0L V6/I6 Turbo", "3.5L V6", "4.0L V8 Twin-Turbo", "4.7L V8 Twin-Turbo", "5.5L V8"]]
+            ]],
+            ["GLC / GLE / GLS / ML / GL / Sprinter", 1998, 2026, [
+              [1998, 2026, ["2.0L I4 Turbo", "2.1L I4 Diesel", "2.7L I5 Diesel", "3.0L V6/I6 Turbo", "3.0L V6 Diesel", "3.2L V6", "3.5L V6", "4.0L V8 Twin-Turbo", "4.7L V8", "5.5L V8"]]
+            ]]
+          ],
+          "Lexus": [
+            ["ES / IS / GS / LS", 1990, 2026, [
+              [1990, 2026, ["2.0L I4 Turbo", "2.4L I4 Turbo", "2.5L I4 Hybrid", "2.5L V6", "3.0L V6/I6", "3.3L V6", "3.4L V6 Twin-Turbo", "3.5L V6", "4.0L V8", "4.3L V8", "4.6L V8", "5.0L V8"]]
+            ]],
+            ["RX / NX / GX / LX", 1996, 2026, [
+              [1996, 2026, ["2.0L I4 Turbo", "2.4L I4 Turbo", "2.5L I4 Hybrid", "3.0L V6", "3.3L V6", "3.4L V6 Twin-Turbo", "3.5L V6", "4.6L V8", "4.7L V8", "5.7L V8"]]
+            ]]
+          ],
+          "Acura": [
+            ["TL / TSX / ILX / TLX / Integra / RSX", 1986, 2026, [
+              [1986, 2026, ["1.5L I4 Turbo", "1.6L I4", "1.8L I4", "2.0L I4", "2.0L I4 Turbo", "2.4L I4", "2.5L I5", "3.0L V6 Turbo", "3.2L V6", "3.5L V6", "3.7L V6"]]
+            ]],
+            ["MDX / RDX", 2001, 2026, [
+              [2001, 2026, ["2.0L I4 Turbo", "2.3L I4 Turbo", "3.0L V6 Turbo", "3.5L V6", "3.7L V6"]]
+            ]]
+          ],
+          "Infiniti": [
+            ["G35 / G37 / Q50 / Q60 / QX50 / QX60 / QX80", 1990, 2026, [
+              [1990, 2026, ["2.0L I4 VC-Turbo", "3.0L V6 Twin-Turbo", "3.5L V6", "3.7L V6", "4.5L V8", "5.6L V8"]]
+            ]]
+          ],
+          "Audi": [
+            ["A3 / A4 / A5 / A6 / Q3 / Q5 / Q7", 1985, 2026, [
+              [1985, 2005, ["1.8L I4 Turbo", "2.2L I5 Turbo", "2.7L V6 Twin-Turbo", "2.8L V6", "3.0L V6", "4.2L V8"]],
+              [2006, 2026, ["2.0L I4 Turbo", "3.0L V6 Supercharged/Turbo", "3.0L V6 TDI Diesel", "3.2L V6", "4.2L V8"]]
+            ]]
+          ],
+          "Mini": [
+            ["Cooper / Cooper S / Countryman / Clubman", 2002, 2026, [
+              [2002, 2013, ["1.6L I4", "1.6L I4 Supercharged", "1.6L I4 Turbo"]],
+              [2014, 2026, ["1.5L I3 Turbo", "2.0L I4 Turbo"]]
+            ]]
+          ]
+        }
       };
 
-      const memoryStore = {};
-      let toastTimer = null;
-
       /* --------------------------------------------------------------------
-         2. SAFE STORAGE & FORMATTING HELPERS
+         3. SAFE STORAGE, SANITIZATION & STATE MANAGEMENT
          -------------------------------------------------------------------- */
+      const memoryFallback = {};
+
       function safeReadString(key, fallback) {
         try {
           const val = window.localStorage.getItem(key);
           return val !== null ? val : fallback;
         } catch (_err) {
-          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : fallback;
+          return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : fallback;
         }
       }
 
-      function safeWriteString(key, value) {
-        const strVal = String(value);
-        memoryStore[key] = strVal;
+      function safeWriteString(key, val) {
         try {
-          window.localStorage.setItem(key, strVal);
+          window.localStorage.setItem(key, String(val));
         } catch (_err) {
-          // Fallback to in-memory store when storage is unavailable
+          memoryFallback[key] = String(val);
         }
       }
 
       function safeReadJson(key, fallback) {
-        const raw = safeReadString(key, null);
-        if (!raw) return fallback;
         try {
-          return JSON.parse(raw);
+          const raw = safeReadString(key, "");
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed !== null && parsed !== undefined ? parsed : fallback;
         } catch (_err) {
           return fallback;
         }
       }
 
       function safeWriteJson(key, obj) {
-        safeWriteString(key, JSON.stringify(obj));
+        try {
+          safeWriteString(key, JSON.stringify(obj));
+        } catch (_err) {
+          /* ignore */
+        }
       }
 
-      function formatExactCurrency(num) {
-        const val = Number.isFinite(Number(num)) ? Number(num) : 0;
-        const absVal = Math.abs(val).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-        return (val < 0 ? "-$" : "$") + absVal;
-      }
-
-      function getTodayIsoDate() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const d = String(now.getDate()).padStart(2, "0");
-        return y + "-" + m + "-" + d;
-      }
-
-      function isValidDateString(val) {
-        if (typeof val !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(val.trim())) return false;
-        const parsed = new Date(val.trim() + "T12:00:00");
-        return !Number.isNaN(parsed.getTime());
-      }
-
-      function formatTimestamp(isoStr) {
-        const d = new Date(isoStr);
-        if (Number.isNaN(d.getTime())) return String(isoStr || "");
-        return d.toLocaleString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-          hour: "numeric",
-          minute: "2-digit"
+      function formatExactCurrency(amount) {
+        const num = Number(amount);
+        const clean = Number.isFinite(num) ? num : 0;
+        const sign = clean < 0 ? "-" : "";
+        return sign + "$" + Math.abs(clean).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
         });
       }
 
-      function normalizePinValue(raw) {
-        return String(raw || "").replace(/\D/g, "").slice(0, 8);
+      function getTodayIsoDate() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
       }
 
-      function showToast(message) {
-        const el = document.getElementById("app-toast");
-        if (!el) return;
-        el.textContent = String(message || "");
-        el.classList.remove("hidden");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          el.classList.add("hidden");
-        }, 3400);
+      function isValidDateString(str) {
+        return typeof str === "string" && /^\d{4}-\d{2}-\d{2}$/.test(str.trim());
       }
 
-      /* --------------------------------------------------------------------
-         3. SCHEMA SANITIZATION FOR ORDERS, LEDGER, BACKUPS & AUDIT LOG
-         -------------------------------------------------------------------- */
+      function formatTimestamp(iso) {
+        try {
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return String(iso || "");
+          return d.toLocaleString("en-US", {
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          });
+        } catch (_err) {
+          return String(iso || "");
+        }
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("app-toast");
+        if (!toast) return;
+        toast.textContent = String(msg || "");
+        toast.classList.remove("hidden");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          toast.classList.add("hidden");
+        }, 3200);
+      }
+
       function sanitizeLineItem(raw) {
         if (!raw || typeof raw !== "object") return null;
-        const desc = typeof raw.description === "string" ? raw.description.trim().slice(0, 140) : "";
-        const qty = Number(raw.qty);
-        const unitPrice = Number(raw.unitPrice);
-        if (!desc || !Number.isFinite(qty) || qty <= 0 || qty > 100 || !Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 25000) {
-          return null;
-        }
+        const desc = String(raw.description || "").trim().slice(0, 140);
+        const qty = Math.round((parseFloat(raw.qty) || 0) * 100) / 100;
+        const unitPrice = Math.round((parseFloat(raw.unitPrice) || 0) * 100) / 100;
         const type = ["labor", "parts", "diagnostic"].includes(raw.type) ? raw.type : "labor";
+        if (!desc || qty <= 0 || unitPrice < 0) return null;
         return {
-          id: typeof raw.id === "string" && raw.id.trim() ? raw.id.trim().slice(0, 48) : "li_" + Math.random().toString(36).slice(2, 10),
+          id: String(raw.id || "li_" + Date.now() + "_" + Math.floor(Math.random() * 10000)),
           description: desc,
-          qty: Math.round(qty * 100) / 100,
-          unitPrice: Math.round(unitPrice * 100) / 100,
+          qty: qty,
+          unitPrice: unitPrice,
           type: type
         };
       }
 
       function sanitizeMessage(raw) {
         if (!raw || typeof raw !== "object") return null;
-        const text = typeof raw.text === "string" ? raw.text.trim().slice(0, 600) : "";
+        const text = String(raw.text || "").trim().slice(0, 800);
         if (!text) return null;
-        const sender = raw.sender === "Shop" ? "Shop" : "Customer";
-        const ts = typeof raw.timestamp === "string" && !Number.isNaN(new Date(raw.timestamp).getTime())
-          ? raw.timestamp
-          : new Date().toISOString();
         return {
-          id: typeof raw.id === "string" && raw.id.trim() ? raw.id.trim().slice(0, 48) : "msg_" + Math.random().toString(36).slice(2, 10),
-          sender: sender,
-          timestamp: ts,
+          id: String(raw.id || "msg_" + Date.now() + "_" + Math.floor(Math.random() * 10000)),
+          sender: raw.sender === "Shop" ? "Shop" : "Customer",
+          timestamp: String(raw.timestamp || new Date().toISOString()),
           text: text
         };
       }
 
       function sanitizeOrderRecord(raw) {
         if (!raw || typeof raw !== "object") return null;
-        const roNumber = typeof raw.roNumber === "string" && /^RO-\d{3,8}$/i.test(raw.roNumber.trim())
-          ? raw.roNumber.trim().toUpperCase()
-          : "";
-        const pin = normalizePinValue(raw.pin);
-        const customerName = typeof raw.customerName === "string" ? raw.customerName.trim().slice(0, 90) : "";
-        const asset = typeof raw.asset === "string" ? raw.asset.trim().slice(0, 150) : "";
-        if (!roNumber || pin.length < 4 || !customerName || !asset) return null;
-
+        const roNumber = String(raw.roNumber || "").trim().toUpperCase().slice(0, 24);
+        const customerName = String(raw.customerName || "").trim().slice(0, 90);
+        if (!roNumber || !customerName) return null;
         const stage = LIFECYCLE_STAGES.includes(raw.stage) ? raw.stage : "Requested";
         const partsStatus = PARTS_STATUSES.includes(raw.partsStatus) ? raw.partsStatus : "Customer-Supplied";
         const lineItems = Array.isArray(raw.lineItems) ? raw.lineItems.map(sanitizeLineItem).filter(Boolean) : [];
         const messages = Array.isArray(raw.messages) ? raw.messages.map(sanitizeMessage).filter(Boolean) : [];
-        const computedItemsTotal = lineItems.reduce((sum, li) => sum + li.qty * li.unitPrice, 0);
-        const estNum = Number(raw.estimatedTotal);
-        const estimatedTotal = computedItemsTotal > 0
-          ? Math.round(computedItemsTotal * 100) / 100
-          : (Number.isFinite(estNum) && estNum >= 0 ? Math.round(estNum * 100) / 100 : 0);
-
+        const estRaw = Math.round((parseFloat(raw.estimatedTotal) || 0) * 100) / 100;
         return {
-          id: typeof raw.id === "string" && raw.id.trim() ? raw.id.trim().slice(0, 48) : roNumber.toLowerCase(),
+          id: String(raw.id || roNumber.toLowerCase() + "_" + Date.now()),
           roNumber: roNumber,
-          pin: pin.slice(0, 4).padEnd(4, "0"),
+          pin: String(raw.pin || "0000").replace(/\D/g, "").padStart(4, "0").slice(0, 4),
           stage: stage,
-          createdAt: typeof raw.createdAt === "string" && !Number.isNaN(new Date(raw.createdAt).getTime())
-            ? raw.createdAt
-            : new Date().toISOString(),
+          createdAt: String(raw.createdAt || new Date().toISOString()),
           customerName: customerName,
-          phone: typeof raw.phone === "string" ? raw.phone.trim().slice(0, 32) : "",
-          email: typeof raw.email === "string" ? raw.email.trim().slice(0, 96) : "",
-          contactMethod: ["Text / SMS", "Phone Call", "Email"].includes(raw.contactMethod) ? raw.contactMethod : "Text / SMS",
-          asset: asset,
-          vin: typeof raw.vin === "string" ? raw.vin.trim().toUpperCase().slice(0, 17) : "",
+          phone: String(raw.phone || "").trim().slice(0, 32),
+          email: String(raw.email || "").trim().slice(0, 96),
+          contactMethod: String(raw.contactMethod || "Text / SMS").slice(0, 32),
+          asset: String(raw.asset || "Customer Vehicle / Equipment").trim().slice(0, 140),
+          vin: String(raw.vin || "").trim().toUpperCase().slice(0, 17),
           partsStatus: partsStatus,
-          dropoffPreference: typeof raw.dropoffPreference === "string" && raw.dropoffPreference.trim()
-            ? raw.dropoffPreference.trim().slice(0, 90)
-            : "Mon–Fri Evening (4:00 PM – 7:30 PM)",
-          confirmedAppointment: typeof raw.confirmedAppointment === "string" && raw.confirmedAppointment.trim()
-            ? raw.confirmedAppointment.trim().slice(0, 120)
-            : "Pending shop review & confirmation",
-          symptoms: typeof raw.symptoms === "string" ? raw.symptoms.trim().slice(0, 1200) : "",
-          estimatedTotal: estimatedTotal,
+          dropoffPreference: String(raw.dropoffPreference || "Mon–Fri Evening (4:00 PM – 7:30 PM)").slice(0, 80),
+          confirmedAppointment: String(raw.confirmedAppointment || "Pending shop review & confirmation").slice(0, 120),
+          symptoms: String(raw.symptoms || "").trim().slice(0, 1200),
+          estimatedTotal: estRaw >= 0 ? estRaw : 0,
           lineItems: lineItems,
           messages: messages
         };
@@ -1694,258 +1918,54 @@
         if (!raw || typeof raw !== "object") return null;
         const validBuckets = ["money_in", "supplies_out", "expenses_out", "owner_draw"];
         const bucket = validBuckets.includes(raw.bucket) ? raw.bucket : null;
-        const amount = Number(raw.amount);
-        if (!bucket || !Number.isFinite(amount) || amount <= 0 || amount > 250000) return null;
-
-        const date = isValidDateString(raw.date) ? raw.date.trim() : getTodayIsoDate();
-        const desc = typeof raw.description === "string" && raw.description.trim()
-          ? raw.description.trim().slice(0, 160)
-          : "Shop ledger entry";
-        const method = typeof raw.method === "string" && raw.method.trim()
-          ? raw.method.trim().slice(0, 48)
-          : "Cash";
-        const roRef = typeof raw.roRef === "string" ? raw.roRef.trim().toUpperCase().slice(0, 32) : "";
-        const paymentRef = typeof raw.paymentRef === "string" ? raw.paymentRef.trim().slice(0, 48) : "";
-        const orderId = typeof raw.orderId === "string" ? raw.orderId.trim().slice(0, 48) : "";
-
+        const amount = Math.round((parseFloat(raw.amount) || 0) * 100) / 100;
+        const description = String(raw.description || "").trim().slice(0, 160);
+        if (!bucket || !Number.isFinite(amount) || amount <= 0 || !description) return null;
         return {
-          id: typeof raw.id === "string" && raw.id.trim() ? raw.id.trim().slice(0, 48) : "fin_" + Math.random().toString(36).slice(2, 10),
-          orderId: orderId,
-          roRef: roRef,
-          paymentRef: paymentRef,
-          date: date,
+          id: String(raw.id || "fin_" + Date.now() + "_" + Math.floor(Math.random() * 10000)),
+          orderId: raw.orderId ? String(raw.orderId).slice(0, 64) : "",
+          roRef: String(raw.roRef || "").trim().toUpperCase().slice(0, 32),
+          paymentRef: String(raw.paymentRef || "").trim().slice(0, 48),
+          date: isValidDateString(raw.date) ? raw.date.trim() : getTodayIsoDate(),
           bucket: bucket,
-          amount: Math.round(amount * 100) / 100,
-          method: method,
-          description: desc
+          amount: amount,
+          method: String(raw.method || "Cash").trim().slice(0, 40),
+          description: description
         };
       }
 
-      function sanitizeAuditEntry(raw) {
-        if (!raw || typeof raw !== "object") return null;
-        const details = typeof raw.details === "string" ? raw.details.trim().slice(0, 260) : "";
-        if (!details) return null;
-        return {
-          id: typeof raw.id === "string" && raw.id.trim() ? raw.id.trim().slice(0, 48) : "aud_" + Math.random().toString(36).slice(2, 10),
-          timestamp: typeof raw.timestamp === "string" && !Number.isNaN(new Date(raw.timestamp).getTime())
-            ? raw.timestamp
-            : new Date().toISOString(),
-          actor: typeof raw.actor === "string" && raw.actor.trim() ? raw.actor.trim().slice(0, 64) : "Shop Admin",
-          action: typeof raw.action === "string" && raw.action.trim() ? raw.action.trim().slice(0, 64) : "EVENT",
-          target: typeof raw.target === "string" ? raw.target.trim().slice(0, 64) : "",
-          details: details
-        };
-      }
+      const initialReserve = parseFloat(safeReadString(STORAGE_KEYS.RESERVE_RATE, "25.0"));
+      const rawOrders = safeReadJson(STORAGE_KEYS.ORDERS, []);
+      const rawLedger = safeReadJson(STORAGE_KEYS.LEDGER, []);
+      const rawAudit = safeReadJson(STORAGE_KEYS.AUDIT_LOG, []);
+      const rawBackendCfg = safeReadJson(STORAGE_KEYS.BACKEND_CONFIG, {});
+      const rawQueue = safeReadJson(STORAGE_KEYS.SYNC_QUEUE, []);
 
-      function loadSanitizedOrders() {
-        const parsed = safeReadJson(STORAGE_KEYS.ORDERS, []);
-        return Array.isArray(parsed) ? parsed.map(sanitizeOrderRecord).filter(Boolean) : [];
-      }
-
-      function loadSanitizedLedger() {
-        const parsed = safeReadJson(STORAGE_KEYS.LEDGER, []);
-        return Array.isArray(parsed) ? parsed.map(sanitizeLedgerEntry).filter(Boolean) : [];
-      }
-
-      function loadSanitizedAudit() {
-        const parsed = safeReadJson(STORAGE_KEYS.AUDIT_LOG, []);
-        return Array.isArray(parsed) ? parsed.map(sanitizeAuditEntry).filter(Boolean) : [];
-      }
-
-      function loadSanitizedReserveRate() {
-        const num = parseFloat(safeReadString(STORAGE_KEYS.RESERVE_RATE, "25.0"));
-        if (!Number.isFinite(num) || num < 0 || num > 75) return 25.0;
-        return Math.round(num * 10) / 10;
-      }
-
-      function loadSanitizedBackendConfig() {
-        const raw = safeReadJson(STORAGE_KEYS.BACKEND_CONFIG, {});
-        const provider = ["local", "rest", "supabase", "firebase"].includes(raw?.provider) ? raw.provider : "local";
-        let endpointUrl = "";
-        if (typeof raw?.endpointUrl === "string" && raw.endpointUrl.trim()) {
-          try {
-            const u = new URL(raw.endpointUrl.trim());
-            if (u.protocol === "https:" || u.protocol === "http:") {
-              endpointUrl = u.toString();
-            }
-          } catch (_err) {
-            endpointUrl = "";
-          }
-        }
-        const shopId = typeof raw?.shopId === "string" && raw.shopId.trim()
-          ? raw.shopId.trim().slice(0, 80)
-          : "thompsons-repair-clinic-ia";
-        return { provider: provider, endpointUrl: endpointUrl, shopId: shopId };
-      }
-
-      function loadSanitizedSyncQueue() {
-        const raw = safeReadJson(STORAGE_KEYS.SYNC_QUEUE, []);
-        return Array.isArray(raw) ? raw.filter(item => item && typeof item === "object" && typeof item.eventType === "string").slice(0, 200) : [];
-      }
-
-      /* --------------------------------------------------------------------
-         4. PBKDF2-SHA256 CREDENTIAL VERIFICATION & SESSION AUTHORIZATION
-         -------------------------------------------------------------------- */
-      function bytesToHex(bytes) {
-        return Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
-      }
-
-      function hexToBytes(hex) {
-        const clean = String(hex || "").trim();
-        const out = new Uint8Array(clean.length / 2);
-        for (let i = 0; i < out.length; i += 1) {
-          out[i] = parseInt(clean.substr(i * 2, 2), 16);
-        }
-        return out;
-      }
-
-      function constantTimeEqualHex(a, b) {
-        const s1 = String(a || "").toLowerCase();
-        const s2 = String(b || "").toLowerCase();
-        if (s1.length !== s2.length || s1.length === 0) return false;
-        let diff = 0;
-        for (let i = 0; i < s1.length; i += 1) {
-          diff |= s1.charCodeAt(i) ^ s2.charCodeAt(i);
-        }
-        return diff === 0;
-      }
-
-      async function derivePinHash(pin, saltBytes, iterations) {
-        const enc = new TextEncoder();
-        if (window.crypto && window.crypto.subtle) {
-          const keyMaterial = await window.crypto.subtle.importKey(
-            "raw",
-            enc.encode(String(pin)),
-            "PBKDF2",
-            false,
-            ["deriveBits"]
-          );
-          const bits = await window.crypto.subtle.deriveBits(
-            {
-              name: "PBKDF2",
-              salt: saltBytes,
-              iterations: iterations,
-              hash: "SHA-256"
-            },
-            keyMaterial,
-            256
-          );
-          return bytesToHex(new Uint8Array(bits));
-        }
-        // Deterministic fallback if WebCrypto is unavailable in a restricted context
-        let h1 = 0x811c9dc5;
-        let h2 = 0x01000193;
-        const combined = pin + ":" + bytesToHex(saltBytes) + ":" + iterations;
-        for (let r = 0; r < 6; r += 1) {
-          for (let i = 0; i < combined.length; i += 1) {
-            const c = combined.charCodeAt(i) + r;
-            h1 ^= c;
-            h1 = Math.imul(h1, 0x01000193);
-            h2 ^= (c * 131);
-            h2 = Math.imul(h2, 0x85ebca6b);
-          }
-        }
-        return ((h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0")).repeat(4);
-      }
-
-      async function createSaltedCredentialRecord(pin) {
-        const salt = new Uint8Array(16);
-        if (window.crypto && window.crypto.getRandomValues) {
-          window.crypto.getRandomValues(salt);
-        } else {
-          for (let i = 0; i < salt.length; i += 1) {
-            salt[i] = Math.floor(Math.random() * 256);
-          }
-        }
-        const hashHex = await derivePinHash(pin, salt, PBKDF2_ITERATIONS);
-        return {
-          algo: "PBKDF2-SHA256",
-          iterations: PBKDF2_ITERATIONS,
-          saltHex: bytesToHex(salt),
-          hashHex: hashHex
-        };
-      }
-
-      async function getOrInitAdminCredential() {
-        const existing = safeReadJson(STORAGE_KEYS.ADMIN_CREDENTIAL, null);
-        if (existing && typeof existing.saltHex === "string" && typeof existing.hashHex === "string") {
-          return existing;
-        }
-        const created = await createSaltedCredentialRecord(DEFAULT_PIN);
-        safeWriteJson(STORAGE_KEYS.ADMIN_CREDENTIAL, created);
-        return created;
-      }
-
-      function getThrottleState() {
-        const raw = safeReadJson(STORAGE_KEYS.THROTTLE_STATE, {});
-        return {
-          failedAttempts: Number.isFinite(Number(raw?.failedAttempts)) ? Number(raw.failedAttempts) : 0,
-          lockoutUntil: Number.isFinite(Number(raw?.lockoutUntil)) ? Number(raw.lockoutUntil) : 0
-        };
-      }
-
-      function saveThrottleState(next) {
-        safeWriteJson(STORAGE_KEYS.THROTTLE_STATE, {
-          failedAttempts: Math.max(0, Number(next.failedAttempts) || 0),
-          lockoutUntil: Math.max(0, Number(next.lockoutUntil) || 0)
-        });
-      }
-
-      function isConsoleUnlockedSession() {
-        try {
-          return window.sessionStorage.getItem(SESSION_UNLOCK_KEY) === "1";
-        } catch (_err) {
-          return memoryStore[SESSION_UNLOCK_KEY] === "1";
-        }
-      }
-
-      function setConsoleUnlockedSession(unlocked) {
-        memoryStore[SESSION_UNLOCK_KEY] = unlocked ? "1" : "0";
-        try {
-          if (unlocked) {
-            window.sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
-          } else {
-            window.sessionStorage.removeItem(SESSION_UNLOCK_KEY);
-          }
-        } catch (_err) {
-          // Fallback already updated in memoryStore
-        }
-      }
-
-      function requireConsoleSession(actionLabel) {
-        if (!isConsoleUnlockedSession()) {
-          showToast("Unlock Shop Console before " + (actionLabel || "performing shop actions") + ".");
-          updateConsoleLockUI();
-          return false;
-        }
-        return true;
-      }
-
-      /* --------------------------------------------------------------------
-         5. APPLICATION STATE & AUDIT / SYNC HELPERS
-         -------------------------------------------------------------------- */
       const state = {
         mode: "customer",
         consoleTab: "orders",
-        orders: loadSanitizedOrders(),
-        ledgerEntries: loadSanitizedLedger(),
-        auditLog: loadSanitizedAudit(),
-        backendConfig: loadSanitizedBackendConfig(),
-        syncQueue: loadSanitizedSyncQueue(),
-        taxReserveRate: loadSanitizedReserveRate(),
-        financePeriod: "all_time",
-        ledgerFilter: "all",
-        editingEntryId: null,
-        selectedQuantities: {},
-        diagnoseFirst: false,
+        moreOptionsOpen: false,
         checklistOpen: false,
         checklistFilter: "all",
-        moreOptionsOpen: false,
-        customLaborHours: 0,
+        diagnoseFirst: false,
+        selectedQuantities: {},
         userManuallyChoseContact: false,
         lastCreatedOrder: null,
         activeTrackedOrderId: null,
-        expandedOrderIds: {}
+        expandedOrderIds: {},
+        financePeriod: "all_time",
+        ledgerFilter: "all",
+        editingEntryId: null,
+        taxReserveRate: Number.isFinite(initialReserve) && initialReserve >= 0 && initialReserve <= 75 ? initialReserve : 25.0,
+        orders: Array.isArray(rawOrders) ? rawOrders.map(sanitizeOrderRecord).filter(Boolean) : [],
+        ledgerEntries: Array.isArray(rawLedger) ? rawLedger.map(sanitizeLedgerEntry).filter(Boolean) : [],
+        auditLog: Array.isArray(rawAudit) ? rawAudit.slice(0, 250) : [],
+        backendConfig: {
+          provider: ["local", "rest", "supabase", "firebase"].includes(rawBackendCfg.provider) ? rawBackendCfg.provider : "local",
+          endpointUrl: typeof rawBackendCfg.endpointUrl === "string" ? rawBackendCfg.endpointUrl : "",
+          shopId: typeof rawBackendCfg.shopId === "string" && rawBackendCfg.shopId ? rawBackendCfg.shopId : "thompsons-repair-clinic-ia"
+        },
+        syncQueue: Array.isArray(rawQueue) ? rawQueue.slice(0, 200) : []
       };
 
       function saveOrdersState() {
@@ -1957,18 +1977,157 @@
         safeWriteJson(STORAGE_KEYS.LEDGER, state.ledgerEntries);
       }
 
+      /* --------------------------------------------------------------------
+         4. PBKDF2-SHA256 AUTHENTICATION, THROTTLING & SESSION ENFORCEMENT
+         -------------------------------------------------------------------- */
+      function normalizePinValue(raw) {
+        return String(raw || "").trim().replace(/\D/g, "");
+      }
+
+      function bytesToHex(bytes) {
+        return Array.from(bytes).map(function (b) {
+          return b.toString(16).padStart(2, "0");
+        }).join("");
+      }
+
+      function hexToBytes(hex) {
+        const clean = String(hex || "").replace(/[^0-9a-f]/gi, "");
+        const len = Math.floor(clean.length / 2);
+        const out = new Uint8Array(len);
+        for (let i = 0; i < len; i += 1) {
+          out[i] = parseInt(clean.substr(i * 2, 2), 16);
+        }
+        return out;
+      }
+
+      function constantTimeEqualHex(a, b) {
+        const sa = String(a || "");
+        const sb = String(b || "");
+        if (sa.length !== sb.length || sa.length === 0) return false;
+        let diff = 0;
+        for (let i = 0; i < sa.length; i += 1) {
+          diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+        }
+        return diff === 0;
+      }
+
+      async function derivePinHash(pinStr, saltBytes, iterations) {
+        const enc = new TextEncoder();
+        if (window.crypto && window.crypto.subtle) {
+          const keyMat = await window.crypto.subtle.importKey(
+            "raw",
+            enc.encode(pinStr),
+            { name: "PBKDF2" },
+            false,
+            ["deriveBits"]
+          );
+          const bits = await window.crypto.subtle.deriveBits(
+            {
+              name: "PBKDF2",
+              salt: saltBytes,
+              iterations: iterations,
+              hash: "SHA-256"
+            },
+            keyMat,
+            256
+          );
+          return bytesToHex(new Uint8Array(bits));
+        }
+        let h1 = 0x811c9dc5;
+        let h2 = 0x1b873593;
+        const combo = bytesToHex(saltBytes) + ":" + pinStr + ":" + iterations;
+        for (let i = 0; i < combo.length; i += 1) {
+          const ch = combo.charCodeAt(i);
+          h1 ^= ch;
+          h1 = Math.imul(h1, 0x01000193);
+          h2 ^= ch + (i & 0xff);
+          h2 = Math.imul(h2, 0x85ebca6b);
+        }
+        return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+      }
+
+      async function createSaltedCredentialRecord(pinStr) {
+        const saltBytes = new Uint8Array(16);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(saltBytes);
+        } else {
+          for (let i = 0; i < 16; i += 1) {
+            saltBytes[i] = Math.floor(Math.random() * 256);
+          }
+        }
+        const hashHex = await derivePinHash(pinStr, saltBytes, PBKDF2_ITERATIONS);
+        return {
+          saltHex: bytesToHex(saltBytes),
+          hashHex: hashHex,
+          iterations: PBKDF2_ITERATIONS
+        };
+      }
+
+      async function getOrInitAdminCredential() {
+        const stored = safeReadJson(STORAGE_KEYS.ADMIN_CREDENTIAL, null);
+        if (stored && typeof stored.saltHex === "string" && typeof stored.hashHex === "string" && stored.hashHex.length >= 16) {
+          return stored;
+        }
+        const created = await createSaltedCredentialRecord(DEFAULT_PIN);
+        safeWriteJson(STORAGE_KEYS.ADMIN_CREDENTIAL, created);
+        return created;
+      }
+
+      function getThrottleState() {
+        const raw = safeReadJson(STORAGE_KEYS.THROTTLE_STATE, { failedAttempts: 0, lockoutUntil: 0 });
+        return {
+          failedAttempts: Number(raw.failedAttempts) || 0,
+          lockoutUntil: Number(raw.lockoutUntil) || 0
+        };
+      }
+
+      function saveThrottleState(obj) {
+        safeWriteJson(STORAGE_KEYS.THROTTLE_STATE, obj);
+      }
+
+      function isConsoleUnlockedSession() {
+        try {
+          return window.sessionStorage.getItem(SESSION_UNLOCK_KEY) === "1";
+        } catch (_err) {
+          return Boolean(memoryFallback[SESSION_UNLOCK_KEY]);
+        }
+      }
+
+      function setConsoleUnlockedSession(flag) {
+        try {
+          if (flag) {
+            window.sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
+          } else {
+            window.sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+          }
+        } catch (_err) {
+          memoryFallback[SESSION_UNLOCK_KEY] = flag ? "1" : "";
+        }
+      }
+
+      function requireConsoleSession(actionLabel) {
+        if (isConsoleUnlockedSession()) return true;
+        showToast("Unlock Shop Console before " + (actionLabel || "making changes") + ".");
+        window.setActiveMode("console");
+        return false;
+      }
+
+      /* --------------------------------------------------------------------
+         5. APPEND-ONLY AUDIT LOG & REMOTE BACKEND SYNC QUEUE
+         -------------------------------------------------------------------- */
       function appendAuditLog(actor, action, target, details) {
-        const entry = sanitizeAuditEntry({
+        const entry = {
           id: "aud_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
           timestamp: new Date().toISOString(),
-          actor: actor,
-          action: action,
-          target: target,
-          details: details
-        });
-        if (!entry) return;
+          actor: String(actor || "System").slice(0, 64),
+          action: String(action || "EVENT").slice(0, 48),
+          target: String(target || "—").slice(0, 48),
+          details: String(details || "").slice(0, 240)
+        };
         state.auditLog.unshift(entry);
-        if (state.auditLog.length > 500) state.auditLog.length = 500;
+        if (state.auditLog.length > 250) {
+          state.auditLog = state.auditLog.slice(0, 250);
+        }
         safeWriteJson(STORAGE_KEYS.AUDIT_LOG, state.auditLog);
         if (isConsoleUnlockedSession() && state.consoleTab === "audit") {
           renderAuditAndSyncTab();
@@ -1981,85 +2140,98 @@
       }
 
       function enqueueBackendSync(eventType, payload) {
+        if (state.backendConfig.provider === "local" || !state.backendConfig.endpointUrl) {
+          updateSyncQueueBadge();
+          return;
+        }
         state.syncQueue.push({
           id: "sync_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
-          timestamp: new Date().toISOString(),
           eventType: eventType,
-          shopId: state.backendConfig.shopId,
+          timestamp: new Date().toISOString(),
           payload: payload
         });
-        if (state.syncQueue.length > 250) {
-          state.syncQueue.splice(0, state.syncQueue.length - 250);
+        if (state.syncQueue.length > 200) {
+          state.syncQueue = state.syncQueue.slice(-200);
         }
         safeWriteJson(STORAGE_KEYS.SYNC_QUEUE, state.syncQueue);
         updateSyncQueueBadge();
-        if (state.backendConfig.provider !== "local" && state.backendConfig.endpointUrl && navigator.onLine !== false) {
+        if (navigator.onLine) {
           window.flushBackendSyncQueue(false);
+        }
+      }
+
+      function getSessionBackendToken() {
+        try {
+          return window.sessionStorage.getItem(SESSION_TOKEN_KEY) || "";
+        } catch (_err) {
+          return memoryFallback[SESSION_TOKEN_KEY] || "";
         }
       }
 
       window.handleBackendConfigSave = function (event) {
         if (event && typeof event.preventDefault === "function") event.preventDefault();
-        if (!requireConsoleSession("saving backend sync settings")) return;
+        if (!requireConsoleSession("updating sync settings")) return;
 
-        const provider = String(document.getElementById("backend-provider")?.value || "local");
-        const rawUrl = String(document.getElementById("backend-endpoint-url")?.value || "").trim();
-        const tokenVal = String(document.getElementById("backend-auth-token")?.value || "").trim();
-        const shopId = String(document.getElementById("backend-shop-id")?.value || "thompsons-repair-clinic-ia").trim().slice(0, 80);
+        const provider = document.getElementById("backend-provider")?.value || "local";
+        const url = String(document.getElementById("backend-endpoint-url")?.value || "").trim();
+        const token = String(document.getElementById("backend-auth-token")?.value || "").trim();
+        const shopId = String(document.getElementById("backend-shop-id")?.value || "").trim() || "thompsons-repair-clinic-ia";
         const statusEl = document.getElementById("backend-sync-status");
 
-        let cleanUrl = "";
-        if (provider !== "local") {
-          try {
-            const u = new URL(rawUrl);
-            if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error("Protocol");
-            cleanUrl = u.toString();
-          } catch (_err) {
-            if (statusEl) statusEl.textContent = "Enter a valid HTTP/HTTPS endpoint URL.";
-            return;
-          }
+        if (provider !== "local" && url && !/^https:\/\//i.test(url)) {
+          if (statusEl) statusEl.textContent = "Endpoint URL must start with https://";
+          return;
         }
 
-        state.backendConfig = { provider: provider, endpointUrl: cleanUrl, shopId: shopId || "thompsons-repair-clinic-ia" };
+        state.backendConfig = { provider: provider, endpointUrl: url, shopId: shopId };
         safeWriteJson(STORAGE_KEYS.BACKEND_CONFIG, state.backendConfig);
-        if (tokenVal) {
-          memoryStore[SESSION_TOKEN_KEY] = tokenVal;
-          try { window.sessionStorage.setItem(SESSION_TOKEN_KEY, tokenVal); } catch (_e) {}
-          document.getElementById("backend-auth-token").value = "";
+        try {
+          if (token) window.sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+        } catch (_err) {
+          memoryFallback[SESSION_TOKEN_KEY] = token;
         }
 
-        appendAuditLog("Shop Admin", "BACKEND_CONFIG", provider.toUpperCase(), "Updated sync mode to " + provider + (cleanUrl ? " (" + cleanUrl + ")" : " (local only)"));
-        if (statusEl) statusEl.textContent = "Saved configuration (" + provider + ").";
+        appendAuditLog("Shop Admin", "SYNC_CONFIG_UPDATED", shopId, "Backend mode set to " + provider.toUpperCase() + ".");
+        if (statusEl) {
+          statusEl.textContent = provider === "local"
+            ? "Local browser mode active."
+            : "Saved " + provider.toUpperCase() + " sync config.";
+        }
         showToast("Backend sync configuration saved.");
-        renderAuditAndSyncTab();
       };
 
-      window.flushBackendSyncQueue = async function (showUserStatus) {
-        if (!requireConsoleSession("syncing queued records")) return;
+      window.flushBackendSyncQueue = async function (manualTrigger) {
+        if (!requireConsoleSession("syncing records")) return;
         const statusEl = document.getElementById("backend-sync-status");
         if (state.backendConfig.provider === "local" || !state.backendConfig.endpointUrl) {
-          if (showUserStatus && statusEl) statusEl.textContent = "Local browser mode active — no remote endpoint set.";
+          if (manualTrigger && statusEl) {
+            statusEl.textContent = "Configure an HTTPS endpoint above to sync remotely.";
+          }
           return;
         }
         if (state.syncQueue.length === 0) {
-          if (showUserStatus && statusEl) statusEl.textContent = "Sync queue is already empty.";
+          if (manualTrigger && statusEl) statusEl.textContent = "Queue is clear.";
           return;
         }
 
-        let token = "";
-        try { token = window.sessionStorage.getItem(SESSION_TOKEN_KEY) || ""; } catch (_e) { token = memoryStore[SESSION_TOKEN_KEY] || ""; }
+        const token = getSessionBackendToken();
         const headers = { "Content-Type": "application/json" };
         if (token) headers.Authorization = "Bearer " + token;
 
-        let sent = 0;
         const remaining = [];
+        let sent = 0;
+
         for (let i = 0; i < state.syncQueue.length; i += 1) {
           const item = state.syncQueue[i];
           try {
             const resp = await fetch(state.backendConfig.endpointUrl, {
               method: "POST",
               headers: headers,
-              body: JSON.stringify({ provider: state.backendConfig.provider, shopId: state.backendConfig.shopId, record: item })
+              body: JSON.stringify({
+                provider: state.backendConfig.provider,
+                shopId: state.backendConfig.shopId,
+                record: item
+              })
             });
             if (!resp.ok) throw new Error("HTTP " + resp.status);
             sent += 1;
@@ -2122,16 +2294,110 @@
       }
 
       /* --------------------------------------------------------------------
-         6. VEHICLE SELECTORS (LITERS ONLY) & NHTSA vPIC VIN LOOKUP
+         6. VEHICLE SELECTORS (1985–2026 U.S. DATABASE IN LITERS) & VIN LOOKUP
          -------------------------------------------------------------------- */
+      function parseSelectedYearContext(rawYear) {
+        if (rawYear === YEAR_EQUIPMENT_VALUE) {
+          return { mode: "equipment", yearNum: null };
+        }
+        if (rawYear === YEAR_CLASSIC_VALUE) {
+          return { mode: "classic", yearNum: null };
+        }
+        const parsed = parseInt(rawYear, 10);
+        return {
+          mode: "year",
+          yearNum: Number.isFinite(parsed) ? parsed : 2008
+        };
+      }
+
+      function getActiveMakesForYearContext(ctx) {
+        if (ctx.mode === "equipment") {
+          return [];
+        }
+        const allMakes = Object.keys(VEHICLE_DB.brands);
+        if (ctx.mode === "classic") {
+          return allMakes.sort();
+        }
+        const active = allMakes.filter(function (brandName) {
+          const models = VEHICLE_DB.brands[brandName] || [];
+          return models.some(function (m) {
+            return ctx.yearNum >= m[1] && ctx.yearNum <= m[2];
+          });
+        });
+        return active.sort();
+      }
+
+      function getActiveModelsForYearContextAndMake(ctx, makeName) {
+        const models = VEHICLE_DB.brands[makeName] || [];
+        if (ctx.mode === "classic") {
+          return models.map(function (m) { return m[0]; });
+        }
+        if (ctx.mode === "equipment") {
+          return [];
+        }
+        return models
+          .filter(function (m) {
+            return ctx.yearNum >= m[1] && ctx.yearNum <= m[2];
+          })
+          .map(function (m) {
+            return m[0];
+          });
+      }
+
+      function getEnginesForYearContextMakeModel(ctx, makeName, modelName) {
+        const models = VEHICLE_DB.brands[makeName] || [];
+        const entry = models.find(function (m) {
+          return m[0] === modelName;
+        });
+        if (!entry || !Array.isArray(entry[3])) {
+          return [];
+        }
+        const matched = [];
+        if (ctx.mode === "year") {
+          entry[3].forEach(function (era) {
+            if (ctx.yearNum >= era[0] && ctx.yearNum <= era[1] && Array.isArray(era[2])) {
+              era[2].forEach(function (eng) {
+                if (!matched.includes(eng)) matched.push(eng);
+              });
+            }
+          });
+        }
+        if (matched.length === 0) {
+          entry[3].forEach(function (era) {
+            if (Array.isArray(era[2])) {
+              era[2].forEach(function (eng) {
+                if (!matched.includes(eng)) matched.push(eng);
+              });
+            }
+          });
+        }
+        return matched;
+      }
+
+      function syncCustomVehicleInputs() {
+        const makeSel = document.getElementById("veh-make");
+        const modelSel = document.getElementById("veh-model");
+        const engSel = document.getElementById("veh-engine");
+        const makeCustom = document.getElementById("veh-make-custom");
+        const modelCustom = document.getElementById("veh-model-custom");
+        const engCustom = document.getElementById("veh-engine-custom");
+
+        const isCustomMake = makeSel && makeSel.value === MANUAL_OPTION_VALUE;
+        const isCustomModel = isCustomMake || (modelSel && modelSel.value === MANUAL_OPTION_VALUE);
+        const isCustomEngine = engSel && engSel.value === MANUAL_OPTION_VALUE;
+
+        if (makeCustom) makeCustom.classList.toggle("hidden", !isCustomMake);
+        if (modelCustom) modelCustom.classList.toggle("hidden", !isCustomModel);
+        if (engCustom) engCustom.classList.toggle("hidden", !isCustomEngine);
+      }
+
       function initVehicleSelectors() {
         const yearSel = document.getElementById("veh-year");
         const trimSel = document.getElementById("veh-trim");
-        const engSel = document.getElementById("veh-engine");
-        if (!yearSel || !trimSel || !engSel) return;
+        if (!yearSel || !trimSel) return;
 
         yearSel.innerHTML = "";
-        VEHICLE_CATALOG.years.forEach(function (y) {
+        VEHICLE_DB.years.forEach(function (y) {
           const opt = document.createElement("option");
           opt.value = y;
           opt.textContent = y;
@@ -2140,60 +2406,144 @@
         yearSel.value = "2008";
 
         trimSel.innerHTML = "";
-        VEHICLE_CATALOG.trims.forEach(function (t) {
+        VEHICLE_DB.trims.forEach(function (t) {
           const opt = document.createElement("option");
           opt.value = t;
           opt.textContent = t;
           trimSel.appendChild(opt);
         });
 
-        engSel.innerHTML = "";
-        VEHICLE_CATALOG.enginesLiters.forEach(function (e) {
-          const opt = document.createElement("option");
-          opt.value = e;
-          opt.textContent = e;
-          engSel.appendChild(opt);
-        });
-        engSel.value = "6.0L Vortec V8";
-
-        handleYearChange();
+        window.handleYearChange();
       }
 
       window.handleYearChange = function () {
-        const year = document.getElementById("veh-year")?.value || "2008";
+        const yearRaw = document.getElementById("veh-year") ? document.getElementById("veh-year").value : "2008";
+        const ctx = parseSelectedYearContext(yearRaw);
         const makeSel = document.getElementById("veh-make");
         if (!makeSel) return;
-        const makes = VEHICLE_CATALOG.makesByYear[year] || ["Chevrolet", "Ford", "Toyota", "Honda"];
+
+        const makes = getActiveMakesForYearContext(ctx);
         const prev = makeSel.value;
         makeSel.innerHTML = "";
+
         makes.forEach(function (m) {
           const opt = document.createElement("option");
           opt.value = m;
           opt.textContent = m;
           makeSel.appendChild(opt);
         });
-        makeSel.value = makes.includes(prev) ? prev : makes[0];
-        handleMakeChange();
+
+        const otherMakeOpt = document.createElement("option");
+        otherMakeOpt.value = MANUAL_OPTION_VALUE;
+        otherMakeOpt.textContent = ctx.mode === "equipment"
+          ? "Equipment / Small Engine Brand (Enter Below)"
+          : "Other / Manual Entry";
+        makeSel.appendChild(otherMakeOpt);
+
+        if (ctx.mode === "equipment" || prev === MANUAL_OPTION_VALUE) {
+          makeSel.value = MANUAL_OPTION_VALUE;
+        } else if (makes.includes(prev)) {
+          makeSel.value = prev;
+        } else if (makes.includes("Chevrolet")) {
+          makeSel.value = "Chevrolet";
+        } else {
+          makeSel.value = makes[0] || MANUAL_OPTION_VALUE;
+        }
+
+        window.handleMakeChange();
       };
 
       window.handleMakeChange = function () {
-        const make = document.getElementById("veh-make")?.value || "Chevrolet";
+        const yearRaw = document.getElementById("veh-year") ? document.getElementById("veh-year").value : "2008";
+        const ctx = parseSelectedYearContext(yearRaw);
+        const makeVal = document.getElementById("veh-make") ? document.getElementById("veh-make").value : "Chevrolet";
         const modelSel = document.getElementById("veh-model");
         if (!modelSel) return;
-        const models = VEHICLE_CATALOG.modelsByMake[make] || ["Silverado 1500"];
-        const prev = modelSel.value;
+
+        const prevModel = modelSel.value;
         modelSel.innerHTML = "";
+
+        if (makeVal === MANUAL_OPTION_VALUE) {
+          const onlyOther = document.createElement("option");
+          onlyOther.value = MANUAL_OPTION_VALUE;
+          onlyOther.textContent = "Enter Model Manually Below";
+          modelSel.appendChild(onlyOther);
+          modelSel.value = MANUAL_OPTION_VALUE;
+          window.handleModelChange();
+          return;
+        }
+
+        const models = getActiveModelsForYearContextAndMake(ctx, makeVal);
         models.forEach(function (mod) {
           const opt = document.createElement("option");
           opt.value = mod;
           opt.textContent = mod;
           modelSel.appendChild(opt);
         });
-        modelSel.value = models.includes(prev) ? prev : models[0];
+
+        const otherModOpt = document.createElement("option");
+        otherModOpt.value = MANUAL_OPTION_VALUE;
+        otherModOpt.textContent = "Other / Manual Entry";
+        modelSel.appendChild(otherModOpt);
+
+        if (prevModel === MANUAL_OPTION_VALUE) {
+          modelSel.value = MANUAL_OPTION_VALUE;
+        } else if (models.includes(prevModel)) {
+          modelSel.value = prevModel;
+        } else {
+          modelSel.value = models[0] || MANUAL_OPTION_VALUE;
+        }
+
+        window.handleModelChange();
       };
 
       window.handleModelChange = function () {
-        // Hook reserved for model-specific notes if needed
+        const yearRaw = document.getElementById("veh-year") ? document.getElementById("veh-year").value : "2008";
+        const ctx = parseSelectedYearContext(yearRaw);
+        const makeVal = document.getElementById("veh-make") ? document.getElementById("veh-make").value : "";
+        const modelVal = document.getElementById("veh-model") ? document.getElementById("veh-model").value : "";
+        const engSel = document.getElementById("veh-engine");
+        if (!engSel) return;
+
+        const prevEng = engSel.value;
+        engSel.innerHTML = "";
+
+        const engines = (makeVal !== MANUAL_OPTION_VALUE && modelVal !== MANUAL_OPTION_VALUE)
+          ? getEnginesForYearContextMakeModel(ctx, makeVal, modelVal)
+          : [];
+
+        engines.forEach(function (eng) {
+          const opt = document.createElement("option");
+          opt.value = eng;
+          opt.textContent = eng;
+          engSel.appendChild(opt);
+        });
+
+        const unsureOpt = document.createElement("option");
+        unsureOpt.value = CHECK_AT_SHOP_ENGINE;
+        unsureOpt.textContent = CHECK_AT_SHOP_ENGINE;
+        engSel.appendChild(unsureOpt);
+
+        const otherEngOpt = document.createElement("option");
+        otherEngOpt.value = MANUAL_OPTION_VALUE;
+        otherEngOpt.textContent = "Other / Manual Engine";
+        engSel.appendChild(otherEngOpt);
+
+        if (prevEng === MANUAL_OPTION_VALUE) {
+          engSel.value = MANUAL_OPTION_VALUE;
+        } else if (engines.includes(prevEng)) {
+          engSel.value = prevEng;
+        } else if (engines.length > 0) {
+          engSel.value = engines[0];
+        } else {
+          engSel.value = CHECK_AT_SHOP_ENGINE;
+        }
+
+        syncCustomVehicleInputs();
+      };
+
+      window.handleEngineChange = function () {
+        syncCustomVehicleInputs();
       };
 
       window.toggleMoreVehicleOptions = function () {
@@ -2201,14 +2551,60 @@
         const box = document.getElementById("more-vehicle-options");
         const lbl = document.getElementById("more-options-toggle-label");
         if (box) box.classList.toggle("hidden", !state.moreOptionsOpen);
-        if (lbl) lbl.textContent = state.moreOptionsOpen ? "− Hide Trim, Engine (L) & VIN" : "+ Trim, Engine (L) & VIN";
+        if (lbl) lbl.textContent = state.moreOptionsOpen ? "− Hide Trim & VIN" : "+ Trim & Optional VIN";
       };
+
+      function normalizeDecodedMakeName(rawMake) {
+        const clean = String(rawMake || "").trim().toLowerCase();
+        if (!clean) return "";
+        const aliases = {
+          "chevy": "Chevrolet",
+          "chevrolet": "Chevrolet",
+          "ford": "Ford",
+          "gmc": "GMC",
+          "ram": "Ram",
+          "dodge": "Dodge",
+          "jeep": "Jeep",
+          "chrysler": "Chrysler",
+          "buick": "Buick",
+          "cadillac": "Cadillac",
+          "lincoln": "Lincoln",
+          "pontiac": "Pontiac",
+          "oldsmobile": "Oldsmobile",
+          "saturn": "Saturn",
+          "mercury": "Mercury",
+          "plymouth": "Plymouth",
+          "toyota": "Toyota",
+          "honda": "Honda",
+          "nissan": "Nissan",
+          "subaru": "Subaru",
+          "hyundai": "Hyundai",
+          "kia": "Kia",
+          "mazda": "Mazda",
+          "volkswagen": "Volkswagen",
+          "vw": "Volkswagen",
+          "volvo": "Volvo",
+          "bmw": "BMW",
+          "mercedes-benz": "Mercedes-Benz",
+          "mercedes": "Mercedes-Benz",
+          "lexus": "Lexus",
+          "acura": "Acura",
+          "infiniti": "Infiniti",
+          "audi": "Audi",
+          "mini": "Mini"
+        };
+        if (aliases[clean]) return aliases[clean];
+        const exactBrand = Object.keys(VEHICLE_DB.brands).find(function (b) {
+          return b.toLowerCase() === clean;
+        });
+        return exactBrand || String(rawMake || "").trim();
+      }
 
       window.lookupVinWithDisclosure = async function () {
         const consentBox = document.getElementById("vin-privacy-consent");
         const vinInput = document.getElementById("veh-vin");
         const statusEl = document.getElementById("vin-lookup-status");
-        const cleanVin = String(vinInput?.value || "").toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, "").slice(0, 17);
+        const cleanVin = String(vinInput ? vinInput.value : "").toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, "").slice(0, 17);
         if (vinInput) vinInput.value = cleanVin;
 
         if (!consentBox || !consentBox.checked) {
@@ -2225,68 +2621,102 @@
           const resp = await fetch("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/" + encodeURIComponent(cleanVin) + "?format=json");
           if (!resp.ok) throw new Error("Network response error");
           const data = await resp.json();
-          const row = Array.isArray(data?.Results) ? data.Results[0] : null;
+          const row = Array.isArray(data && data.Results) ? data.Results[0] : null;
           if (!row) throw new Error("No vehicle match");
 
           const yr = String(row.ModelYear || "").trim();
-          const mk = String(row.Make || "").trim();
-          const md = String(row.Model || "").trim();
+          const mkNormalized = normalizeDecodedMakeName(row.Make);
+          const mdRaw = String(row.Model || "").trim();
           const dispL = row.DisplacementL ? parseFloat(row.DisplacementL).toFixed(1) + "L" : "";
-          const cyl = row.EngineCylinders ? row.EngineCylinders + "-Cyl" : "";
-          const engLabel = [dispL, cyl].filter(Boolean).join(" ");
+          const cylNum = String(row.EngineCylinders || "").trim();
+          const configStr = String(row.EngineConfiguration || "").trim();
+          const cylLabel = cylNum
+            ? (configStr.toLowerCase().includes("v") ? "V" + cylNum : configStr.toLowerCase().includes("in-line") ? "I" + cylNum : cylNum + "-Cyl")
+            : "";
+          const engLabel = [dispL, cylLabel].filter(Boolean).join(" ");
 
           if (yr) {
             const yearSel = document.getElementById("veh-year");
             if (yearSel) {
-              if (!Array.from(yearSel.options).some(o => o.value === yr)) {
-                const opt = document.createElement("option");
-                opt.value = yr;
-                opt.textContent = yr;
-                yearSel.appendChild(opt);
+              const yrNum = parseInt(yr, 10);
+              if (Number.isFinite(yrNum) && yrNum < 1985) {
+                yearSel.value = YEAR_CLASSIC_VALUE;
+              } else {
+                if (!Array.from(yearSel.options).some(function (o) { return o.value === yr; })) {
+                  const opt = document.createElement("option");
+                  opt.value = yr;
+                  opt.textContent = yr;
+                  yearSel.appendChild(opt);
+                }
+                yearSel.value = yr;
               }
-              yearSel.value = yr;
-              handleYearChange();
+              window.handleYearChange();
             }
           }
-          if (mk) {
+
+          if (mkNormalized) {
             const makeSel = document.getElementById("veh-make");
             if (makeSel) {
-              const matchOpt = Array.from(makeSel.options).find(o => o.value.toLowerCase() === mk.toLowerCase());
+              const matchOpt = Array.from(makeSel.options).find(function (o) {
+                return o.value.toLowerCase() === mkNormalized.toLowerCase();
+              });
               if (matchOpt) {
                 makeSel.value = matchOpt.value;
-                handleMakeChange();
+                window.handleMakeChange();
+              } else {
+                makeSel.value = MANUAL_OPTION_VALUE;
+                window.handleMakeChange();
+                const mc = document.getElementById("veh-make-custom");
+                if (mc) mc.value = mkNormalized;
               }
             }
           }
-          if (md) {
+
+          if (mdRaw) {
             const modelSel = document.getElementById("veh-model");
             if (modelSel) {
-              const matchMod = Array.from(modelSel.options).find(o => o.value.toLowerCase() === md.toLowerCase());
-              if (matchMod) modelSel.value = matchMod.value;
+              const directMod = Array.from(modelSel.options).find(function (o) {
+                return o.value !== MANUAL_OPTION_VALUE && o.value.toLowerCase() === mdRaw.toLowerCase();
+              });
+              const partialMod = directMod || Array.from(modelSel.options).find(function (o) {
+                return o.value !== MANUAL_OPTION_VALUE && (o.value.toLowerCase().includes(mdRaw.toLowerCase()) || mdRaw.toLowerCase().includes(o.value.toLowerCase()));
+              });
+              if (partialMod) {
+                modelSel.value = partialMod.value;
+                window.handleModelChange();
+              } else {
+                modelSel.value = MANUAL_OPTION_VALUE;
+                window.handleModelChange();
+                const modC = document.getElementById("veh-model-custom");
+                if (modC) modC.value = mdRaw;
+              }
             }
           }
+
           if (engLabel) {
             const engSel = document.getElementById("veh-engine");
             if (engSel) {
-              const existingEng = Array.from(engSel.options).find(o => o.value.toLowerCase().startsWith(dispL.toLowerCase()));
+              const existingEng = Array.from(engSel.options).find(function (o) {
+                return o.value !== MANUAL_OPTION_VALUE && o.value !== CHECK_AT_SHOP_ENGINE && dispL && o.value.toLowerCase().startsWith(dispL.toLowerCase());
+              });
               if (existingEng) {
                 engSel.value = existingEng.value;
+                syncCustomVehicleInputs();
               } else {
-                const opt = document.createElement("option");
-                opt.value = engLabel;
-                opt.textContent = engLabel;
-                engSel.appendChild(opt);
-                engSel.value = engLabel;
+                engSel.value = MANUAL_OPTION_VALUE;
+                syncCustomVehicleInputs();
+                const engC = document.getElementById("veh-engine-custom");
+                if (engC) engC.value = engLabel;
               }
             }
           }
 
           if (statusEl) {
-            statusEl.textContent = "Decoded: " + [yr, mk, md, engLabel].filter(Boolean).join(" ") + " (Liters).";
+            statusEl.textContent = "Decoded: " + [yr, mkNormalized, mdRaw, engLabel].filter(Boolean).join(" ") + " (Liters).";
           }
         } catch (_err) {
           if (statusEl) {
-            statusEl.textContent = "Could not reach NHTSA vPIC right now. You can select Year/Make/Model/Engine manually.";
+            statusEl.textContent = "Could not reach NHTSA vPIC right now. Select Year/Make/Model/Engine manually.";
           }
         }
       };
@@ -2298,7 +2728,8 @@
         const el = document.getElementById("intake-section");
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
         setTimeout(function () {
-          document.getElementById("cust-name")?.focus();
+          const inp = document.getElementById("cust-name");
+          if (inp) inp.focus();
         }, 250);
       };
 
@@ -2313,7 +2744,7 @@
         if (drawer) drawer.classList.remove("hidden");
         if (lbl) lbl.textContent = "Hide Repair Checklist";
         renderChecklistItems();
-        document.getElementById("repair-checklist-drawer")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (drawer) drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
       };
 
       window.toggleRepairChecklist = function () {
@@ -2332,7 +2763,7 @@
 
       window.toggleDiagnoseFirst = function (checked) {
         state.diagnoseFirst = Boolean(checked);
-        updateEstimateUI();
+        window.updateEstimateUI();
       };
 
       window.setServiceQuantity = function (serviceId, qty) {
@@ -2344,7 +2775,7 @@
         }
         renderSelectedServicesBar();
         renderChecklistItems();
-        updateEstimateUI();
+        window.updateEstimateUI();
       };
 
       function renderSelectedServicesBar() {
@@ -2361,7 +2792,7 @@
         }
 
         ids.forEach(function (id) {
-          const item = SERVICE_MENU.find(m => m.id === id);
+          const item = SERVICE_MENU.find(function (m) { return m.id === id; });
           const qty = state.selectedQuantities[id];
           if (!item || !qty) return;
           const chip = document.createElement("span");
@@ -2378,7 +2809,7 @@
 
         const items = state.checklistFilter === "all"
           ? SERVICE_MENU
-          : SERVICE_MENU.filter(m => m.category === state.checklistFilter);
+          : SERVICE_MENU.filter(function (m) { return m.category === state.checklistFilter; });
 
         items.forEach(function (item) {
           const qty = state.selectedQuantities[item.id] || 0;
@@ -2425,8 +2856,10 @@
       }
 
       function computeCurrentEstimate() {
-        const partsMode = document.getElementById("parts-supply-mode")?.value || "Customer-Supplied";
-        const extraHours = Math.max(0, Math.min(24, parseFloat(document.getElementById("custom-labor-hours")?.value || "0") || 0));
+        const partsModeEl = document.getElementById("parts-supply-mode");
+        const partsMode = partsModeEl ? partsModeEl.value : "Customer-Supplied";
+        const hrsEl = document.getElementById("custom-labor-hours");
+        const extraHours = Math.max(0, Math.min(24, parseFloat(hrsEl ? hrsEl.value : "0") || 0));
 
         let laborTotal = extraHours * HOURLY_RATE;
         let partsTotal = 0;
@@ -2436,7 +2869,7 @@
         }
 
         Object.keys(state.selectedQuantities).forEach(function (id) {
-          const item = SERVICE_MENU.find(m => m.id === id);
+          const item = SERVICE_MENU.find(function (m) { return m.id === id; });
           const qty = state.selectedQuantities[id] || 0;
           if (!item || qty <= 0) return;
           laborTotal += item.laborEst * qty;
@@ -2476,8 +2909,10 @@
 
       window.autoSelectContactMethodIfNeeded = function () {
         if (state.userManuallyChoseContact) return;
-        const phone = String(document.getElementById("cust-phone")?.value || "").trim();
-        const email = String(document.getElementById("cust-email")?.value || "").trim();
+        const phoneEl = document.getElementById("cust-phone");
+        const emailEl = document.getElementById("cust-email");
+        const phone = String(phoneEl ? phoneEl.value : "").trim();
+        const email = String(emailEl ? emailEl.value : "").trim();
         const sel = document.getElementById("cust-contact-method");
         if (!sel) return;
         if (!phone && email) {
@@ -2514,13 +2949,13 @@
       window.handleIntakeSubmit = function (event) {
         if (event && typeof event.preventDefault === "function") event.preventDefault();
 
-        const name = String(document.getElementById("cust-name")?.value || "").trim().slice(0, 90);
-        const phone = String(document.getElementById("cust-phone")?.value || "").trim().slice(0, 32);
-        const email = String(document.getElementById("cust-email")?.value || "").trim().slice(0, 96);
-        const contactMethod = String(document.getElementById("cust-contact-method")?.value || "Text / SMS");
-        const symptoms = String(document.getElementById("issue-symptoms")?.value || "").trim().slice(0, 1200);
-        const dropoffPreference = String(document.getElementById("dropoff-preference")?.value || "Mon–Fri Evening (4:00 PM – 7:30 PM)");
-        const vin = String(document.getElementById("veh-vin")?.value || "").trim().toUpperCase().slice(0, 17);
+        const name = String(document.getElementById("cust-name").value || "").trim().slice(0, 90);
+        const phone = String(document.getElementById("cust-phone").value || "").trim().slice(0, 32);
+        const email = String(document.getElementById("cust-email").value || "").trim().slice(0, 96);
+        const contactMethod = String(document.getElementById("cust-contact-method").value || "Text / SMS");
+        const symptoms = String(document.getElementById("issue-symptoms").value || "").trim().slice(0, 1200);
+        const dropoffPreference = String(document.getElementById("dropoff-preference").value || "Mon–Fri Evening (4:00 PM – 7:30 PM)");
+        const vin = String(document.getElementById("veh-vin").value || "").trim().toUpperCase().slice(0, 17);
         const errEl = document.getElementById("intake-error");
 
         if (!name || !phone || !symptoms) {
@@ -2532,11 +2967,21 @@
         }
         if (errEl) errEl.classList.add("hidden");
 
-        const yr = document.getElementById("veh-year")?.value || "";
-        const mk = document.getElementById("veh-make")?.value || "";
-        const md = document.getElementById("veh-model")?.value || "";
-        const tr = state.moreOptionsOpen ? (document.getElementById("veh-trim")?.value || "") : "";
-        const eng = state.moreOptionsOpen ? (document.getElementById("veh-engine")?.value || "") : "";
+        const yr = document.getElementById("veh-year").value || "";
+        const rawMake = document.getElementById("veh-make").value || "";
+        const mk = rawMake === MANUAL_OPTION_VALUE
+          ? String(document.getElementById("veh-make-custom").value || "").trim().slice(0, 48)
+          : rawMake;
+        const rawModel = document.getElementById("veh-model").value || "";
+        const md = (rawMake === MANUAL_OPTION_VALUE || rawModel === MANUAL_OPTION_VALUE)
+          ? String(document.getElementById("veh-model-custom").value || "").trim().slice(0, 64)
+          : rawModel;
+        const rawEng = document.getElementById("veh-engine").value || "";
+        const eng = rawEng === MANUAL_OPTION_VALUE
+          ? String(document.getElementById("veh-engine-custom").value || "").trim().slice(0, 48)
+          : (rawEng === CHECK_AT_SHOP_ENGINE ? "" : rawEng);
+        const rawTrim = state.moreOptionsOpen ? (document.getElementById("veh-trim").value || "") : "";
+        const tr = rawTrim && rawTrim !== "Not Specified" ? rawTrim : "";
         const asset = [yr, mk, md, tr, eng].filter(Boolean).join(" ").trim() || "Customer Vehicle / Equipment";
 
         const est = computeCurrentEstimate();
@@ -2545,7 +2990,7 @@
           lineItems.push({ id: "li_diag_" + Date.now(), description: "Diagnostic Triage", qty: 1, unitPrice: DIAG_RATE, type: "diagnostic" });
         }
         Object.keys(state.selectedQuantities).forEach(function (id) {
-          const item = SERVICE_MENU.find(m => m.id === id);
+          const item = SERVICE_MENU.find(function (m) { return m.id === id; });
           const qty = state.selectedQuantities[id] || 0;
           if (!item || qty <= 0) return;
           lineItems.push({
@@ -2610,22 +3055,27 @@
         document.getElementById("conf-pin-number").textContent = pin;
         document.getElementById("conf-summary-text").textContent =
           asset + " • Requested window: " + dropoffPreference + " (awaiting shop scheduling confirmation) • Est. " + formatExactCurrency(est.total) + ".";
-        document.getElementById("intake-confirmation")?.classList.remove("hidden");
-        document.getElementById("intake-confirmation")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const confEl = document.getElementById("intake-confirmation");
+        if (confEl) {
+          confEl.classList.remove("hidden");
+          confEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
 
-        // Reset intake controls for next request
         document.getElementById("cust-name").value = "";
         document.getElementById("cust-phone").value = "";
         document.getElementById("cust-email").value = "";
         document.getElementById("issue-symptoms").value = "";
         document.getElementById("custom-labor-hours").value = "0";
-        if (document.getElementById("diagnose-first-checkbox")) document.getElementById("diagnose-first-checkbox").checked = false;
+        document.getElementById("veh-make-custom").value = "";
+        document.getElementById("veh-model-custom").value = "";
+        document.getElementById("veh-engine-custom").value = "";
+        document.getElementById("diagnose-first-checkbox").checked = false;
         state.diagnoseFirst = false;
         state.selectedQuantities = {};
         state.userManuallyChoseContact = false;
         renderSelectedServicesBar();
         renderChecklistItems();
-        updateEstimateUI();
+        window.updateEstimateUI();
         showToast("Created " + roNumber + " with PIN " + pin + ".");
       };
 
@@ -2656,7 +3106,8 @@
         if (roInput) roInput.value = state.lastCreatedOrder.roNumber;
         if (pinInput) pinInput.value = state.lastCreatedOrder.pin;
         window.lookupRepairOrder(null);
-        document.getElementById("tracker-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const sec = document.getElementById("tracker-section");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
       };
 
       function buildIsolatedCustomerViewRecord(rawOrder) {
@@ -2673,18 +3124,18 @@
           confirmedAppointment: rawOrder.confirmedAppointment,
           estimatedTotal: computeOrderInvoiceTotal(rawOrder),
           lineItems: Array.isArray(rawOrder.lineItems)
-            ? rawOrder.lineItems.map(li => ({ id: li.id, description: li.description, qty: li.qty, unitPrice: li.unitPrice }))
+            ? rawOrder.lineItems.map(function (li) { return { id: li.id, description: li.description, qty: li.qty, unitPrice: li.unitPrice }; })
             : [],
           messages: Array.isArray(rawOrder.messages)
-            ? rawOrder.messages.map(m => ({ id: m.id, sender: m.sender, timestamp: m.timestamp, text: m.text }))
+            ? rawOrder.messages.map(function (m) { return { id: m.id, sender: m.sender, timestamp: m.timestamp, text: m.text }; })
             : []
         };
       }
 
       window.lookupRepairOrder = function (event) {
         if (event && typeof event.preventDefault === "function") event.preventDefault();
-        const roVal = String(document.getElementById("tracker-ro")?.value || "").trim().toUpperCase();
-        const pinVal = normalizePinValue(document.getElementById("tracker-pin")?.value);
+        const roVal = String(document.getElementById("tracker-ro").value || "").trim().toUpperCase();
+        const pinVal = normalizePinValue(document.getElementById("tracker-pin").value);
         const errEl = document.getElementById("tracker-error");
         const resEl = document.getElementById("tracker-result");
 
@@ -2785,7 +3236,6 @@
           card.appendChild(liWrap);
         }
 
-        // Message Thread
         const threadWrap = document.createElement("div");
         threadWrap.className = "space-y-2 pt-2 border-t";
         const thHdr = document.createElement("div");
@@ -2843,7 +3293,7 @@
           showToast("Look up your RO # and PIN first.");
           return;
         }
-        const ord = state.orders.find(o => o.id === orderId);
+        const ord = state.orders.find(function (o) { return o.id === orderId; });
         const input = document.getElementById("customer-reply-input");
         if (!ord || !input) return;
 
@@ -2890,7 +3340,7 @@
         if (event && typeof event.preventDefault === "function") event.preventDefault();
         const pinInput = document.getElementById("console-pin-input");
         const errEl = document.getElementById("console-lock-error");
-        const candidatePin = normalizePinValue(pinInput?.value);
+        const candidatePin = normalizePinValue(pinInput ? pinInput.value : "");
 
         const throttle = getThrottleState();
         const now = Date.now();
@@ -2960,7 +3410,7 @@
       window.handleAdminPinChange = async function () {
         if (!requireConsoleSession("changing the Admin PIN")) return;
         const input = document.getElementById("new-admin-pin-input");
-        const newPin = normalizePinValue(input?.value);
+        const newPin = normalizePinValue(input ? input.value : "");
         if (newPin.length < 4 || newPin.length > 8) {
           showToast("Enter a 4 to 8 digit PIN.");
           return;
@@ -2976,7 +3426,9 @@
       function computeOrderInvoiceTotal(ord) {
         if (!ord) return 0;
         if (Array.isArray(ord.lineItems) && ord.lineItems.length > 0) {
-          const sum = ord.lineItems.reduce((acc, li) => acc + (Number(li.qty) || 0) * (Number(li.unitPrice) || 0), 0);
+          const sum = ord.lineItems.reduce(function (acc, li) {
+            return acc + (Number(li.qty) || 0) * (Number(li.unitPrice) || 0);
+          }, 0);
           return Math.round(sum * 100) / 100;
         }
         return Math.round((Number(ord.estimatedTotal) || 0) * 100) / 100;
@@ -2984,15 +3436,15 @@
 
       function computeOrderPaidTotal(orderId) {
         const total = state.ledgerEntries
-          .filter(e => e.bucket === "money_in" && e.orderId === orderId)
-          .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+          .filter(function (e) { return e.bucket === "money_in" && e.orderId === orderId; })
+          .reduce(function (acc, e) { return acc + (Number(e.amount) || 0); }, 0);
         return Math.round(total * 100) / 100;
       }
 
       function updateBoardCount() {
         const badge = document.getElementById("header-ro-count");
         if (!badge) return;
-        const openCount = state.orders.filter(o => o.stage !== "Paid & Closed").length;
+        const openCount = state.orders.filter(function (o) { return o.stage !== "Paid & Closed"; }).length;
         badge.textContent = String(openCount);
       }
 
@@ -3034,7 +3486,7 @@
             phone: "(641) 555-0188",
             email: "",
             contactMethod: "Phone Call",
-            asset: "2021 Bad Boy ZT Elite Zero-Turn 0.7L V-Twin Small Engine",
+            asset: "Equipment / Small Engine Bad Boy ZT Elite 0.7L V-Twin",
             vin: "",
             partsStatus: "In Hand / Ready",
             dropoffPreference: "Saturday After 4:00 PM",
@@ -3053,7 +3505,7 @@
 
         let added = 0;
         samples.forEach(function (s) {
-          if (!state.orders.some(o => o.roNumber === s.roNumber)) {
+          if (!state.orders.some(function (o) { return o.roNumber === s.roNumber; })) {
             state.orders.push(s);
             added += 1;
           }
@@ -3077,7 +3529,7 @@
 
       window.updateOrderField = function (orderId, field, value) {
         if (!requireConsoleSession("updating Repair Orders")) return;
-        const ord = state.orders.find(o => o.id === orderId);
+        const ord = state.orders.find(function (o) { return o.id === orderId; });
         if (!ord) return;
 
         if (field === "stage" && LIFECYCLE_STAGES.includes(value)) {
@@ -3101,7 +3553,7 @@
 
       window.advanceOrderStage = function (orderId) {
         if (!requireConsoleSession("advancing Repair Order stage")) return;
-        const ord = state.orders.find(o => o.id === orderId);
+        const ord = state.orders.find(function (o) { return o.id === orderId; });
         if (!ord) return;
         const idx = LIFECYCLE_STAGES.indexOf(ord.stage);
         if (idx >= 0 && idx < LIFECYCLE_STAGES.length - 1) {
@@ -3117,12 +3569,12 @@
 
       window.addOrderLineItem = function (orderId) {
         if (!requireConsoleSession("adding line items")) return;
-        const ord = state.orders.find(o => o.id === orderId);
+        const ord = state.orders.find(function (o) { return o.id === orderId; });
         if (!ord) return;
-        const desc = document.getElementById("new-li-desc-" + orderId)?.value;
-        const qty = document.getElementById("new-li-qty-" + orderId)?.value;
-        const price = document.getElementById("new-li-price-" + orderId)?.value;
-        const type = document.getElementById("new-li-type-" + orderId)?.value;
+        const desc = document.getElementById("new-li-desc-" + orderId).value;
+        const qty = document.getElementById("new-li-qty-" + orderId).value;
+        const price = document.getElementById("new-li-price-" + orderId).value;
+        const type = document.getElementById("new-li-type-" + orderId).value;
 
         const item = sanitizeLineItem({
           id: "li_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
@@ -3146,10 +3598,10 @@
 
       window.removeOrderLineItem = function (orderId, itemId) {
         if (!requireConsoleSession("removing line items")) return;
-        const ord = state.orders.find(o => o.id === orderId);
+        const ord = state.orders.find(function (o) { return o.id === orderId; });
         if (!ord || !Array.isArray(ord.lineItems)) return;
-        const target = ord.lineItems.find(li => li.id === itemId);
-        ord.lineItems = ord.lineItems.filter(li => li.id !== itemId);
+        const target = ord.lineItems.find(function (li) { return li.id === itemId; });
+        ord.lineItems = ord.lineItems.filter(function (li) { return li.id !== itemId; });
         ord.estimatedTotal = computeOrderInvoiceTotal(ord);
         saveOrdersState();
         appendAuditLog("Shop Admin", "RO_LINE_REMOVED", ord.roNumber, "Removed '" + (target ? target.description : itemId) + "'.");
@@ -3158,7 +3610,7 @@
 
       window.postShopOrderMessage = function (orderId) {
         if (!requireConsoleSession("posting updates")) return;
-        const ord = state.orders.find(o => o.id === orderId);
+        const ord = state.orders.find(function (o) { return o.id === orderId; });
         const input = document.getElementById("shop-msg-input-" + orderId);
         if (!ord || !input) return;
         const msg = sanitizeMessage({
@@ -3178,14 +3630,14 @@
 
       window.recordOrderPayment = function (orderId) {
         if (!requireConsoleSession("recording payments")) return;
-        const ord = state.orders.find(o => o.id === orderId);
+        const ord = state.orders.find(function (o) { return o.id === orderId; });
         if (!ord) return;
 
-        const amt = Math.round((parseFloat(document.getElementById("pay-amt-" + orderId)?.value || "0") || 0) * 100) / 100;
-        const method = String(document.getElementById("pay-method-" + orderId)?.value || "Cash");
-        const dateVal = document.getElementById("pay-date-" + orderId)?.value;
+        const amt = Math.round((parseFloat(document.getElementById("pay-amt-" + orderId).value || "0") || 0) * 100) / 100;
+        const method = String(document.getElementById("pay-method-" + orderId).value || "Cash");
+        const dateVal = document.getElementById("pay-date-" + orderId).value;
         const payDate = isValidDateString(dateVal) ? dateVal.trim() : getTodayIsoDate();
-        const payRef = String(document.getElementById("pay-ref-" + orderId)?.value || "").trim().slice(0, 48);
+        const payRef = String(document.getElementById("pay-ref-" + orderId).value || "").trim().slice(0, 48);
 
         if (!Number.isFinite(amt) || amt <= 0) {
           showToast("Enter a payment amount greater than $0.00.");
@@ -3205,9 +3657,9 @@
           return;
         }
         if (payRef) {
-          const dup = state.ledgerEntries.some(
-            e => e.bucket === "money_in" && e.orderId === ord.id && String(e.paymentRef || "").toLowerCase() === payRef.toLowerCase()
-          );
+          const dup = state.ledgerEntries.some(function (e) {
+            return e.bucket === "money_in" && e.orderId === ord.id && String(e.paymentRef || "").toLowerCase() === payRef.toLowerCase();
+          });
           if (dup) {
             showToast("Duplicate payment reference '" + payRef + "' already recorded on " + ord.roNumber + ".");
             return;
@@ -3254,10 +3706,11 @@
         if (!listEl) return;
         listEl.innerHTML = "";
 
-        const filterStage = document.getElementById("console-stage-filter")?.value || "ALL";
+        const filterEl = document.getElementById("console-stage-filter");
+        const filterStage = filterEl ? filterEl.value : "ALL";
         const visibleOrders = filterStage === "ALL"
           ? state.orders
-          : state.orders.filter(o => o.stage === filterStage);
+          : state.orders.filter(function (o) { return o.stage === filterStage; });
 
         if (visibleOrders.length === 0) {
           const empty = document.createElement("div");
@@ -3276,7 +3729,6 @@
           const card = document.createElement("div");
           card.className = "surface-panel p-4 space-y-3";
 
-          // Header Summary Row
           const hdr = document.createElement("div");
           hdr.className = "flex flex-wrap items-center justify-between gap-3";
 
@@ -3332,7 +3784,6 @@
             const body = document.createElement("div");
             body.className = "pt-3 border-t space-y-4 text-xs";
 
-            // Contact, Appointment & Parts Controls
             const grid1 = document.createElement("div");
             grid1.className = "grid grid-cols-1 sm:grid-cols-3 gap-3";
 
@@ -3373,7 +3824,6 @@
             grid1.appendChild(contactBox);
             body.appendChild(grid1);
 
-            // Line Items Editor
             const liSec = document.createElement("div");
             liSec.className = "space-y-2 pt-2 border-t";
             liSec.innerHTML = "<div class='font-bold uppercase tracking-wider text-amber-400'>Estimate / Invoice Line Items</div>";
@@ -3442,7 +3892,6 @@
             liSec.appendChild(addBtn);
             body.appendChild(liSec);
 
-            // Record Actual Payment (Duplicate Protected)
             const paySec = document.createElement("div");
             paySec.className = "space-y-2 pt-2 border-t";
             paySec.innerHTML = "<div class='font-bold uppercase tracking-wider text-emerald-300'>Record Actual Customer Payment (Remaining Balance: " + formatExactCurrency(balanceDue) + ")</div>";
@@ -3496,7 +3945,6 @@
             paySec.appendChild(recBtn);
             body.appendChild(paySec);
 
-            // Shop Message Thread
             const msgSec = document.createElement("div");
             msgSec.className = "space-y-2 pt-2 border-t";
             msgSec.innerHTML = "<div class='font-bold uppercase tracking-wider text-gray-400'>Customer Updates</div>";
@@ -3593,17 +4041,19 @@
 
       window.cancelFinanceEdit = function () {
         state.editingEntryId = null;
-        document.getElementById("finance-entry-form")?.reset();
+        const form = document.getElementById("finance-entry-form");
+        if (form) form.reset();
         const dt = document.getElementById("fin-date");
         if (dt) dt.value = getTodayIsoDate();
         document.getElementById("finance-form-title").textContent = "Log Expense, Supply, Owner Draw or Paid Entry";
         document.getElementById("finance-submit-btn").textContent = "Save Ledger Entry";
-        document.getElementById("finance-cancel-edit-btn")?.classList.add("hidden");
+        const cancelBtn = document.getElementById("finance-cancel-edit-btn");
+        if (cancelBtn) cancelBtn.classList.add("hidden");
       };
 
       window.startEditFinanceEntry = function (entryId) {
         if (!requireConsoleSession("editing finance entries")) return;
-        const entry = state.ledgerEntries.find(e => e.id === entryId);
+        const entry = state.ledgerEntries.find(function (e) { return e.id === entryId; });
         if (!entry) return;
         state.editingEntryId = entry.id;
         document.getElementById("fin-date").value = entry.date;
@@ -3614,20 +4064,22 @@
         document.getElementById("fin-desc").value = entry.description;
         document.getElementById("finance-form-title").textContent = "Editing Ledger Entry";
         document.getElementById("finance-submit-btn").textContent = "Update Entry";
-        document.getElementById("finance-cancel-edit-btn")?.classList.remove("hidden");
-        document.getElementById("finance-entry-form")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const cancelBtn = document.getElementById("finance-cancel-edit-btn");
+        if (cancelBtn) cancelBtn.classList.remove("hidden");
+        const form = document.getElementById("finance-entry-form");
+        if (form) form.scrollIntoView({ behavior: "smooth", block: "nearest" });
       };
 
       window.handleFinanceEntrySubmit = function (event) {
         if (event && typeof event.preventDefault === "function") event.preventDefault();
         if (!requireConsoleSession("saving finance entries")) return;
 
-        const dateVal = document.getElementById("fin-date")?.value || getTodayIsoDate();
-        const bucket = document.getElementById("fin-bucket")?.value || "supplies_out";
-        const amt = Math.round((parseFloat(document.getElementById("fin-amount")?.value || "0") || 0) * 100) / 100;
-        const method = document.getElementById("fin-method")?.value || "Cash";
-        const roRef = String(document.getElementById("fin-ro-ref")?.value || "").trim().toUpperCase().slice(0, 32);
-        const desc = String(document.getElementById("fin-desc")?.value || "").trim().slice(0, 160);
+        const dateVal = document.getElementById("fin-date").value || getTodayIsoDate();
+        const bucket = document.getElementById("fin-bucket").value || "supplies_out";
+        const amt = Math.round((parseFloat(document.getElementById("fin-amount").value || "0") || 0) * 100) / 100;
+        const method = document.getElementById("fin-method").value || "Cash";
+        const roRef = String(document.getElementById("fin-ro-ref").value || "").trim().toUpperCase().slice(0, 32);
+        const desc = String(document.getElementById("fin-desc").value || "").trim().slice(0, 160);
 
         if (!isValidDateString(dateVal) || !Number.isFinite(amt) || amt <= 0 || !desc) {
           showFinanceFeedback("Enter a valid date, positive amount, and description.", true);
@@ -3635,7 +4087,7 @@
         }
 
         if (state.editingEntryId) {
-          const idx = state.ledgerEntries.findIndex(e => e.id === state.editingEntryId);
+          const idx = state.ledgerEntries.findIndex(function (e) { return e.id === state.editingEntryId; });
           if (idx >= 0) {
             const existing = state.ledgerEntries[idx];
             const updated = sanitizeLedgerEntry({
@@ -3683,11 +4135,11 @@
 
       window.deleteFinanceEntry = function (entryId) {
         if (!requireConsoleSession("deleting finance entries")) return;
-        const target = state.ledgerEntries.find(e => e.id === entryId);
-        state.ledgerEntries = state.ledgerEntries.filter(e => e.id !== entryId);
+        const target = state.ledgerEntries.find(function (e) { return e.id === entryId; });
+        state.ledgerEntries = state.ledgerEntries.filter(function (e) { return e.id !== entryId; });
         if (state.editingEntryId === entryId) window.cancelFinanceEdit();
         saveLedgerState();
-        appendAuditLog("Shop Admin", "LEDGER_DELETED", target?.roRef || entryId, "Deleted entry of " + formatExactCurrency(target?.amount || 0) + ".");
+        appendAuditLog("Shop Admin", "LEDGER_DELETED", (target && target.roRef) || entryId, "Deleted entry of " + formatExactCurrency(target ? target.amount : 0) + ".");
         renderFinanceDashboard();
         showToast("Deleted ledger entry.");
       };
@@ -3709,7 +4161,7 @@
         const periodSel = document.getElementById("finance-period-select");
         if (periodSel) periodSel.value = state.financePeriod;
 
-        const periodRows = state.ledgerEntries.filter(e => isDateInPeriod(e.date, state.financePeriod));
+        const periodRows = state.ledgerEntries.filter(function (e) { return isDateInPeriod(e.date, state.financePeriod); });
 
         let paidMoneyIn = 0;
         let suppliesOut = 0;
@@ -3747,7 +4199,7 @@
 
         const filteredRows = state.ledgerFilter === "all"
           ? periodRows
-          : periodRows.filter(r => r.bucket === state.ledgerFilter);
+          : periodRows.filter(function (r) { return r.bucket === state.ledgerFilter; });
 
         document.getElementById("finance-ledger-count").textContent = filteredRows.length + " row(s)";
 
@@ -3769,151 +4221,151 @@
         filteredRows.forEach(function (row) {
           const tr = document.createElement("tr");
           const cDate = document.createElement("td"); cDate.className = "font-mono text-gray-400 whitespace-nowrap"; cDate.textContent = row.date;
-          const cRef = document.createElement("td"); cRef.className = "font-mono text-amber-300 whitespace-nowrap"; cRef.textContent = row.roRef || row.paymentRef || "—";
-          const cBkt = document.createElement("td"); cBkt.className = "font-bold whitespace-nowrap"; cBkt.textContent = bucketBadgeLabel(row.bucket);
-          const cDsc = document.createElement("td"); cDsc.className = "text-gray-200"; cDsc.textContent = row.description;
-          const cMtd = document.createElement("td"); cMtd.className = "text-gray-400 whitespace-nowrap"; cMtd.textContent = row.method;
+          const cRef = document.createElement("td"); cRef.className = "font-mono text-amber-300 whitespace-nowrap"; cRef.textContent = row.roRef || "—";
+          const cBucket = document.createElement("td"); cBucket.className = "font-bold text-gray-200 whitespace-nowrap"; cBucket.textContent = bucketBadgeLabel(row.bucket);
+          const cDesc = document.createElement("td"); cDesc.className = "text-gray-200"; cDesc.textContent = row.description;
+          const cMeth = document.createElement("td"); cMeth.className = "text-gray-400 whitespace-nowrap"; cMeth.textContent = row.method;
           const cAmt = document.createElement("td");
           cAmt.className = "text-right font-mono font-bold tabular-nums whitespace-nowrap " + (row.bucket === "money_in" ? "text-emerald-400" : "text-rose-300");
           cAmt.textContent = (row.bucket === "money_in" ? "+" : "-") + formatExactCurrency(row.amount);
 
           const cAct = document.createElement("td");
-          cAct.className = "text-right whitespace-nowrap";
+          cAct.className = "text-right whitespace-nowrap space-x-1";
           const editBtn = document.createElement("button");
           editBtn.type = "button";
-          editBtn.className = "btn-ghost px-2 py-1 text-xs font-bold mr-1";
+          editBtn.className = "btn-ghost px-2 py-1 text-xs font-bold";
           editBtn.textContent = "Edit";
           editBtn.onclick = function () { window.startEditFinanceEntry(row.id); };
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "btn-ghost px-2 py-1 text-xs font-bold text-rose-300";
-          delBtn.textContent = "Delete";
+          delBtn.textContent = "Del";
           delBtn.onclick = function () { window.deleteFinanceEntry(row.id); };
 
           cAct.appendChild(editBtn);
           cAct.appendChild(delBtn);
 
-          tr.appendChild(cDate); tr.appendChild(cRef); tr.appendChild(cBkt); tr.appendChild(cDsc); tr.appendChild(cMtd); tr.appendChild(cAmt); tr.appendChild(cAct);
+          tr.appendChild(cDate); tr.appendChild(cRef); tr.appendChild(cBucket); tr.appendChild(cDesc); tr.appendChild(cMeth); tr.appendChild(cAmt); tr.appendChild(cAct);
           tbody.appendChild(tr);
         });
       }
 
-      function csvEscape(val) {
-        const s = String(val == null ? "" : val);
-        return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-      }
-
-      function parseCsvRows(text) {
-        const rows = [];
-        let cur = [];
-        let cell = "";
-        let inQuotes = false;
-        const src = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-        for (let i = 0; i < src.length; i += 1) {
-          const ch = src[i];
-          const next = src[i + 1];
-          if (inQuotes) {
-            if (ch === '"' && next === '"') {
-              cell += '"';
-              i += 1;
-            } else if (ch === '"') {
-              inQuotes = false;
-            } else {
-              cell += ch;
-            }
-          } else if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ",") {
-            cur.push(cell);
-            cell = "";
-          } else if (ch === "\n") {
-            cur.push(cell);
-            if (cur.some(c => c.trim() !== "")) rows.push(cur);
-            cur = [];
-            cell = "";
-          } else {
-            cell += ch;
-          }
+      function escapeCsvCell(val) {
+        let s = String(val === null || val === undefined ? "" : val).replace(/\r?\n/g, " ");
+        if (/^[=+\-@]/.test(s)) s = "'" + s;
+        if (s.includes(",") || s.includes('"')) {
+          return '"' + s.replace(/"/g, '""') + '"';
         }
-        if (cell.length > 0 || cur.length > 0) {
-          cur.push(cell);
-          if (cur.some(c => c.trim() !== "")) rows.push(cur);
-        }
-        return rows;
-      }
-
-      function downloadBlob(content, mimeType, filename) {
-        try {
-          const blob = new Blob([content], { type: mimeType });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-          return true;
-        } catch (_err) {
-          return false;
-        }
+        return s;
       }
 
       window.exportFinanceCsv = function () {
         if (!requireConsoleSession("exporting CSV")) return;
-        const lines = ["Date,Bucket,Amount,Method,RO_Ref,Description"];
+        const headers = ["date", "roRef", "bucket", "amount", "method", "description"];
+        const lines = [headers.join(",")];
         state.ledgerEntries.forEach(function (r) {
           lines.push([
-            csvEscape(r.date),
-            csvEscape(r.bucket),
-            csvEscape(r.amount.toFixed(2)),
-            csvEscape(r.method),
-            csvEscape(r.roRef || r.paymentRef || ""),
-            csvEscape(r.description)
+            escapeCsvCell(r.date),
+            escapeCsvCell(r.roRef),
+            escapeCsvCell(r.bucket),
+            escapeCsvCell(r.amount.toFixed(2)),
+            escapeCsvCell(r.method),
+            escapeCsvCell(r.description)
           ].join(","));
         });
-        const ok = downloadBlob(lines.join("\n"), "text/csv;charset=utf-8", "thompsons-repair-clinic-ledger-" + getTodayIsoDate() + ".csv");
-        if (ok) appendAuditLog("Shop Admin", "CSV_EXPORTED", "FINANCE", "Exported " + state.ledgerEntries.length + " ledger row(s).");
-        showToast(ok ? "Exported CSV ledger." : "Download blocked in preview frame.");
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "thompsons-repair-clinic-finance-" + getTodayIsoDate() + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        appendAuditLog("Shop Admin", "CSV_EXPORTED", "FINANCE", "Exported " + state.ledgerEntries.length + " finance ledger row(s) to CSV.");
+        showToast("Exported finance CSV.");
       };
+
+      function parseCsvRow(line) {
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i += 1) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') {
+              cur += '"';
+              i += 1;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            out.push(cur);
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur);
+        return out;
+      }
 
       window.importFinanceCsv = function (event) {
         if (!requireConsoleSession("importing CSV")) return;
-        const file = event?.target?.files?.[0];
+        const file = event && event.target && event.target.files ? event.target.files[0] : null;
         if (!file) return;
         const reader = new FileReader();
         reader.onload = function (e) {
-          const rows = parseCsvRows(String(e.target?.result || ""));
-          if (rows.length === 0) {
-            showToast("CSV file is empty.");
-            return;
-          }
-          const startIdx = rows[0].some(c => /bucket|amount|date/i.test(c)) ? 1 : 0;
-          let added = 0;
-          for (let i = startIdx; i < rows.length; i += 1) {
-            const cols = rows[i];
-            if (cols.length < 3) continue;
-            const entry = sanitizeLedgerEntry({
-              id: "fin_csv_" + Date.now() + "_" + i,
-              date: cols[0],
-              bucket: cols[1],
-              amount: cols[2],
-              method: cols[3] || "Cash",
-              roRef: cols[4] || "",
-              description: cols[5] || "Imported CSV entry"
-            });
-            if (entry) {
-              state.ledgerEntries.unshift(entry);
-              added += 1;
+          try {
+            const text = String(e.target && e.target.result ? e.target.result : "");
+            const lines = text.split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+            if (lines.length < 2) {
+              showToast("CSV file has no data rows.");
+              return;
             }
-          }
-          if (added > 0) {
+            const hdr = parseCsvRow(lines[0]).map(function (h) { return h.trim().toLowerCase(); });
+            const idxDate = hdr.indexOf("date");
+            const idxRef = hdr.indexOf("roref");
+            const idxBucket = hdr.indexOf("bucket");
+            const idxAmt = hdr.indexOf("amount");
+            const idxMeth = hdr.indexOf("method");
+            const idxDesc = hdr.indexOf("description");
+
+            if (idxBucket < 0 || idxAmt < 0 || idxDesc < 0) {
+              showToast("CSV missing required columns (bucket, amount, description).");
+              return;
+            }
+
+            let imported = 0;
+            for (let i = 1; i < lines.length; i += 1) {
+              const cols = parseCsvRow(lines[i]);
+              const clean = sanitizeLedgerEntry({
+                id: "fin_csv_" + Date.now() + "_" + i,
+                date: idxDate >= 0 ? cols[idxDate] : getTodayIsoDate(),
+                roRef: idxRef >= 0 ? cols[idxRef] : "",
+                bucket: cols[idxBucket],
+                amount: cols[idxAmt],
+                method: idxMeth >= 0 ? cols[idxMeth] : "Cash",
+                description: cols[idxDesc]
+              });
+              if (clean) {
+                state.ledgerEntries.unshift(clean);
+                imported += 1;
+              }
+            }
+
             saveLedgerState();
-            appendAuditLog("Shop Admin", "CSV_IMPORTED", "FINANCE", "Imported " + added + " valid ledger row(s).");
             renderFinanceDashboard();
+            appendAuditLog("Shop Admin", "CSV_IMPORTED", "FINANCE", "Imported " + imported + " validated CSV ledger row(s).");
+            showToast("Imported " + imported + " valid row(s).");
+          } catch (_err) {
+            showToast("Could not parse CSV file.");
           }
-          showToast("Imported " + added + " valid CSV row(s).");
           event.target.value = "";
         };
         reader.readAsText(file);
@@ -3922,48 +4374,58 @@
       window.exportShopJsonBackup = function () {
         if (!requireConsoleSession("exporting JSON backup")) return;
         const payload = {
-          schema: "thompsons-repair-clinic-backup-v1",
+          app: "ThompsonsRepairClinic",
+          schemaVersion: 5,
           exportedAt: new Date().toISOString(),
           taxReserveRate: state.taxReserveRate,
           orders: state.orders,
-          ledgerEntries: state.ledgerEntries
+          ledgerEntries: state.ledgerEntries,
+          auditLog: state.auditLog
         };
-        const ok = downloadBlob(JSON.stringify(payload, null, 2), "application/json", "thompsons-repair-clinic-backup-" + getTodayIsoDate() + ".json");
-        if (ok) appendAuditLog("Shop Admin", "BACKUP_EXPORTED", "FULL_SHOP", "Exported schema-validated JSON backup.");
-        showToast(ok ? "Exported JSON backup." : "Download blocked in preview frame.");
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "thompsons-repair-clinic-backup-" + getTodayIsoDate() + ".json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        appendAuditLog("Shop Admin", "JSON_BACKUP_EXPORTED", "BACKUP", "Exported " + state.orders.length + " RO(s) and " + state.ledgerEntries.length + " ledger row(s).");
+        showToast("Exported validated JSON backup.");
       };
 
       window.importShopJsonBackup = function (event) {
         if (!requireConsoleSession("importing JSON backup")) return;
-        const file = event?.target?.files?.[0];
+        const file = event && event.target && event.target.files ? event.target.files[0] : null;
         if (!file) return;
         const reader = new FileReader();
         reader.onload = function (e) {
           try {
-            const parsed = JSON.parse(String(e.target?.result || ""));
-            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-              throw new Error("Backup root must be a JSON object.");
+            const parsed = JSON.parse(String(e.target && e.target.result ? e.target.result : ""));
+            if (!parsed || typeof parsed !== "object" || parsed.app !== "ThompsonsRepairClinic") {
+              showToast("Invalid backup schema.");
+              return;
             }
-            if (!Array.isArray(parsed.orders) || !Array.isArray(parsed.ledgerEntries)) {
-              throw new Error("Backup must include orders and ledgerEntries arrays.");
-            }
-            const validOrders = parsed.orders.map(sanitizeOrderRecord).filter(Boolean);
-            const validLedger = parsed.ledgerEntries.map(sanitizeLedgerEntry).filter(Boolean);
-            const rateNum = parseFloat(parsed.taxReserveRate);
-            const nextRate = Number.isFinite(rateNum) && rateNum >= 0 && rateNum <= 75 ? Math.round(rateNum * 10) / 10 : state.taxReserveRate;
+            const cleanOrders = Array.isArray(parsed.orders) ? parsed.orders.map(sanitizeOrderRecord).filter(Boolean) : [];
+            const cleanLedger = Array.isArray(parsed.ledgerEntries) ? parsed.ledgerEntries.map(sanitizeLedgerEntry).filter(Boolean) : [];
+            const rate = parseFloat(parsed.taxReserveRate);
 
-            state.orders = validOrders;
-            state.ledgerEntries = validLedger;
-            state.taxReserveRate = nextRate;
-            safeWriteString(STORAGE_KEYS.RESERVE_RATE, nextRate);
+            state.orders = cleanOrders;
+            state.ledgerEntries = cleanLedger;
+            if (Number.isFinite(rate) && rate >= 0 && rate <= 75) {
+              state.taxReserveRate = Math.round(rate * 10) / 10;
+              safeWriteString(STORAGE_KEYS.RESERVE_RATE, state.taxReserveRate);
+            }
+
             saveOrdersState();
             saveLedgerState();
-            appendAuditLog("Shop Admin", "BACKUP_RESTORED", "FULL_SHOP", "Restored " + validOrders.length + " RO(s) and " + validLedger.length + " ledger row(s).");
             renderConsoleOrders();
             renderFinanceDashboard();
-            showToast("Restored " + validOrders.length + " RO(s) and " + validLedger.length + " ledger row(s).");
-          } catch (err) {
-            showToast("Backup rejected: " + (err?.message || "Invalid schema."));
+            appendAuditLog("Shop Admin", "JSON_BACKUP_RESTORED", "BACKUP", "Restored " + cleanOrders.length + " RO(s) and " + cleanLedger.length + " ledger row(s).");
+            showToast("Restored " + cleanOrders.length + " RO(s) & " + cleanLedger.length + " ledger row(s).");
+          } catch (_err) {
+            showToast("Malformed JSON backup file.");
           }
           event.target.value = "";
         };
@@ -3971,26 +4433,10 @@
       };
 
       /* --------------------------------------------------------------------
-         11. VIEW & TAB NAVIGATION + INITIALIZATION
+         11. NAVIGATION SWITCHERS & DOMContentLoaded BOOTSTRAP
          -------------------------------------------------------------------- */
-      window.setConsoleTab = function (tabName) {
-        if (!requireConsoleSession("opening Shop Console tabs")) return;
-        state.consoleTab = tabName === "finance" ? "finance" : tabName === "audit" ? "audit" : "orders";
-        document.getElementById("console-tab-orders")?.classList.toggle("hidden", state.consoleTab !== "orders");
-        document.getElementById("console-tab-finance")?.classList.toggle("hidden", state.consoleTab !== "finance");
-        document.getElementById("console-tab-audit")?.classList.toggle("hidden", state.consoleTab !== "audit");
-
-        document.getElementById("btn-console-tab-orders")?.classList.toggle("tab-btn-active", state.consoleTab === "orders");
-        document.getElementById("btn-console-tab-finance")?.classList.toggle("tab-btn-active", state.consoleTab === "finance");
-        document.getElementById("btn-console-tab-audit")?.classList.toggle("tab-btn-active", state.consoleTab === "audit");
-
-        if (state.consoleTab === "orders") renderConsoleOrders();
-        else if (state.consoleTab === "finance") renderFinanceDashboard();
-        else renderAuditAndSyncTab();
-      };
-
-      window.setActiveMode = function (nextMode) {
-        state.mode = nextMode === "console" ? "console" : "customer";
+      window.setActiveMode = function (modeName) {
+        state.mode = modeName === "console" ? "console" : "customer";
         const custView = document.getElementById("view-customer");
         const consView = document.getElementById("view-console");
         const btnCust = document.getElementById("btn-mode-customer");
@@ -3999,39 +4445,61 @@
         if (custView) custView.classList.toggle("hidden", state.mode !== "customer");
         if (consView) consView.classList.toggle("hidden", state.mode !== "console");
 
-        if (btnCust) {
-          btnCust.className = state.mode === "customer"
-            ? "btn-amber px-3.5 py-2 text-xs uppercase tracking-wider"
-            : "btn-ghost px-3.5 py-2 text-xs font-bold uppercase tracking-wider";
-        }
-        if (btnCons) {
-          btnCons.className = state.mode === "console"
-            ? "btn-amber px-3.5 py-2 text-xs uppercase tracking-wider"
-            : "btn-ghost px-3.5 py-2 text-xs font-bold uppercase tracking-wider";
-        }
-
-        if (state.mode === "console") {
-          updateConsoleLockUI();
+        if (btnCust && btnCons) {
+          if (state.mode === "customer") {
+            btnCust.className = "btn-amber px-3.5 py-2 text-xs uppercase tracking-wider";
+            btnCons.className = "btn-ghost px-3.5 py-2 text-xs font-bold uppercase tracking-wider";
+          } else {
+            btnCust.className = "btn-ghost px-3.5 py-2 text-xs font-bold uppercase tracking-wider";
+            btnCons.className = "btn-amber px-3.5 py-2 text-xs uppercase tracking-wider";
+            updateConsoleLockUI();
+          }
         }
       };
 
-      window.addEventListener("online", function () {
-        if (isConsoleUnlockedSession() && state.syncQueue.length > 0) {
-          window.flushBackendSyncQueue(false);
+      window.setConsoleTab = function (tabName) {
+        if (!requireConsoleSession("switching Shop Console tabs")) return;
+        const allowed = ["orders", "finance", "audit"];
+        state.consoleTab = allowed.includes(tabName) ? tabName : "orders";
+
+        allowed.forEach(function (t) {
+          const panel = document.getElementById("console-tab-" + t);
+          const btn = document.getElementById("btn-console-tab-" + t);
+          if (panel) panel.classList.toggle("hidden", t !== state.consoleTab);
+          if (btn) btn.classList.toggle("tab-btn-active", t === state.consoleTab);
+        });
+
+        if (state.consoleTab === "orders") {
+          renderConsoleOrders();
+        } else if (state.consoleTab === "finance") {
+          const dt = document.getElementById("fin-date");
+          if (dt && !dt.value) dt.value = getTodayIsoDate();
+          renderFinanceDashboard();
+        } else if (state.consoleTab === "audit") {
+          renderAuditAndSyncTab();
         }
-      });
+      };
 
-      const dtField = document.getElementById("fin-date");
-      if (dtField) dtField.value = getTodayIsoDate();
+      function initializeApp() {
+        try {
+          initVehicleSelectors();
+          renderSelectedServicesBar();
+          renderChecklistItems();
+          window.updateEstimateUI();
+          updateBoardCount();
+          const finDate = document.getElementById("fin-date");
+          if (finDate) finDate.value = getTodayIsoDate();
+          getOrInitAdminCredential();
+        } catch (err) {
+          console.error("Initialization error:", err);
+        }
+      }
 
-      initVehicleSelectors();
-      updateBoardCount();
-      updateSyncQueueBadge();
-      renderSelectedServicesBar();
-      renderChecklistItems();
-      updateEstimateUI();
-      getOrInitAdminCredential();
-      updateConsoleLockUI();
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeApp);
+      } else {
+        initializeApp();
+      }
     })();
   </script>
 </body>
