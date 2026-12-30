@@ -1,0 +1,28 @@
+name: TRC2 Development Checks (No Deployment)
+on:
+  push:
+    branches: [trc2-development]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run read-only source checks
+        run: python tools/trc2_ci_check.py
+      - name: Save report even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trc2-source-check-report
+          path: TRC2_CI_Report.json
+          if-no-files-found: warn
