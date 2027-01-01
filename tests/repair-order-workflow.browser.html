@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TRC2 workflow mock integration test</title>
+  <style>
+    body { font: 14px system-ui; background: #111827; color: white; }
+    input, select, textarea, button { display: block; margin: 6px 0; padding: 6px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main id="console-tab-orders">
+    <section id="trc-dtc-panel">
+      <h3>XTOOL Diagnostic Report Center</h3>
+      <div><select id="dtc-ro"></select></div>
+      <input id="dtc-file" type="file">
+      <textarea id="dtc-paste"></textarea>
+      <button type="button" id="dtc-analyze">Extract DTCs</button>
+      <button type="button" id="dtc-transfer">Legacy transfer</button>
+      <p id="dtc-status">No report loaded.</p>
+      <div id="dtc-results"></div>
+      <textarea id="dtc-notes">Mock technician notes</textarea>
+      <section id="trc-workflow-status"><button type="button">Legacy auto-save workflow</button></section>
+    </section>
+    <section id="trc-ai-tools">
+      <button type="button" id="trc-vin-decode">Decode VIN</button>
+      <pre id="trc-vin-result" hidden></pre>
+      <button type="button" id="trc-ai-analyze">Analyze Current DTCs with Gemini</button>
+      <button type="button" id="trc-ai-transfer">Legacy AI transfer</button>
+      <p id="trc-ai-status"></p>
+      <pre id="trc-ai-result" hidden></pre>
+    </section>
+    <section id="trc-unified-flow">
+      <select id="uf-ro"></select>
+      <button type="button" id="uf-refresh">Refresh</button>
+      <button type="button" id="uf-attach">Attach</button>
+      <button type="button" id="uf-gemini">Gemini legacy</button>
+      <button type="button" id="uf-save-ai">Save legacy</button>
+      <div class="uf-grid">
+        <label>Year<input id="uf-year"></label>
+        <label>Make<input id="uf-make"></label>
+        <label>Model<input id="uf-model"></label>
+        <label>Engine<input id="uf-engine"></label>
+        <label>Operation<input id="uf-operation"></label>
+        <label>Hours<input id="uf-hours" type="number"></label>
+        <label>Parts<input id="uf-parts" type="number" value="25"></label>
+        <label>Source<input id="uf-source"></label>
+        <label>Provider job<input id="uf-job"></label>
+        <button type="button" id="uf-labor">Legacy labor lookup</button>
+      </div>
+      <button type="button" id="uf-add">Add operation</button>
+      <div id="uf-items"></div>
+      <button type="button" id="uf-estimate">Legacy estimate</button>
+      <p id="uf-status"></p>
+    </section>
+    <section id="trc-plan-panel">
+      <div class="trc-step">
+        <label>Find a repair<input id="trc-repair-search" type="search"></label>
+        <div id="trc-search-results"></div>
+        <div id="trc-gemini-suggestions">
+          <select id="trc-suggest-system"><option value="">Choose a system</option></select>
+          <select id="trc-suggest-repair"><option value="">Choose a repair</option></select>
+          <button id="trc-use-suggestion" type="button">Use suggestion</button>
+          <p id="trc-suggest-status"></p>
+        </div>
+        <details><summary>Custom repair</summary>
+          <label>Custom<input id="trc-custom-operation"></label>
+          <button id="trc-use-custom" type="button">Use custom repair</button>
+        </details>
+      </div>
+    </section>
+    <button type="button" id="trc-estimate-v4-tab">Open estimate</button>
+    <section id="trc-estimate-v4-panel"></section>
+  </main>
+  <pre id="browser-test-result" role="status">Running mock integration test…</pre>
+  <script>
+    (() => {
+      const order = {
+        id: "mock-1", roNumber: "RO-MOCK-1", customerName: "Test Customer",
+        asset: "2011 Chevrolet Cruze", vin: "1G1PC5SB0B1234567",
+        lineItems: [], symptoms: "Fictional check-engine concern"
+      };
+      localStorage.setItem("trc_orders_v5", JSON.stringify([
+        order,
+        {
+          id: "mock-2", roNumber: "RO-MOCK-2", customerName: "Other Test Customer",
+          asset: "2017 Toyota Camry", vin: "4T1BF1FK7HU123456",
+          geminiResearch: "Other RO reviewed research", lineItems: []
+        }
+      ]));
+      window.__legacyXtoolRuns = 0;
+      document.getElementById("dtc-file").addEventListener("change", () => window.__legacyXtoolRuns++);
+      document.getElementById("dtc-paste").addEventListener("change", () => window.__legacyXtoolRuns++);
+      localStorage.setItem(
+        "trc_olp_cache_v1:" + JSON.stringify(["2011", "chevrolet", "cruze", "brake-pads-front"]),
+        JSON.stringify({ at: Date.now(), data: { result: { engines: [{
+          engine: "1.4L L4", laborTimes: [{
+            job: "Front brake pads", hours: 1.3, scope: "Both front wheels", confidence: "verified"
+          }]
+        }] } } })
+      );
+      window.confirm = () => true;
+      window.fetch = () => { throw new Error("The mock browser test must not call external APIs."); };
+
+      document.getElementById("dtc-analyze").addEventListener("click", () => {
+        const result = document.getElementById("dtc-results");
+        result.replaceChildren();
+        const info = document.createElement("div");
+        info.className = "dtc-card";
+        info.textContent = "Vehicle: 2011 Chevrolet Cruze • Mileage: 91,000 mi • Date: not extracted • VIN: Detected (hidden)";
+        result.appendChild(info);
+        for (const [group, values] of [
+          ["Current", ["P0106 • MAP sensor range/performance", "P1101 • Intake airflow system performance"]],
+          ["Not Run", ["P0420 • Catalyst monitor"]]
+        ]) {
+          const card = document.createElement("div");
+          card.className = "dtc-card";
+          const heading = document.createElement("strong");
+          heading.textContent = `${group} (${values.length})`;
+          card.appendChild(heading);
+          for (const value of values) {
+            const chip = document.createElement("div");
+            chip.className = "dtc-chip";
+            chip.textContent = value;
+            card.appendChild(chip);
+          }
+          result.appendChild(card);
+        }
+        window.trcLastExtractedVin = order.vin;
+        document.getElementById("dtc-status").textContent = "Extracted 2 unique DTC entries.";
+      });
+      document.getElementById("trc-vin-decode").addEventListener("click", () => {
+        const output = document.getElementById("trc-vin-result");
+        output.textContent = JSON.stringify({
+          year: "2011", make: "Chevrolet", model: "Cruze",
+          engineLiters: "1.4", cylinders: "4"
+        });
+        output.hidden = false;
+      });
+      document.getElementById("trc-ai-analyze").addEventListener("click", () => {
+        const output = document.getElementById("trc-ai-result");
+        output.textContent = "Mock Gemini plan for P0106 and P1101: investigate shared intake airflow and MAP sensor causes, inspect for intake leaks, compare MAP and MAF live data, then verify sensor circuits.";
+        output.hidden = false;
+      });
+      document.getElementById("trc-repair-search").addEventListener("input", event => {
+        const results = document.getElementById("trc-search-results");
+        results.replaceChildren();
+        if (!event.target.value.toLowerCase().includes("brake")) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Select: Front brake pads (Front)";
+        button.addEventListener("click", () => {
+          document.getElementById("uf-operation").value = "Front brake pads";
+          document.getElementById("uf-job").value = "brake-pads-front";
+        });
+        results.appendChild(button);
+      });
+      document.getElementById("trc-use-custom").addEventListener("click", () => {
+        document.getElementById("uf-operation").value = document.getElementById("trc-custom-operation").value;
+      });
+      document.getElementById("uf-add").addEventListener("click", () => {
+        const records = JSON.parse(localStorage.getItem("trc_orders_v5"));
+        records[0].lineItems.push({
+          description: document.getElementById("uf-operation").value,
+          hours: Number(document.getElementById("uf-hours").value),
+          parts: Number(document.getElementById("uf-parts").value),
+          laborSource: document.getElementById("uf-source").value
+        });
+        localStorage.setItem("trc_orders_v5", JSON.stringify(records));
+      });
+      document.getElementById("trc-estimate-v4-tab").addEventListener("click", () => {
+        if (document.querySelector("#trc-estimate-v4-panel iframe")) return;
+        const frame = document.createElement("iframe");
+        frame.id = "mock-estimate-frame";
+        frame.setAttribute("sandbox", "allow-scripts allow-modals");
+        document.getElementById("trc-estimate-v4-panel").appendChild(frame);
+        const close = "</scr" + "ipt>";
+        frame.srcdoc = `<!doctype html><body>
+          <input id="customer"><input id="ro"><input id="vehicle"><input id="vin">
+          <input id="mileage"><input id="scanner"><textarea id="dtcs"></textarea>
+          <textarea id="notrun"></textarea><textarea id="tech"></textarea>
+          <textarea id="research"></textarea><textarea id="terms"></textarea>
+          <div id="items"></div><button id="add" type="button">Add</button>
+          <button id="preview" type="button">Preview</button>
+          <scr` + `ipt>window.confirm=()=>true;document.getElementById('add').onclick=()=>{const r=document.createElement('div');r.innerHTML='<input class="desc"><input class="hours"><input class="parts">';document.getElementById('items').appendChild(r)};document.getElementById('preview').onclick=()=>parent.postMessage({type:'TRC2_BROWSER_TEST',ro:document.getElementById('ro').value,customer:document.getElementById('customer').value,vehicle:document.getElementById('vehicle').value,dtcs:document.getElementById('dtcs').value,item:document.querySelector('.desc')?.value||''},'${location.origin}');${close}
+          <scr` + `ipt>/* TRC2_BRIDGE_FIX_2026 */(function(){window.addEventListener('message',function(){})})();${close}
+        </body>`;
+      });
+      window.addEventListener("message", event => {
+        if (event.source !== document.getElementById("mock-estimate-frame")?.contentWindow || event.origin !== "null") return;
+        if (event.data?.type === "TRC2_BROWSER_TEST") window.__workflowTransfer = event.data;
+      });
+    })();
+  </script>
+  <script src="../repair-order-workflow.js"></script>
+  <script>
+    (async () => {
+      const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+      const assert = (condition, message) => { if (!condition) throw new Error(message); };
+      try {
+        await pause(50);
+        const ro = document.getElementById("trc-ro-select");
+        assert(ro && ro.options.length === 3, "Repair search did not populate the fictional ROs.");
+        ro.value = "mock-1";
+        ro.dispatchEvent(new Event("change", { bubbles: true }));
+        assert(["uf-year", "uf-make", "uf-model", "uf-engine"].every(id =>
+          document.getElementById(id).closest("label").hidden
+        ), "Vehicle fields were repeated in the repair form.");
+        const addButtons = [...document.querySelectorAll("#trc-ro-repair button")]
+          .filter(button => !button.hidden && /add reviewed operation/i.test(button.textContent));
+        assert(addButtons.length === 1, "Repair operation has duplicate add controls.");
+        assert(document.getElementById("uf-items").hidden && document.getElementById("uf-status").hidden, "Legacy operation/status displays were not hidden.");
+        assert(document.getElementById("trc-workflow-status").hidden, "Competing XTOOL workflow controls were not hidden.");
+        document.getElementById("dtc-file").dispatchEvent(new Event("change", { bubbles: true }));
+        document.getElementById("dtc-paste").dispatchEvent(new Event("change", { bubbles: true }));
+        assert(window.__legacyXtoolRuns === 0, "Competing automatic XTOOL handlers remain active.");
+        document.getElementById("dtc-analyze").click();
+        await pause(100);
+        let records = JSON.parse(localStorage.getItem("trc_orders_v5"));
+        assert(records[0].diagnosticReport?.groups?.Current?.length === 2, "XTOOL Current DTCs were not both saved.");
+        assert(records[0].diagnosticReport.groups.Current[0].startsWith("P0106"), "P0106 was not saved.");
+        assert(records[0].diagnosticReport.groups.Current[1].startsWith("P1101"), "P1101 was not saved.");
+        assert(records[0].diagnosticReport?.groups?.["Not Run"]?.length === 1, "XTOOL Not Run entry was lost.");
+        assert(records[0].customerName === "Test Customer", "The fictional customer was changed.");
+        assert(records[0].year === "2011" && records[0].make === "Chevrolet" && records[0].model === "Cruze", "Mock VIN decode did not populate vehicle fields.");
+        assert(records[0].engine.includes("1.4L"), "Mock VIN decode did not populate the engine.");
+        document.getElementById("trc-ai-analyze").click();
+        await pause(20);
+        assert(document.getElementById("trc-ro-research").textContent.includes("shared intake airflow"), "Gemini result was not displayed for the selected RO.");
+        document.getElementById("trc-ro-findings").value = "Mock technician test";
+        document.getElementById("trc-ro-diagnosis").value = "Mock confirmed diagnosis";
+        document.getElementById("trc-ro-save-plan").click();
+        assert(JSON.parse(localStorage.getItem("trc_orders_v5"))[0].geminiResearch.includes("shared intake airflow"), "Reviewed Gemini plan was not saved.");
+        ro.value = "mock-2";
+        ro.dispatchEvent(new Event("change", { bubbles: true }));
+        assert(document.getElementById("trc-ro-research").textContent === "Other RO reviewed research", "Gemini research leaked between repair orders.");
+        const staleOutput = document.getElementById("trc-ai-result");
+        staleOutput.textContent = "Late Gemini response for RO-MOCK-1";
+        staleOutput.hidden = false;
+        await pause(20);
+        assert(staleOutput.hidden && !staleOutput.textContent, "Late Gemini output from another repair order was not discarded.");
+        ro.value = "mock-1";
+        ro.dispatchEvent(new Event("change", { bubbles: true }));
+        assert(document.getElementById("trc-ro-research").textContent.includes("shared intake airflow"), "Saved Gemini research did not stay with its original repair order.");
+        const repairSearch = document.getElementById("trc-repair-search");
+        repairSearch.value = "brake";
+        repairSearch.dispatchEvent(new Event("input", { bubbles: true }));
+        document.querySelector("#trc-search-results button").click();
+        await pause(10);
+        assert(document.getElementById("uf-operation").value === "Front brake pads", "One-click catalog selection did not update the operation.");
+        assert(document.getElementById("uf-job").value === "brake-pads-front", "Verified job slug mapping was not retained.");
+        document.querySelector("#trc-ro-repair #uf-labor").click();
+        await pause(20);
+        assert(document.getElementById("uf-hours").value === "1.3", "Mock nested labor response was not applied.");
+        assert(document.getElementById("uf-source").value.includes("Both front wheels"), "Labor scope/source was not displayed.");
+        document.getElementById("uf-add").click();
+        await pause(20);
+        assert(JSON.parse(localStorage.getItem("trc_orders_v5"))[0].lineItems.length === 1, "Reviewed operation was not saved.");
+        document.getElementById("trc-custom-operation").value = "Custom radiator repair";
+        document.getElementById("trc-use-custom").click();
+        await pause(10);
+        assert(document.getElementById("uf-operation").value === "Custom radiator repair", "Custom repair selection did not update the operation.");
+        document.getElementById("uf-hours").value = "2";
+        document.getElementById("uf-parts").value = "30";
+        document.getElementById("uf-source").value = "Verified OEM manual";
+        document.getElementById("uf-add").click();
+        await pause(20);
+        assert(JSON.parse(localStorage.getItem("trc_orders_v5"))[0].lineItems.length === 2, "Manual custom labor could not be added.");
+        window.addEventListener("message", function onTransfer(event) {
+          if (event.data?.type === "TRC2_BROWSER_TEST") window.removeEventListener("message", onTransfer);
+        });
+        document.getElementById("trc-ro-prepare-estimate").click();
+        for (let i = 0; i < 100 && !window.__workflowTransfer; i++) await pause(100);
+        for (let i = 0; i < 100 && !document.getElementById("trc-ro-status").textContent.includes("transferred"); i++) await pause(100);
+        assert(document.getElementById("trc-ro-status").textContent.includes("transferred"), "Estimate import was not acknowledged by the sandboxed frame.");
+        assert(window.__workflowTransfer?.ro === "RO-MOCK-1", "Estimate transfer did not carry the selected RO.");
+        assert(window.__workflowTransfer?.customer === "Test Customer", "Estimate transfer did not carry the customer.");
+        assert(window.__workflowTransfer?.dtcs.includes("P0106") && window.__workflowTransfer?.dtcs.includes("P1101"), "Estimate transfer did not carry both Current DTCs.");
+        assert(window.__workflowTransfer?.item === "Front brake pads", "Labor operation did not transfer to the estimate.");
+        records = JSON.parse(localStorage.getItem("trc_orders_v5"));
+        assert(records[0].estimateDraft?.total === 319, "Estimate draft was not saved with labor, parts, and $80 rate.");
+        assert(document.querySelector("#mock-estimate-frame").getAttribute("sandbox") === "allow-scripts allow-modals", "Iframe sandbox permissions changed.");
+        document.getElementById("browser-test-result").textContent = "PASS: fictional RO XTOOL P0106/P1101 extraction, mocked VIN decode and Gemini isolation/save, one-click repair selection, cached Open Labor parsing, estimate transfer, hidden duplicate controls, and unchanged sandbox.";
+        window.__workflowTest = { pass: true };
+      } catch (error) {
+        document.getElementById("browser-test-result").textContent = `FAIL: ${error.stack || error}`;
+        window.__workflowTest = { pass: false, error: String(error.stack || error) };
+      }
+    })();
+  </script>
+</body>
+</html>

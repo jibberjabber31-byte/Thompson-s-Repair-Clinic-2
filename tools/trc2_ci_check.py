@@ -26,6 +26,16 @@ for p in candidates:
         finally: Path(name).unlink(missing_ok=True)
     results.append({'file':p.name,'checks':tests})
 if not candidates: results.append({'file':None,'checks':{'source_html_found':False}})
+workflow=Path('repair-order-workflow.js')
+workflow_checks={}
+if workflow.is_file():
+    syntax=subprocess.run(['node','--check',str(workflow)],capture_output=True,text=True,timeout=20)
+    workflow_checks['workflow_js_syntax']=syntax.returncode==0
+    unit=subprocess.run(['node','--test','tests/repair-order-workflow.test.js'],capture_output=True,text=True,timeout=60)
+    workflow_checks['workflow_unit_tests']=unit.returncode==0
+else:
+    workflow_checks.update({'workflow_js_syntax':False,'workflow_unit_tests':False})
+results.append({'file':workflow.name,'checks':workflow_checks})
 Path('TRC2_CI_Report.json').write_text(json.dumps(results,indent=2),encoding='utf-8')
 for item in results:
     for name,ok in item['checks'].items(): print(('PASS' if ok else 'FAIL'),item['file'],name)
