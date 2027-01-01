@@ -5133,4 +5133,6 @@ el('trc-plan-save').addEventListener('click',()=>{const o=current();if(!o){el('t
 const aiOutput=el('trc-ai-result');if(aiOutput){new MutationObserver(()=>{const text=aiOutput.textContent.trim();if(text&&!aiOutput.hidden&&text.length>80){el('trc-plan-output').textContent=text;suggestionsFromResearch(text);el('trc-plan-status').textContent='Gemini plan ready for technician review. Save it to the RO when satisfied.'}}).observe(aiOutput,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']})}show();return true}
 if(!init()){let n=0;const t=setInterval(()=>{if(init()||++n>60)clearInterval(t)},400)}
 })();
-</script></body></html>
+</script>
+<script src="repair-order-workflow.js"></script>
+</body></html>
